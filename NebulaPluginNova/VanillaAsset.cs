@@ -126,7 +126,7 @@ public class VanillaAsset
         if (!VanillaAsset.TitleButtonPrefab)
         {
             //画面の端に合わせる配置や、画面の比率に合わせた伸縮は取り除く
-            var button = GameObject.Instantiate(mainMenu.playButton, null);
+            var button = GameObject.Instantiate(mainMenu.playButton, (UnityEngine.Transform?)null);
             button.gameObject.SetActive(false);
             button.gameObject.name = "TitleButtonPrefab";
             foreach (var aspectPos in button.GetComponentsInChildren<AspectPosition>(true)) GameObject.DestroyImmediate(aspectPos);
@@ -147,7 +147,7 @@ public class VanillaAsset
         CloseButtonSprite = UnityHelper.FindAsset<Sprite>("closeButton")!;
         
 
-        StandardTextPrefab = GameObject.Instantiate(twitchPopUp.GetChild(1).GetComponent<TMPro.TextMeshPro>(),null);
+        StandardTextPrefab = GameObject.Instantiate(twitchPopUp.GetChild(1).GetComponent<TMPro.TextMeshPro>(), (UnityEngine.Transform?)null);
         StandardTextPrefab.gameObject.hideFlags = HideFlags.HideAndDontSave;
         GameObject.Destroy(StandardTextPrefab.spriteAnimator);
         GameObject.DontDestroyOnLoad(StandardTextPrefab.gameObject);

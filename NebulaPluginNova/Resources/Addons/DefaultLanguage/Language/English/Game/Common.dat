@@ -97,5 +97,6 @@
 "button.label.suicide" : "suicide"
 "button.label.fixPos" : "restore"
 "button.label.mobile.switch" : "toggle"
+"mobile.options.joystickOnly" : "Only the joystick can be used in NoS."
 "button.label.afk" : "afk"
 "button.label.scan" : "scan"

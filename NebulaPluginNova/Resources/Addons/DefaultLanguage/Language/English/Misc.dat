@@ -267,3 +267,5 @@
 "ui.warning.unrecommendedResolution" : "Resolutions that do not have<br>a 16:9 aspect ratio are not recommended."
 "ui.error.failedToSearchRoom" : "Room search failed in the following regions:"
 "ui.error.quickStart.cannotStart" : "Not enough players to start the game!"
+"ui.lobby.randomMap" : "Random"
+"ui.debug.noGameRequested" : "Request to abort the game has been accepted."

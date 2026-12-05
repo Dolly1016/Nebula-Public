@@ -97,5 +97,6 @@
 "button.label.suicide" : "自殺"
 "button.label.fixPos" : "場内復帰"
 "button.label.mobile.switch" : "切替"
+"mobile.options.joystickOnly" : "NoSではジョイスティックのみ使用できます。"
 "button.label.afk" : "AFK"
 "button.label.scan" : "スキャン"

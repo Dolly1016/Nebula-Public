@@ -14,5 +14,8 @@ public class GameStartManagerStartPatch
     {
         // NoS Online用セットアップ
         MakeOnlineLobby.SetUpButtons(__instance.HostPublicButton, __instance.HostPrivateButton);
+
+        //ロビーに入ったら、ランダムマップの表示を「ランダム」に戻す
+        Nebula.Game.RandomMapSelector.ResetReveal();
     }
 }

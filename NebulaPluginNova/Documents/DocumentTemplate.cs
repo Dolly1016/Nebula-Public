@@ -113,7 +113,7 @@ static public class RoleDocumentHelper
                 new NoSGUIText(GUIAlignment.Left, headerAttr, a.GetHeaderComponent()),
                 NebulaAPI.GUI.VerticalMargin(-0.12f),
                 new NoSGUIText(GUIAlignment.Left, attr, a.GetTitleComponent(INebulaAchievement.HiddenComponent)) { 
-                    OverlayWidget = a.GetOverlayWidget(true, false, true, false, a.IsCleared),
+                    OverlayWidget = a.GetOverlayWidget(true, false, true, false, a.IsCleared, true, true),
                     OnClickText = a.IsCleared ? ((Action)(() =>
                     {
                         NebulaAchievementManager.SetOrToggleTitle(a);

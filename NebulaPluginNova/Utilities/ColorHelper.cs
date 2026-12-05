@@ -1,5 +1,4 @@
-﻿using Il2CppSystem.Text.Json;
-using Nebula.Modules.Cosmetics;
+﻿using Nebula.Modules.Cosmetics;
 using Virial.DI;
 using Virial.Events.Game;
 using Virial.Game;

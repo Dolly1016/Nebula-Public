@@ -38,7 +38,7 @@ public static class LoadPatch
         logoGlow.gameObject.SetActive(false);
         logo.transform.localScale = Vector3.one;
 
-        loadText = GameObject.Instantiate(__instance.errorPopup.InfoText, null);
+        loadText = GameObject.Instantiate(__instance.errorPopup.InfoText, (UnityEngine.Transform?)null);
         loadText.transform.localPosition = new(0f, -0.28f, -10f);
         loadText.fontStyle = TMPro.FontStyles.Bold;
         loadText.text = "Loading...";

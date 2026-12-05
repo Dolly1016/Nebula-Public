@@ -3,9 +3,7 @@ using Cpp2IL.Core.Extensions;
 using Il2CppInterop.Runtime.Injection;
 using Nebula.Behavior;
 using Nebula.Modules.GUIWidget;
-using Sentry.Unity.NativeUtils;
 using TMPro;
-using Unity.Properties;
 using Virial.Media;
 using Virial.Runtime;
 using static Nebula.Roles.Impostor.Cupid;
@@ -752,7 +750,6 @@ public class NebulaPlayerTab : MonoBehaviour
 
     static private Image squareImage => NebulaAsset.WhiteImage;
 
-#if PC
     private void OpenColorCodeWindow()
     {
         string ToText(VColor color)
@@ -844,7 +841,7 @@ public class NebulaPlayerTab : MonoBehaviour
                     DebugScreen.Push(Language.Translate("inventory.palette.colorCode.copied"), 3f);
                 }),
                 GUI.API.LocalizedButton(GUIAlignment.Center, shareButtonAttr, "inventory.palette.colorCode.paste", _ => {
-                    var text = ClipboardHelper.GetClipboardString();
+                    var text = Helpers.GetClipboardString();
                     //LogUtils.WriteToConsole(text);
                     if(text.Length < 22)
                     {
@@ -883,7 +880,6 @@ public class NebulaPlayerTab : MonoBehaviour
 
         screen.SetWidget(widget, new Virial.Compat.Vector2(0.5f, 1f), out _);
     }
-#endif
 
     public void Start()
     {
@@ -900,9 +896,7 @@ public class NebulaPlayerTab : MonoBehaviour
 
         TextAttributeOld buttonAttr = new(TextAttributeOld.BoldAttr) { Size = new(1.4f, 0.26f) };
         new MetaWidgetOld.Button(() => DynamicPalette.OpenCatalogue(this, TargetRenderer, () => PreviewColor(null, null, null)), buttonAttr) { TranslationKey = "inventory.palette.catalogue" }.Generate(gameObject, new Vector2(2.65f, 2.25f), out _);
-#if PC
         new MetaWidgetOld.Button(() => OpenColorCodeWindow(), buttonAttr) { TranslationKey = "inventory.palette.colorCode" }.Generate(gameObject, new Vector2(4.4f, 2.25f), out _);
-#endif
 
         DynamicPaletteRenderer = UnityHelper.CreateObject<SpriteRenderer>("DynamicPalette", transform, new Vector3(0.4f, -0.1f, -80f), LayerExpansion.GetUILayer());
         DynamicPaletteRenderer.sprite = spritePalette.GetSprite();

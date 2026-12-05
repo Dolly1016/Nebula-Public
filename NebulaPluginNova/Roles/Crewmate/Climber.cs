@@ -1,21 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Nebula.Map;
+using Nebula.Roles.Abilities;
+using Virial;
 using Virial.Assignable;
 using Virial.Configuration;
-using Virial.Events.Game.Meeting;
+using Virial.Events.Game;
 using Virial.Events.Player;
 using Virial.Game;
-using Virial;
-using Nebula.Roles.Impostor;
-using UnityEngine;
-using Nebula.Map;
-using Sentry;
-using MS.Internal.Xml.XPath;
-using Virial.Events.Game;
-using Nebula.Roles.Abilities;
 
 namespace Nebula.Roles.Crewmate;
 

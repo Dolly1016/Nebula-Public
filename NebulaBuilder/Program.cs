@@ -14,7 +14,7 @@ string? githubReleaseUrl = null;
 
 EnzipAsset(Environment.GetEnvironmentVariable("AmongUsRelease") + "\\Nebula_Steam");
 
-AllProcess.Add(Process.Start(GenerateShortcut("AmongUsMod") + "\\Among Us.exe"));
+AllProcess.Add(Process.Start(PrepareGamePath("AmongUsMod") + "\\Among Us.exe"));
 
 while (!exit)
 {
@@ -80,7 +80,7 @@ while (!exit)
             }
             break;
         case ConsoleKey.G:
-            Console.WriteLine("\n\n[ゲームの実行] キーを入力して操作してください。\n数字: 同時立ち上げ数を指定して起動\nZ: 全ゲームを終了\nF: フォルダを開く\nV: バニラに切り替える\nSpace: もどる");
+            Console.WriteLine("\n\n[ゲームの実行] キーを入力して操作してください。\n数字(0-9, A-F): 同時立ち上げ数を16進数で指定して起動\nZ: 全ゲームを終了\nO: フォルダを開く\nV:バニラに切り替える\nSpace: もどる");
             var key = ReadKey();
             string envPath = "AmongUsMod";
 
@@ -93,7 +93,7 @@ while (!exit)
 
             switch (key)
             {
-                case ConsoleKey.F:
+                case ConsoleKey.O:
                     TryOpenDirectory(envPath);
                     break;
                 case ConsoleKey.Z:
@@ -104,9 +104,16 @@ while (!exit)
                 case ConsoleKey.Spacebar:
                     break;
                 default:
-                    var path = GenerateShortcut(envPath);
-                    var strNum = key.ToString();
-                    if(strNum.Length == 2 && int.TryParse(strNum[1].ToString(), out var num))
+                    var path = PrepareGamePath(envPath);
+                    // 同時立ち上げ数は16進数の1桁(0-9, A-F)。テンキーの数字も受け付ける
+                    int num = key switch
+                    {
+                        >= ConsoleKey.D0 and <= ConsoleKey.D9 => key - ConsoleKey.D0,
+                        >= ConsoleKey.NumPad0 and <= ConsoleKey.NumPad9 => key - ConsoleKey.NumPad0,
+                        >= ConsoleKey.A and <= ConsoleKey.F => 10 + (key - ConsoleKey.A),
+                        _ => -1
+                    };
+                    if (num >= 0)
                     {
                         Console.WriteLine(num + "重で起動を開始します。");
                         for (int i = 0; i < num; i++)
@@ -114,15 +121,13 @@ while (!exit)
                             AllProcess.Add(Process.Start(path + "\\Among Us.exe"));
                             Console.WriteLine($"{i + 1}/{num}回目 起動済み");
                             if (i + 1 < num) Thread.Sleep(8000);
-                            path += "\\m";
-                            
                         }
 
                         Console.WriteLine("ゲームの起動が完了しました。");
                     }
                     else
                     {
-                        Console.WriteLine("ゲームの起動には数字キーの入力が必要です。初めの画面に戻ります。");
+                        Console.WriteLine("ゲームの起動には数字キー(0-9, A-F)の入力が必要です。初めの画面に戻ります。");
                     }
                     break;
             }
@@ -137,24 +142,39 @@ while (!exit)
 
 foreach (var p in AllProcess) if (!p.HasExited) p.Kill();
 
-string GenerateShortcut(string envPath)
+// 起動するゲームのフォルダを返す。
+// boot.config に single-instance= の行があると同じパスのexeを多重起動できないので、その行を先に削除しておく。
+string PrepareGamePath(string envPath)
 {
     var path = Environment.GetEnvironmentVariable(envPath);
+    RemoveSingleInstance(path + "\\Among Us.exe");
+    return path!;
+}
 
-    if (!Directory.Exists(path + "\\m"))
+void RemoveSingleInstance(string exePath)
+{
+    // exeに対応するboot.configは "<exe名>_Data\boot.config" にある
+    var configPath = Path.Combine(Path.GetDirectoryName(exePath) ?? "", Path.GetFileNameWithoutExtension(exePath) + "_Data", "boot.config");
+    if (!File.Exists(configPath))
     {
-        Console.WriteLine("シンボリックリンクを作成しています。");
-
-        var proc = new Process();
-        proc.StartInfo.FileName = @"c:\Windows\System32\cmd.exe";
-        proc.StartInfo.Verb = "RunAs";
-        proc.StartInfo.UseShellExecute = true;
-        proc.StartInfo.Arguments = $"/c mklink /d \"{path}\\m\" \"{path}\"";
-        proc.Start();
-
-        while (!proc.HasExited) { }
+        Console.WriteLine("boot.configが見つかりませんでした: " + configPath);
+        return;
     }
-    return path;
+
+    try
+    {
+        var text = File.ReadAllText(configPath);
+        if (!text.Contains("single-instance=")) return;
+
+        var newLine = text.Contains("\r\n") ? "\r\n" : "\n";
+        var lines = text.Split(newLine).Where(line => !line.Contains("single-instance="));
+        File.WriteAllText(configPath, string.Join(newLine, lines));
+        Console.WriteLine("boot.configからsingle-instanceの行を削除しました。");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("boot.configを書き換えられませんでした: " + ex.Message);
+    }
 }
 
 Process? OpenWebpage(string url)

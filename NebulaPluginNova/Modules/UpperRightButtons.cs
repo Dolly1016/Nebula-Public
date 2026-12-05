@@ -190,10 +190,8 @@ internal class UpperRightButtons : AbstractModule<Virial.Game.Game>, IGameOperat
             ButtonEffect.SetKeyGuideOnSmallButton(helpButton.Button.gameObject, NebulaInput.GetInput(Virial.Compat.VirtualKeyInput.Help).TypicalKey);
         }, MyContainer);
 
-#if PC
         var formButton = new CustomUpperRightContent(102, 2, () => DevTeamContact.OpenContactWindow(hud.transform), () => AmongUsLLImpl.LobbyInstance.AsBoolFast() && !PlayerCustomizationMenu.Instance.AsBoolFast(), () => DevTeamContact.IsShown);
         Register(formButton);
-#endif
 
         numOfButtonsObserver = new(0, index => {
             background.transform.localPosition = new(-ButtonWidth * 0.5f * (float)(index - 1) + 0.008f, 0.0228f, 0.1f);

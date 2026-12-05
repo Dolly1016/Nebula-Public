@@ -916,7 +916,7 @@ static public class NebulaAchievementManager
     static private readonly Dictionary<long, INebulaAchievement> fastAchievements = [];
     static private readonly StringDataEntry myTitleEntry = new("MyTitle", AchievementDataSaver, "-");
     static private readonly LongDataEntry onlineEntry = new("Hash", AchievementDataSaver, 0);
-    static private readonly CustomAchievement[] customAchievements = [new("custom.0"), new("custom.1"), new("custom.2")];
+    static private readonly CustomAchievement[] customAchievements = [new("custom.0"), new("custom.1"), new("custom.2"), new("custom.3"), new("custom.4")];
     static private readonly List<INebulaAchievement> allAchievements = [];
     static private readonly List<GameStatsEntry> allStats = [];
     static private readonly Dictionary<string, int> decimalStatsDigits = [];
@@ -942,6 +942,8 @@ static public class NebulaAchievementManager
                 if (title == "custom.0") return customAchievements[0].ToSharedData();
                 if (title == "custom.1") return customAchievements[1].ToSharedData();
                 if (title == "custom.2") return customAchievements[2].ToSharedData();
+                if (title == "custom.3") return customAchievements[3].ToSharedData();
+                if (title == "custom.4") return customAchievements[4].ToSharedData();
             }
             return [title];
         } 

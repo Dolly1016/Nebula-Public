@@ -7,7 +7,9 @@ using Nebula.Roles.Crewmate;
 using Nebula.Roles.Impostor;
 using Nebula.SpecialModes.AeroGuesser;
 using Nebula.SpecialModes.PaintQuiz;
+#if PC
 using Steamworks;
+#endif
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Virial;
@@ -126,11 +128,13 @@ internal class NebulaPreprocessorImpl : NebulaPreprocessor
     GameModeDefinition NebulaPreprocessor.RegisterGameMode(string translationKey, int minPlayers, Type gameModeType, Func<IRoleAllocator> roleAllocator, bool withRoleSettings)
     {
         if (CurrentPhase >= PreprocessPhase.Roles) throw new NebulaInitializationException("GameMode should be registered before starting PreprocessPhase.Roles phase.");
+        gameModeType.MarkAsRequiredHandshake();
         return new GameModeDefinitionImpl(translationKey, minPlayers, gameModeType, roleAllocator, withRoleSettings);
     }
     GameModeDefinition NebulaPreprocessor.RegisterGameMode(string translationKey, int minPlayers, Type gameModeType, Func<bool, IEnumerator> alternativeRoutine, bool withRoleSettings)
     {
         if (CurrentPhase >= PreprocessPhase.Roles) throw new NebulaInitializationException("GameMode should be registered before starting PreprocessPhase.Roles phase.");
+        gameModeType.MarkAsRequiredHandshake();
         return new GameModeDefinitionImpl(translationKey, minPlayers, gameModeType, alternativeRoutine, withRoleSettings);
     }
 

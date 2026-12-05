@@ -97,5 +97,6 @@
 "button.label.suicide" : "自尽"
 "button.label.fixPos" : "脱离卡点"
 "button.label.mobile.switch" : "切换"
+"mobile.options.joystickOnly" : "NoS 仅支持使用摇杆操作。"
 "button.label.afk" : "挂机"
 "button.label.scan" : "扫描"

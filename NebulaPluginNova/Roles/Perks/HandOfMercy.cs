@@ -122,7 +122,7 @@ internal class HandOfMercy : PerkFunctionalInstance
     static private PlayerPettingHand SpawnHand(PlayerControl myPlayer, PlayerControl target, Vector2 targetPos, bool moveToLeft)
     {
         var original = myPlayer.cosmetics.PettingHand;
-        var hand = GameObject.Instantiate(original, null);
+        var hand = GameObject.Instantiate(original, (UnityEngine.Transform?)null);
         hand.name = "MercifulHand";
         hand.StopAllCoroutines();
         hand.gameObject.SetActive(true);

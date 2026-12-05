@@ -1121,7 +1121,7 @@ public class HintManager
         yield return Effects.Wait(delay);
 
         var origOverlay =TransitionFade.Instance.overlay;
-        var overlay = GameObject.Instantiate(origOverlay, null);
+        var overlay = GameObject.Instantiate(origOverlay, (UnityEngine.Transform?)null);
         var overlayModObj = overlay.ModGameObject();
         overlayModObj.Position = origOverlay.ModGameObject(false).Position + new VVector3(0, 0, -100f);
         overlay.color = Color.black;

@@ -127,9 +127,59 @@ public static class GeneralConfigurations
     static internal BoolConfiguration CanHearOthersFootstepOption = NebulaAPI.Configurations.Configuration("options.map.canHearOthersFootstep", false);
     static internal FloatConfiguration OthersFootstepRangeOption = NebulaAPI.Configurations.Configuration("options.map.othersFootstepRange", (float[])[1f, 2.5f, 5f, 7.5f, 10f, 15f, 20f], 5f, FloatConfigurationDecorator.Ratio, () => CanHearOthersFootstepOption);
     static internal BoolConfiguration HideFarKillerOption = NebulaAPI.Configurations.Configuration("options.map.hideFarKiller", false);
+    static internal BoolConfiguration RandomMapOption = NebulaAPI.Configurations.Configuration("options.map.randomMap", false);
+
+    internal class RandomMapEntry
+    {
+        public byte MapId { get; }
+        private readonly ISharableVariable<bool> enabled;
+        public bool IsEnabled => enabled.CurrentValue;
+        public IConfiguration Configuration { get; }
+
+        public RandomMapEntry(byte mapId)
+        {
+            MapId = mapId;
+            string configId = "options.map.randomMap." + AmongUsUtil.ToMapName(mapId);
+            enabled = NebulaAPI.Configurations.SharableVariable(configId, true);
+
+            Configuration = NebulaAPI.Configurations.Configuration(
+                () => RandomMapOption ? "  " + AmongUsUtil.ToLocalizedMapName(mapId) + ": " + BoolConfigurationImpl.GetDisplayValue(IsEnabled) : null,
+                () => GUI.API.HorizontalHolder(GUIAlignment.Left,
+                    GetMapNameWidget(),
+                    ConfigurationAssets.Semicolon,
+                    new NoSGUIMargin(GUIAlignment.Center, new(0.1f, 0f)),
+                    new GUIButton(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsButtonMedium), new LazyTextComponent(() => BoolConfigurationImpl.GetDisplayValue(IsEnabled)))
+                    {
+                        OnClick = _ => { enabled.CurrentValue = !enabled.CurrentValue; NebulaAPI.Configurations.RequireUpdateSettingScreen(); },
+                        Color = Virial.Color.Lerp(Virial.Color.White, IsEnabled ? Virial.Color.Cyan : Virial.Color.Red, 0.65f)
+                    }),
+                () => RandomMapOption);
+        }
+
+        private GUIWidget GetMapNameWidget()
+        {
+            Sprite? nameImage = null;
+            if (VanillaAsset.MapImages != null && VanillaAsset.MapImages.Find(info => (int)info.Name == MapId, out var found)) nameImage = found.NameImage;
+            if (nameImage == null) return ConfigurationAssets.GetOptionTitle(GUI.API.RawTextComponent(AmongUsUtil.ToLocalizedMapName(MapId)), "options.map.randomMap." + AmongUsUtil.ToMapName(MapId));
+
+            return GUI.API.HorizontalHolder(GUIAlignment.Right,
+                new NoSGUIMargin(GUIAlignment.Center, new(0.05f, 0f)),
+                GUI.API.VerticalHolder(GUIAlignment.Right,
+                    GUI.API.HorizontalMargin(1.5f),
+                    new NoSGUIImage(GUIAlignment.Center, new WrapSpriteLoader(() => nameImage), new(1.5f, 0.34f)) { IsMasked = true }
+                    ),
+                new NoSGUIMargin(GUIAlignment.Center, new(0.05f, 0f))
+                );
+        }
+    }
+
+    //Dleks(3)は選択できないマップなので含めない
+    static internal readonly RandomMapEntry[] RandomMapEntries = [new(0), new(1), new(2), new(4), new(5)];
+
     static internal IConfigurationHolder MapOptions = NebulaAPI.Configurations.Holder("options.map", [ConfigurationTab.Settings], [GameModes.FreePlay, GameModes.Standard]).AppendConfigurations([
-        Group("options.map.group.spawning", SpawnMethodOption, SpawnCandidatesOption, SpawnCandidateFilterOption),
+        Group("options.map.group.spawning",SpawnMethodOption, SpawnCandidatesOption, SpawnCandidateFilterOption),
         Group("options.map.group.utilities", SilentVentOption, CanOpenMapWhileUsingUtilityOption, LadderCoolDownOption, ZiplineCoolDownOption, PlatformCooldownOption),
+        Group("options.map.group.randomMap", [RandomMapOption, ..RandomMapEntries.Select(e => e.Configuration)]),
         Group("options.map.group.footstep", CanHearOthersFootstepOption, OthersFootstepRangeOption),
         Group("options.map.group.teleporter", NumOfTeleportationPortalOption, NonCrewmateCanUseTeleporterImmediatelyOption),
         Group("options.map.group.flip", MapFlipXOption, MapFlipYOption),

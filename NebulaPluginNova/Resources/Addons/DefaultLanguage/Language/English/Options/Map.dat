@@ -10,6 +10,7 @@
 "options.map.group.footstep" : "Footstep SE Settings"
 "options.map.group.teleporter" : "Teleporter Settings"
 "options.map.group.flip" : "Flipped Map Settings"
+"options.map.group.randomMap" : "Random Map Settings and Target Maps"
 
 # Options
 
@@ -36,6 +37,8 @@
 "options.map.canHearOthersFootstep" : "Can Hear Others Footstep"
 "options.map.othersFootstepRange" : "Others Footstep Range"
 "options.map.hideFarKiller" : "Conceal Killer At A Distance"
+"options.map.randomMap" : "Random Map"
+"options.map.randomMap.detail" : "When enabled, the game is played on a map chosen at random from the maps enabled below."
 
 # Map Customization
 

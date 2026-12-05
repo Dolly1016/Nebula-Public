@@ -198,6 +198,7 @@ public class ConfigPreset : IConfigPreset
             var codes = str.Split('\n');
 
 
+            bool vanillaChanged = false;
             foreach (var code in codes)
             {
                 if (code.StartsWith("//")) continue;
@@ -216,6 +217,7 @@ public class ConfigPreset : IConfigPreset
                             if (args[1].StartsWith("vanilla."))
                             {
                                 AmongUsUtil.ChangeOptionAs(args[1], args[2]);
+                                vanillaChanged = true;
                             }
                             else
                             {
@@ -237,6 +239,8 @@ public class ConfigPreset : IConfigPreset
             ConfigurationValues.RestoreAll();
 
             if (share) ConfigurationValues.ShareAll();
+            //バニラ設定の保存、同期
+            if (share && vanillaChanged) AmongUsUtil.SaveAndSyncVanillaOptions();
 
             return true;
         }

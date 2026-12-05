@@ -37,8 +37,12 @@ internal class AchievementManagerModule : AbstractModule<Virial.Game.Game>, IGam
         //実績
         var challengeDeath2Token = new AchievementToken<int>("challenge.death2", 0, (exileAnyone, _) => (NebulaGameManager.Instance!.AllPlayerInfo.Where(p => p.IsDead && p.MyKiller == GamePlayer.LocalPlayer && p != GamePlayer.LocalPlayer).Select(p => p.PlayerState).Distinct().Count() + exileAnyone) >= 4);
         GameOperatorManager.Instance?.Subscribe<PlayerVoteDisclosedLocalEvent>(ev => { if (ev.VoteToWillBeExiled) challengeDeath2Token.Value = 1; }, NebulaAPI.CurrentGame!);
-        
-        if (Helpers.CurrentMonth == 3) new AchievementToken<int>("graduation2", 0, (exileAnyone, _) => exileAnyone >= 3);
+
+        if (Helpers.CurrentMonth == 3)
+        {
+            var token = new AchievementToken<int>("graduation2", 0, (exileAnyone, _) => exileAnyone >= 3);
+            GameOperatorManager.Instance?.Subscribe<PlayerVoteDisclosedLocalEvent>(ev => { if (ev.VoteToWillBeExiled) token.Value++; }, NebulaAPI.CurrentGame!);
+        }
 
         if (Helpers.CurrentMonth == 5 && (NebulaAPI.AmongUs.MapId is 1 or 4))
         {

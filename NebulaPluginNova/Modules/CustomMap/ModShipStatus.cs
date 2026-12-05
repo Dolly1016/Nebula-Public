@@ -30,7 +30,7 @@ public class ModShipStatus
         }
         var upperRoom = GenerateRoom("UpperRoom", new(0f,2.8f), SpriteLoader.FromResource("Nebula.Resources.Map.Room1.png", 100f), SpriteLoader.FromResource("Nebula.Resources.Map.Room1DoorMask.png", 100f), out var upperGroup);
         var lowerRoom = GenerateRoom("LowerRoom", new(0f,0f), SpriteLoader.FromResource("Nebula.Resources.Map.Room2.png", 100f), SpriteLoader.FromResource("Nebula.Resources.Map.Room2DoorMask.png", 100f), out _);
-        var door = GameObject.Instantiate(VanillaAsset.MapAsset[4].AllDoors[2], null);
+        var door = GameObject.Instantiate(VanillaAsset.MapAsset[4].AllDoors[2], (UnityEngine.Transform?)null);
         door.transform.localScale = new(0.7f, 0.7f, 1f);
         door.transform.localPosition = new(0f, 1.38f, 1f);
         var doorMask = UnityHelper.CreateObject<SpriteMask>("Mask", door.transform, new(0f, 0.1f, 0f));

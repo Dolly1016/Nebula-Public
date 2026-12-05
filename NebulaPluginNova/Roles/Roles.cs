@@ -167,16 +167,7 @@ public class Roles
     static internal void Register(PerkFunctionalDefinition definition) => allPerks[definition.Id] = definition;
     static internal PerkFunctionalDefinition GetPerk(string id) => allPerks[id];
 
-    static public void CheckNeedingHandshake(object assignable)
-    {
-        var assembly = assignable.GetType().Assembly;
-        var addon = AddonScriptManager.ScriptAssemblies.FirstOrDefault(addon => assembly == addon.Assembly);
-        if (addon != null)
-        {
-            addon.Addon.MarkAsNeedingHandshake();
-        }
-    }
-
+    static public void CheckNeedingHandshake(object assignable) => assignable.MarkAsRequiredHandshake();
     static public void Register(DefinedRole role)
     {
         if (allRoles == null)

@@ -10,6 +10,7 @@
 "role.evilSwapper.doc" : "緊急会議で、投じられた票を入れ替えられるインポスターです。"
 "role.evilSwapper.ability.title" : "固有能力 "投票スワップ""
 "role.evilSwapper.ability.main" : "イビルスワッパーは、緊急会議中に選択した2人の得票を入れ替えられます。"
+"role.evilSwapper.tips" : "・複数のスワッパーが同時に票を入れ替えたとき、入れ替えは両方とも受け付けられます。<br>　たとえば二人のスワッパーが同じスワップを試みていた場合、結果としてスワップは打ち消されます。"
 
 # Options
 

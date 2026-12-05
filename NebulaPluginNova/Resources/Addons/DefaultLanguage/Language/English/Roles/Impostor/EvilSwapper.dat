@@ -10,6 +10,7 @@
 "role.evilSwapper.doc" : "An impostor who can swap cast votes during emergency meetings."
 "role.evilSwapper.ability.title" : "Inherent Ability [Voting Swap]"
 "role.evilSwapper.ability.main" : "The Evil Swapper can swap the votes of 2 selected players during emergency meetings."
+"role.evilSwapper.tips" : "・When multiple Swappers swap votes at the same time, all swaps are accepted.<br>　For example, if two Swappers attempt the same swap, the swaps cancel each other out."
 
 # Options
 

@@ -60,7 +60,7 @@ public class NoSGUIText : AbstractGUIWidget
             return null;
         }
 
-        var text = UnityEngine.Object.Instantiate(VanillaAsset.StandardTextPrefab, null);
+        var text = UnityEngine.Object.Instantiate(VanillaAsset.StandardTextPrefab, (UnityEngine.Transform?)null);
         text.transform.localPosition = new UnityEngine.Vector3(0f, 0f, 0f);
 
         ReflectMyAttribute(text, size.Width);
@@ -143,7 +143,7 @@ public class NoSGUICheckbox : AbstractGUIWidget
     {
         bool currentValue = defaultValue;
 
-        var backText = UnityEngine.Object.Instantiate(VanillaAsset.StandardTextPrefab, null);
+        var backText = UnityEngine.Object.Instantiate(VanillaAsset.StandardTextPrefab, (UnityEngine.Transform?)null);
         backText.transform.localPosition = new UnityEngine.Vector3(0f, 0f, 0f);
 
         var text = UnityEngine.Object.Instantiate(VanillaAsset.StandardTextPrefab, backText.transform);

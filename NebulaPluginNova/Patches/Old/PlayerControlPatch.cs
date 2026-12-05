@@ -1,21 +1,14 @@
 ﻿using AmongUs.Data.Player;
 using AmongUs.GameOptions;
-using Hazel;
 using Nebula.Behavior;
 using Nebula.Game.Statistics;
 using Nebula.Modules.Cosmetics;
 using Nebula.Online;
 using Nebula.Roles;
 using PowerTools;
-using Sentry;
-using UnityEngine;
-using Virial;
 using Virial.Events.Player;
 using Virial.Game;
 using static DynamicSound;
-using static Il2CppSystem.Globalization.CultureInfo;
-using static Il2CppSystem.Linq.Expressions.Interpreter.CastInstruction.CastInstructionNoT;
-using static UnityEngine.GraphicsBuffer;
 
 namespace Nebula.Patches;
 

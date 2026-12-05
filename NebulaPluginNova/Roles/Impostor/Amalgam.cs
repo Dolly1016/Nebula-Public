@@ -1,27 +1,11 @@
-﻿using Il2CppSystem.Buffers;
-using Nebula.Modules.GUIWidget;
+﻿using Nebula.Modules.GUIWidget;
 using Nebula.Roles.Complex;
-using Nebula.Roles.Neutral;
-using Sentry.Unity.NativeUtils;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Unity.Services.Core.Internal;
 using Virial;
 using Virial.Assignable;
 using Virial.Configuration;
-using Virial.DI;
 using Virial.Events.Game;
-using Virial.Events.Game.Meeting;
-using Virial.Events.Player;
-using Virial.Events.Role;
 using Virial.Game;
-using Virial.Helpers;
 using Virial.Media;
-using Virial.Runtime;
-using static TMPro.SpriteAssetUtilities.TexturePacker_JsonArray;
 
 namespace Nebula.Roles.Impostor;
 
@@ -144,16 +128,7 @@ internal class Amalgam : DefinedRoleTemplate, DefinedRole, DefinedSingleAbilityR
 
         void RuntimeAssignable.OnActivated()
         {
-            if (AmOwner)
-            {
-                NebulaGameManager.Instance?.RegisterInputMapper(input =>
-                {
-                    if (input == Virial.Compat.VirtualKeyInput.Ability) return Virial.Compat.VirtualKeyInput.None;
-                    if (input == Virial.Compat.VirtualKeyInput.SecondaryAbility) return Virial.Compat.VirtualKeyInput.None;
-                    return input;
-                }, this);
-                SetUpChallengeAchievement();
-            }
+            if (AmOwner) SetUpChallengeAchievement();
             MyAbility = (MyRole as DefinedSingleAbilityRole<Amalgam.Ability>).CreateAbility(MyPlayer, cachedArguments).Register(this);
         }
 
@@ -255,6 +230,17 @@ internal class Amalgam : DefinedRoleTemplate, DefinedRole, DefinedSingleAbilityR
         bool IsAssignable(DefinedRole role) => CheckAssignable(role) && !abilities.Any(entry => entry.role == role);
         public Ability(GamePlayer player, bool isUsurped, IEnumerable<int>? subAbilities) : base(player, isUsurped)
         {
+            //融合した能力のボタンのキーを隠す。
+            if (AmOwner)
+            {
+                NebulaGameManager.Instance?.RegisterInputMapper(input =>
+                {
+                    if (input == Virial.Compat.VirtualKeyInput.Ability) return Virial.Compat.VirtualKeyInput.None;
+                    if (input == Virial.Compat.VirtualKeyInput.SecondaryAbility) return Virial.Compat.VirtualKeyInput.None;
+                    return input;
+                }, this);
+            }
+
             if (subAbilities != null) ParseAndLoadSubAbilityArguments(subAbilities);
 
             if (AmOwner /*&& !RandomAssignmentOption*/)

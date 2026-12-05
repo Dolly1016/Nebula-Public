@@ -10,6 +10,7 @@
 "options.map.group.footstep" : "他人の足音設定"
 "options.map.group.teleporter" : "テレポーター設定"
 "options.map.group.flip" : "反転マップ設定"
+"options.map.group.randomMap" : "ランダムマップの設定と対象マップ"
 
 # Options
 
@@ -36,6 +37,8 @@
 "options.map.canHearOthersFootstep" : "他人の足音"
 "options.map.othersFootstepRange" : "他人の足音の可聴範囲"
 "options.map.hideFarKiller" : "遠隔キルの犯人を秘匿"
+"options.map.randomMap" : "ランダムマップ"
+"options.map.randomMap.detail" : "ゲーム開始時、マップがランダムに選択されます。"
 
 # Map Customization
 

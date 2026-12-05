@@ -313,7 +313,6 @@ public class Marketplace : MonoBehaviour
             GUI.API.HorizontalHolder(GUIAlignment.Center,
                 GUI.API.VerticalHolder(GUIAlignment.Top, GenerateCategoryWidget(false), GenerateCategoryWidget(true)).AsButtonGroup().Enmask(),
                 GUI.API.VerticalHolder(GUIAlignment.Left,
-#if PC
                     GUI.API.HorizontalHolder(Virial.Media.GUIAlignment.TopLeft,
                         textField,
                         new GUIButton(Virial.Media.GUIAlignment.Center, Virial.Text.AttributeAsset.OptionsButton, TextSearch)
@@ -346,7 +345,6 @@ public class Marketplace : MonoBehaviour
                             }
                         }
                     ).Enmask(),
-#endif
                     viewer
                 )));
 

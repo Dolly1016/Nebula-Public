@@ -90,7 +90,7 @@ public class Swapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
     static private readonly GameStatsEntry StatsEvilSwap = NebulaAPI.CreateStatsEntry("stats.evilSwapper.swap", GameStatsCategory.Roles, MyEvilRole, annotation: GameStatsAnnotation.From2611);
     static private readonly GameStatsEntry StatsEvilSwapExile = NebulaAPI.CreateStatsEntry("stats.evilSwapper.swapExile", GameStatsCategory.Roles, MyEvilRole, annotation: GameStatsAnnotation.From2611);
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     Citation? HasCitation.Citation => IsEvil ? Citations.TheOtherRolesGM : Citations.TheOtherRoles;
 

@@ -36,6 +36,11 @@ static internal class AirshipModification
 
     public static void Modify(ShipStatus ship)
     {
+        //Emergency Buttonの位置を修正
+        {
+            ship.EmergencyButton.transform.SetLocalZ(0.0157f);
+        }
+
         //船体左下がやけに黒い問題を修正
         {
             var exterior = ship.transform.GetChild(23);

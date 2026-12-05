@@ -336,7 +336,7 @@ internal class FakePet : IGameOperator
         cosmeticsLayer.UnloadAddressableAsset(cosmeticsLayer.petAsset);
         NebulaManager.Instance.StartCoroutine(cosmeticsLayer.CoLoadAssetAsync<PetBehaviour>(petData.Cast<IAddressableAssetProvider<PetBehaviour>>(),(Il2CppSystem.Action<PetBehaviour>)(Action<PetBehaviour>)((PetBehaviour pet)=>
         {
-            cosmeticsLayer.currentPet = GameObject.Instantiate<PetBehaviour>(pet, null);
+            cosmeticsLayer.currentPet = GameObject.Instantiate<PetBehaviour>(pet, (UnityEngine.Transform?)null);
             cosmeticsLayer.currentPet.enabled = false;
 
             cosmeticsLayer.currentPet.gameObject.ForEachAllChildren(obj => obj.layer = LayerExpansion.GetPlayersLayer());

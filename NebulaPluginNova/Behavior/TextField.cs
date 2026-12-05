@@ -289,6 +289,9 @@ public class TextField : MonoBehaviour
         InputText(text);
         ShowCursor();
         UpdateTextMesh();
+#if ANDROID
+        PushToKeyboard();
+#endif
     }
 
     private TextAttributeOld GenerateAttribute(Vector2 size, float fontSize, TextAlignmentOptions alignment)
@@ -380,6 +383,11 @@ public class TextField : MonoBehaviour
             return;
         }
 
+#if ANDROID
+        //Enter等のキー処理より前に、キーボードの最新の内容を取り込んでおく
+        if (SyncFromKeyboard()) dirtyFlag = true;
+#endif
+
         if (!AllowTab && Input.GetKeyDown(KeyCode.Tab)){
             ChangeField(!PressingShift);
             return;
@@ -394,7 +402,12 @@ public class TextField : MonoBehaviour
             return;
         }
 
+#if ANDROID
+        bool requireUpdate = UpdateKeyboard(out var keyboardFinished);
+        if (keyboardFinished) return;
+#else
         bool requireUpdate = InputText(Input.inputString);
+#endif
         if (dirtyFlag) { requireUpdate = true; dirtyFlag = false; }
 
         if (Input.GetKeyDown(KeyCode.UpArrow))
@@ -500,6 +513,9 @@ public class TextField : MonoBehaviour
     }
 
     private void LoseFocus() {
+#if ANDROID
+        CloseKeyboard();
+#endif
         LostFocusAction?.Invoke(myInput);
         Input.imeCompositionMode = IMECompositionMode.Off;
     }
@@ -508,7 +524,93 @@ public class TextField : MonoBehaviour
         lockedTime = 0.1f;
         cursor = myInput.Length;
         UpdateTextMesh();
+#if ANDROID
+        OpenKeyboard();
+#endif
     }
+
+#if ANDROID
+    //Androidではフォーカスを持つ間ソフトウェアキーボードを表示し、その全文をこのフィールドの内容として取り込む。
+    private TouchScreenKeyboard? keyboard = null;
+    private string lastKeyboardText = "";
+
+    static private string ToKeyboardText(string text) => text.Replace('\r', '\n');
+
+    private void OpenKeyboard()
+    {
+        if (!TouchScreenKeyboard.isSupported) return;
+        CloseKeyboard();
+        lastKeyboardText = ToKeyboardText(myInput);
+        keyboard = TouchScreenKeyboard.Open(lastKeyboardText, TouchScreenKeyboardType.Default, false, AllowMultiLine, false, false, "", 0);
+    }
+
+    private void CloseKeyboard()
+    {
+        if (keyboard == null) return;
+        keyboard.active = false;
+        keyboard = null;
+    }
+
+    private void PushToKeyboard()
+    {
+        if (keyboard == null) return;
+        lastKeyboardText = ToKeyboardText(myInput);
+        keyboard.text = lastKeyboardText;
+    }
+
+    /// <summary>
+    /// キーボードの全文を取り込む。入力制限・行数制限はInputTextの規則に従い、制限で変化した場合はキーボード側にも反映する。
+    /// </summary>
+    /// <returns>内容が変化した場合true</returns>
+    private bool SyncFromKeyboard()
+    {
+        if (keyboard == null) return false;
+        var text = keyboard.text ?? "";
+        if (text == lastKeyboardText) return false;
+
+        RemoveAll();
+        if (!InputText(text.Replace("\r\n", "\n").Replace('\n', '\r'))) UpdateAction?.Invoke(myInput);
+        ShowCursor();
+
+        lastKeyboardText = text;
+        if (ToKeyboardText(myInput) != text) PushToKeyboard();
+        return true;
+    }
+
+    /// <summary>
+    /// キーボードの状態を処理する。
+    /// </summary>
+    /// <param name="finished">キーボードが閉じられ、このフレームの処理を終えるべき場合true</param>
+    /// <returns>表示の更新が必要な場合true</returns>
+    private bool UpdateKeyboard(out bool finished)
+    {
+        finished = false;
+
+        //ソフトウェアキーボードが無い場合 (物理キーボード等) は通常の入力を受け付ける
+        if (keyboard == null) return InputText(Input.inputString);
+
+        bool changed = SyncFromKeyboard();
+
+        switch (keyboard.status)
+        {
+            case TouchScreenKeyboard.Status.Done:
+                finished = true;
+                if (AllowMultiLine || (EnterAction?.Invoke(myInput) ?? true))
+                    ChangeFocus(null);
+                else
+                    OpenKeyboard(); //確定が拒否された場合は入力を続ける
+                break;
+            case TouchScreenKeyboard.Status.Canceled:
+            case TouchScreenKeyboard.Status.LostFocus:
+                finished = true;
+                ChangeFocus(null);
+                break;
+        }
+
+        if (finished) UpdateTextMesh();
+        return changed;
+    }
+#endif
 
     public void AsMaskedText()
     {

@@ -30,11 +30,12 @@ using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using Cpp2IL.Core.Extensions;
 using Hazel.Udp;
-using Interstellar;
 using Nebula.Dev;
 using Nebula.Modules.CustomMap;
 using Nebula.VisualProgramming;
+#if PC
 using Steamworks;
+#endif
 using System.IO.Compression;
 using System.Reflection;
 using System.Reflection.Metadata;
@@ -60,14 +61,14 @@ public class NebulaPlugin
     public const string AmongUsVersion = "2023.7.12";
     public const string PluginGuid = "jp.dreamingpig.amongus.nebula";
     public const string PluginName = "NebulaOnTheShip";
-    public const string PluginVersion = "3.7.2.1";
+    public const string PluginVersion = "3.8.2.1";
 
-    //public const string VisualVersion = "v3.8";
-    public const string VisualVersion = "Snapshot 26.11.27a";
+    public const string VisualVersion = "v3.8.2.1";
+    //public const string VisualVersion = "Snapshot 26.11.28b";
     //public const string VisualVersion = "Fungle Project 1";
 
     public const string PluginEpochStr = "110";
-    public const string PluginBuildNumStr = "1674";
+    public const string PluginBuildNumStr = "1680";
     public static readonly int PluginEpoch = int.Parse(PluginEpochStr);
     public static readonly int PluginBuildNum = int.Parse(PluginBuildNumStr);
     public const bool GuardVanillaLangData = false;
@@ -89,6 +90,9 @@ public class NebulaPlugin
 
 #if PC
     internal static bool AllowHttpCommunication => NebulaPlugin.GetLoaderConfig<bool>(nameof(NebulaLoader.NebulaLoader.AllowHttpCommunication))?.Value ?? true;
+#else
+    internal static bool AllowHttpCommunication => true;
+#endif
 
     static public HttpClient HttpClient
     {
@@ -103,9 +107,6 @@ public class NebulaPlugin
         }
     }
     static private HttpClient? httpClient = null;
-#else
-    internal static bool AllowHttpCommunication => true;
-#endif
 
 
     public static string GetNebulaVersionString()

@@ -1,27 +1,15 @@
-﻿using BepInEx.Unity.IL2CPP.Utils;
-using Hazel.Crypto;
-using Il2CppInterop.Runtime.InteropTypes.Arrays;
-using Il2CppSystem.Collections;
-using InnerNet;
+﻿using InnerNet;
 using Nebula.Behavior;
 using Nebula.Modules.Cosmetics;
 using Nebula.Modules.GUIWidget;
 using Nebula.Modules.Logging;
 using Nebula.Online;
 using Nebula.Roles;
-using Rewired.UI.ControlMapper;
-using Sentry.Internal.Extensions;
-using TMPro;
-using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
 using Virial;
-using Virial.Assignable;
 using Virial.Events.Game;
 using Virial.Events.Lobby;
 using Virial.Game;
-using Virial.Helpers;
-using static Il2CppSystem.Net.Http.Headers.Parser;
 
 namespace Nebula.Patches;
 
@@ -53,6 +41,7 @@ public class GameStartManagerUpdatePatch
         try
         {
             __instance.UpdateMapImage((MapNames)gameManager.LogicOptions.MapId);
+            Nebula.Game.RandomMapSelector.UpdateLobbyMapView(__instance);
             __instance.CheckSettingsDiffs();
             if (ConfigurationValues.CurrentPresetName.Length > 0)
                 __instance.RulesPresetText.text = ConfigurationValues.CurrentPresetName;
@@ -201,7 +190,11 @@ public class GameStartManagerSetStartCounterPatch
 {
     public static void Prefix(GameStartManager __instance, [HarmonyArgument(0)] sbyte sec)
     {
-        if (sec == -1) return;
+        if (sec == -1)
+        {
+            Nebula.Game.RandomMapSelector.ResetReveal();
+            return;
+        }
         if (!__instance.GameStartTextParent.activeSelf) GameStartNotification.Notification();
     }
 }
@@ -671,6 +664,16 @@ public class ResetStartStatePatch
     public static void Postfix(GameStartManager __instance)
     {
         SoundManager.Instance.StopSound(__instance.gameStartSound);
+        Nebula.Game.RandomMapSelector.ResetReveal();
+    }
+}
+
+[HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ReallyBegin))]
+public class GameStartManagerReallyBeginPatch
+{
+    public static void Postfix(GameStartManager __instance)
+    {
+        if (__instance.startState == GameStartManager.StartingStates.Countdown) Nebula.Game.RandomMapSelector.DecideMap(true);
     }
 }
 

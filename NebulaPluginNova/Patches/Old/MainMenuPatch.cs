@@ -211,25 +211,27 @@ public static class MainMenuSetUpPatch
             StatsViewer.Open(__instance);
         });
 
-#if PC
         if (NebulaPlugin.AllowHttpCommunication)
         {
+#if PC
             SetUpButton("title.buttons.history", () =>
             {
                 if (Nebula.Http.NebulaHttpServer.Start()) Application.OpenURL(Nebula.Http.NebulaHttpServer.Url);
             });
+#endif
 
             SetUpButton("title.buttons.form", () =>
             {
                 DevTeamContact.OpenContactWindow(null);
             });
 
+#if PC
             SetUpButton("title.buttons.migration", () =>
             {
                 MigrationUI.OpenMigrationWindow();
             });
-        }
 #endif
+        }
 
         if (DebugTools.DebugMode)
         {

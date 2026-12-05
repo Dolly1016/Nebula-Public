@@ -7,10 +7,7 @@ using Nebula.Roles;
 using Nebula.Roles.Complex;
 using Nebula.Roles.Crewmate;
 using Nebula.Roles.Impostor;
-using Sentry.Unity.NativeUtils;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
-using UnityEngine.Rendering;
 using Virial;
 using Virial.Assignable;
 using Virial.Command;
@@ -22,9 +19,6 @@ using Virial.Game;
 using Virial.Game.Object;
 using Virial.Media;
 using Virial.Text;
-using static Nebula.Roles.Crewmate.Investigator;
-using static TMPro.SpriteAssetUtilities.TexturePacker_JsonArray;
-using static UnityEngine.GraphicsBuffer;
 
 namespace Nebula.Player;
 
@@ -895,7 +889,8 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
             float ratio = (Camera.main.orthographicSize * 2f) / (float)height;
             return (currentAngle, vec.Magnitude * ratio);
 #elif ANDROID
-            if (AmongUsLLImpl.HudManagerInstance.joystickR.IsDragged) LastRightVector = AmongUsLLImpl.HudManagerInstance.joystickR.DeltaR;
+            var joystickR = AmongUsLLImpl.HudManagerInstance.joystickR;
+            if (joystickR && joystickR.IsDragged) LastRightVector = joystickR.DeltaR;
             var viewer = NebulaGameManager.Instance!.WideCamera.ViewerTransform;
             float currentAngle = Mathn.Atan2(LastRightVector.y, LastRightVector.x) - (viewer.LocalEulerAngles.z / 180f * Mathn.PI);
             return (Mathn.Atan2(LastRightVector.y, LastRightVector.x), LastRightVector.Magnitude * 2.4f);

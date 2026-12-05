@@ -501,8 +501,25 @@ public static class AmongUsUtil
         "vanilla.numOfLongTasks",
         "vanilla.visualTasks",
         "vanilla.confirmImpostor",
-        "vanilla.anonymousVotes"
+        "vanilla.anonymousVotes",
+        "vanilla.killCoolDown",
+        "vanilla.playerSpeed",
+        "vanilla.crewmateVision",
+        "vanilla.impostorVision",
+        "vanilla.taskBarMode"
     };
+
+    private static float ParseOptionFloat(string value) => float.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+    private static string FloatOptionToString(FloatOptionNames option) => GameOptionsManager.Instance.CurrentGameOptions.GetFloat(option).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public static void SaveAndSyncVanillaOptions()
+    {
+        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
+
+        GameOptionsManager.Instance.CurrentGameOptions.SetInt(Int32OptionNames.RulePreset, 100);
+        GameOptionsManager.Instance.GameHostOptions = GameOptionsManager.Instance.CurrentGameOptions;
+        GameManager.Instance?.LogicOptions.SyncOptions();
+    }
 
     public static void ChangeOptionAs(string name,string value)
     {
@@ -547,6 +564,21 @@ public static class AmongUsUtil
             case "vanilla.anonymousVotes":
                 GameOptionsManager.Instance.CurrentGameOptions.SetBool(BoolOptionNames.AnonymousVotes, bool.Parse(value));
                 break;
+            case "vanilla.killCoolDown":
+                GameOptionsManager.Instance.CurrentGameOptions.SetFloat(FloatOptionNames.KillCooldown, ParseOptionFloat(value));
+                break;
+            case "vanilla.playerSpeed":
+                GameOptionsManager.Instance.CurrentGameOptions.SetFloat(FloatOptionNames.PlayerSpeedMod, ParseOptionFloat(value));
+                break;
+            case "vanilla.crewmateVision":
+                GameOptionsManager.Instance.CurrentGameOptions.SetFloat(FloatOptionNames.CrewLightMod, ParseOptionFloat(value));
+                break;
+            case "vanilla.impostorVision":
+                GameOptionsManager.Instance.CurrentGameOptions.SetFloat(FloatOptionNames.ImpostorLightMod, ParseOptionFloat(value));
+                break;
+            case "vanilla.taskBarMode":
+                GameOptionsManager.Instance.CurrentGameOptions.SetInt(Int32OptionNames.TaskBarMode, int.Parse(value));
+                break;
         }
     }
 
@@ -580,6 +612,16 @@ public static class AmongUsUtil
                 return GameOptionsManager.Instance.CurrentGameOptions.GetBool(BoolOptionNames.ConfirmImpostor).ToString();
             case "vanilla.anonymousVotes":
                 return GameOptionsManager.Instance.CurrentGameOptions.GetBool(BoolOptionNames.AnonymousVotes).ToString();
+            case "vanilla.killCoolDown":
+                return FloatOptionToString(FloatOptionNames.KillCooldown);
+            case "vanilla.playerSpeed":
+                return FloatOptionToString(FloatOptionNames.PlayerSpeedMod);
+            case "vanilla.crewmateVision":
+                return FloatOptionToString(FloatOptionNames.CrewLightMod);
+            case "vanilla.impostorVision":
+                return FloatOptionToString(FloatOptionNames.ImpostorLightMod);
+            case "vanilla.taskBarMode":
+                return GameOptionsManager.Instance.CurrentGameOptions.GetInt(Int32OptionNames.TaskBarMode).ToString();
         }
 
         return "Invalid";

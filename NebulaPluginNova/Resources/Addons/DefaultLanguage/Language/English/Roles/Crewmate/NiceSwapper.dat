@@ -10,6 +10,7 @@
 "role.niceSwapper.doc" : "A crewmate who can swap cast votes during emergency meetings."
 "role.niceSwapper.ability.title" : "Inherent Ability [Voting Swap]"
 "role.niceSwapper.ability.main" : "The Nice Swapper can swap the votes of 2 selected players during emergency meetings."
+"role.niceSwapper.tips" : "・When multiple Swappers swap votes at the same time, all swaps are accepted.<br>　For example, if two Swappers attempt the same swap, the swaps cancel each other out."
 
 # Options
 

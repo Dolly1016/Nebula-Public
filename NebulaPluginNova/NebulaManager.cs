@@ -392,7 +392,18 @@ public class NebulaManager : MonoBehaviour
     {
         commands.Add(new( "help.command.nogame",
             () => NebulaGameManager.Instance != null && AmongUsLLImpl.TryGetAmongUsClientInstance(out var auClient) && auClient.AmHost && auClient.GameState == InnerNet.InnerNetClient.GameStates.Started,
-            () => NebulaGameManager.Instance?.RpcInvokeForciblyWin(NebulaGameEnd.NoGame, 0)
+            () =>
+            {
+                var game = NebulaGameManager.Instance;
+                if (game == null) return;
+                game.RpcInvokeForciblyWin(NebulaGameEnd.NoGame, 0);
+
+                //ゲーム終了待機
+                DebugScreen.Push(new FunctionalDebugTextContent(
+                    () => (game.GameState == NebulaGameStates.WaitGameResult && (ExileController.Instance.AsBoolFast() || IntroCutscene.Instance.AsBoolFast() || (HudManager.Instance?.shhhEmblem.isActiveAndEnabled ?? false)))
+                        ? Language.Translate("ui.debug.noGameRequested") : null,
+                    game));
+            }
         ){ DefaultKeyInput = new(KeyCode.F5) });
         
         commands.Add(new("help.command.quickStart",
@@ -403,6 +414,7 @@ public class NebulaManager : MonoBehaviour
                 if (gameStartManager.StartButton.enabled)
                 {
                     gameStartManager.startState = GameStartManager.StartingStates.Countdown;
+                    Nebula.Game.RandomMapSelector.DecideMap(false);
                     gameStartManager.FinallyBegin();
                 }
                 else

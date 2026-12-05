@@ -12,7 +12,6 @@ using Virial.Text;
 
 namespace Nebula.Modules;
 
-#if PC
 static internal class DevTeamContact
 {
     static private byte[] CompressLog(byte[]? log)
@@ -92,6 +91,8 @@ static internal class DevTeamContact
             inputField,
             GUI.API.HorizontalHolder(Virial.Media.GUIAlignment.Center, checkBox, GUI.API.HorizontalMargin(0.15f), GUI.API.LocalizedText(Virial.Media.GUIAlignment.Center, AttributeAsset.DocumentBold, "ui.contact.sendLog")),
             GUI.API.VerticalMargin(0.05f),
+#if PC
+            //Androidではスクリーンショット添付は不要
             screenshots.Count > 0 ?
             GUI.API.VerticalHolder(GUIAlignment.Center,
                 GUI.API.LocalizedText(Virial.Media.GUIAlignment.Center, AttributeAsset.DocumentStandard, "ui.contact.image"),
@@ -127,6 +128,7 @@ static internal class DevTeamContact
                         }.WithRoom(new(0.15f,0f));
                 }))
             ) : GUI.API.LocalizedText(GUIAlignment.Center, AttributeAsset.DocumentStandard, "ui.contact.noImage").WithRoom(new(0f,0.4f)) ,
+#endif
             GUI.API.VerticalMargin(0.06f),
             new GUIModernButton(Virial.Media.GUIAlignment.Center, AttributeAsset.OptionsButtonMedium, new TranslateTextComponent("ui.contact.send"))
             {
@@ -195,4 +197,3 @@ static internal class DevTeamContact
     }
     private const string u2 = "jPj_halbh1I1ndQNn6poQdAIM74o26Wyaj7VNdWfcGIodQ4qCUVFd5z9cyxRhbzbPaPb";
 }
-#endif 

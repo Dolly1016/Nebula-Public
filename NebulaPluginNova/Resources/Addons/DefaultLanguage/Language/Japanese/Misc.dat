@@ -268,3 +268,5 @@
 "ui.warning.unrecommendedResolution" : "アスペクト比が16:9でない解像度は<br>推奨されません。"
 "ui.error.failedToSearchRoom" : "以下のリージョンで部屋の検索に失敗しました:"
 "ui.error.quickStart.cannotStart" : "人数が足りないためスタートできません。"
+"ui.lobby.randomMap" : "ランダム"
+"ui.debug.noGameRequested" : "廃村リクエストを受け付けました。<br>シーン終了まで少しお待ちください。"

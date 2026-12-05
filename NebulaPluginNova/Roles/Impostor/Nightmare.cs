@@ -1,18 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Virial;
 using Virial.Assignable;
 using Virial.Configuration;
-using Virial.Game;
-using Virial;
-using Sentry.Internal;
-using Nebula.Game.Statistics;
-using Virial.Events.Game.Meeting;
-using Virial.Events.Player;
-using static UnityEngine.GridBrushBase;
 using Virial.Events.Game;
+using Virial.Events.Player;
+using Virial.Game;
 using Virial.Media;
 
 namespace Nebula.Roles.Impostor;

@@ -187,6 +187,10 @@ public class Disturber : DefinedSingleAbilityRoleTemplate<Disturber.Ability>, De
                 var screenPosAsWorld = UnityHelper.ScreenToWorldPoint(Input.mousePosition, LayerExpansion.GetUILayer());
                 var worldPosOnMinimap = transform.InverseTransformPoint(screenPosAsWorld);
                 worldPosOnMinimap.z = -5f;
+
+                //(Android)直前のポールから設置可能距離を超えている場合は何もしない
+                if (Positions.Count > 0 && ((Vector2)(worldPosOnMinimap - Positions[Positions.Count - 1].minimapPos)).magnitude > scale) return;
+
                 var worldPos = VanillaAsset.ConvertFromMinimapPosToWorld(worldPosOnMinimap, NebulaAPI.AmongUs.MapId);
 
                 bool canPlace = MapData.GetCurrentMapData().CheckMapArea(worldPos, 0.06f);

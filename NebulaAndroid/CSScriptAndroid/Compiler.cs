@@ -45,6 +45,12 @@ internal static class Compiler
             .WithOptimizationLevel(OptimizationLevel.Release)
             .WithMetadataImportOptions(MetadataImportOptions.All);
 
+    private static bool IsCompilerHostAssembly(string path)
+    {
+        var name = Path.GetFileNameWithoutExtension(path);
+        return name.StartsWith("Microsoft.CodeAnalysis", StringComparison.OrdinalIgnoreCase);
+    }
+
     internal static bool Compile(
         string moduleName,
         string[] references,
@@ -73,20 +79,34 @@ internal static class Compiler
 
         var metadataReferences = references
             .Where(r => !string.IsNullOrWhiteSpace(r) && File.Exists(r))
+            .Where(r => !IsCompilerHostAssembly(r))
             .Select(r => MetadataReference.CreateFromFile(r))
             .ToList();
 
         var compilation = CSharpCompilation.Create(moduleName, trees, metadataReferences, myCompilationOptions);
 
-        using var dllStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write);
+        //成功した場合のみ出力する (失敗時に空のDLLがキャッシュに残らないようにする)
+        using var dllStream = new MemoryStream();
         var emitResult = compilation.Emit(dllStream);
-        List<string> logs = [$"Compile Log (Addon: {moduleName})"];
+        if (emitResult.Success)
+        {
+            File.WriteAllBytes(outputPath, dllStream.ToArray());
+        }
+        else if (File.Exists(outputPath))
+        {
+            File.Delete(outputPath);
+        }
+
+        List<string> logs = [$"Compile {(emitResult.Success ? "Finished" : "Error! Scripts is ignored")} (Addon: {moduleName})"];
         foreach (var diagnostic in emitResult.Diagnostics)
         {
             var pos = diagnostic.Location.GetLineSpan();
             logs.Add($"[{diagnostic.Severity}] {diagnostic.Id}: {diagnostic.GetMessage()} at {pos.Path} (Line: {pos.StartLinePosition.Line + 1}, Character: {pos.StartLinePosition.Character + 1})");
         }
-        NebulaAndroid.NebulaLoader.MyPlugin.Log.LogMessage(string.Join('\n', logs));
+        if (emitResult.Success)
+            NebulaAndroid.NebulaLoader.MyPlugin.Log.LogMessage(string.Join('\n', logs));
+        else
+            NebulaAndroid.NebulaLoader.MyPlugin.Log.LogError(string.Join('\n', logs));
 
         return emitResult.Success;
     }

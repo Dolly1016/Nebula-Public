@@ -425,6 +425,8 @@ internal class AchievementViewer : MonoBehaviour
             TryAddContent(NebulaAchievementManager.GetCustomAchievement(0), 50, -10);
             TryAddContent(NebulaAchievementManager.GetCustomAchievement(1), 150, 50);
             TryAddContent(NebulaAchievementManager.GetCustomAchievement(2), 250, 150);
+            TryAddContent(NebulaAchievementManager.GetCustomAchievement(3), 350, 250);
+            TryAddContent(NebulaAchievementManager.GetCustomAchievement(4), 450, 350);
         }
         
         void AddGroup(string? group, IEnumerable<INebulaAchievement> achievements)

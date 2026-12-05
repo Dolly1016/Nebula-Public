@@ -1,11 +1,13 @@
 ﻿using Nebula.Behavior;
 using Nebula.Modules.Logging;
+using Nebula.Scripts;
 using System.IO.Compression;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
 using UnityEngine;
 using Virial;
+using Virial.Assignable;
 using Virial.Compat;
 using Virial.Media;
 using Virial.Runtime;
@@ -465,3 +467,16 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
     }
 }
 
+public static class AddonExtensions
+{
+    static public void MarkAsRequiredHandshake(this object obj) => obj.GetType().MarkAsRequiredHandshake();
+    static public void MarkAsRequiredHandshake(this Type type)
+    {
+        var assembly = type.Assembly;
+        var addon = AddonScriptManager.ScriptAssemblies.FirstOrDefault(addon => assembly == addon.Assembly);
+        if (addon != null)
+        {
+            addon.Addon.MarkAsNeedingHandshake();
+        }
+    }
+}

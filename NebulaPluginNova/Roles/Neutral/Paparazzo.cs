@@ -433,7 +433,7 @@ public class Paparazzo : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                 GameOperatorManager.Instance?.Subscribe<GameUpdateEvent>(ev => {
                     if (!MyPlayer.IsDead && !(shotButton?.CoolDownTimer?.IsProgressing ?? true) && lastFinder == null && !MeetingHud.Instance && !ExileController.Instance)
                     {
-                        lastFinder = GameObject.Instantiate(NebulaAsset.PaparazzoShot, null).AddComponent<PaparazzoShot>();
+                        lastFinder = GameObject.Instantiate(NebulaAsset.PaparazzoShot, (UnityEngine.Transform?)null).AddComponent<PaparazzoShot>();
                         lastFinder.gameObject.layer = LayerExpansion.GetUILayer();
                         lastFinder.transform.localScale = Vector3.zero;
                         var pos = MyPlayer.VanillaPlayer.transform.localPosition;
@@ -675,7 +675,7 @@ public class Paparazzo : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             stored.bytes[divided.index] = divided.bytes;
             if (stored.bytes.All(b => b != null))
             {
-                var obj = GameObject.Instantiate(NebulaAsset.PaparazzoShot, null);
+                var obj = GameObject.Instantiate(NebulaAsset.PaparazzoShot, (UnityEngine.Transform?)null);
                 MeetingHudExtension.AddLeftContent(obj);
                 var renderer = obj.transform.GetChild(3).GetComponent<SpriteRenderer>();
                 List<byte> data = [];

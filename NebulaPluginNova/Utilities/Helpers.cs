@@ -260,6 +260,9 @@ public static class Helpers
             ClipboardHelper.CloseClipboard();
         }
         return result;
+#elif ANDROID
+        //Android版のClipboardHelper.PutClipboardStringもGUIUtility.systemCopyBufferを使用している
+        return GUIUtility.systemCopyBuffer ?? "";
 #else
         return "";
 #endif

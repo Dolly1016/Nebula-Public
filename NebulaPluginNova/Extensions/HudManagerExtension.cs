@@ -42,6 +42,18 @@ public static class HudManagerExtension
     static public void ShowVanillaKeyGuide(this HudManager manager)
     {
         var bridge = AmongUsLLImpl.HudManagerBridge;
+
+        //キーガイドに依存しない調整 (Androidでも必要)
+        bridge.MapButtonTransform.SetLocalZ(-60f);
+        if(bridge.MapButtonObj.TryGetComponent<AspectPosition>(out var aspectPosition))
+        {
+            var distance = aspectPosition.DistanceFromEdge;
+            distance.z = -60f;
+            aspectPosition.DistanceFromEdge = distance;
+        }
+        bridge.ReportButton.graphic.material = new(NebulaAsset.ButtonShader);
+        CooldownHelpers.SetCooldownNormalizedUvs(bridge.ReportButton.graphic);
+
 #if PC
         //ボタンのガイドを表示
         var keyboardMap = Rewired.ReInput.mapping.GetKeyboardMapInstanceSavedOrDefault(0, 0, 0);
@@ -55,13 +67,6 @@ public static class HudManagerExtension
             actionMap = actionArray[0];
             ButtonEffect.SetKeyGuideOnVanillaSmallButton(bridge.MapButtonObj, actionMap.keyCode);
             ButtonEffect.SetKeyGuideForVanillaButton(bridge.SabotageButtonObj, actionMap.keyCode);
-        }
-        bridge.MapButtonTransform.SetLocalZ(-60f);
-        if(bridge.MapButtonObj.TryGetComponent<AspectPosition>(out var aspectPosition))
-        {
-            var distance = aspectPosition.DistanceFromEdge;
-            distance.z = -60f;
-            aspectPosition.DistanceFromEdge = distance;
         }
 
         //使用
@@ -79,8 +84,6 @@ public static class HudManagerExtension
         {
             actionMap = actionArray[0];
             ButtonEffect.SetKeyGuideForVanillaButton(bridge.ReportButtonObj, actionMap.keyCode);
-            bridge.ReportButton.graphic.material = new(NebulaAsset.ButtonShader);
-            CooldownHelpers.SetCooldownNormalizedUvs(bridge.ReportButton.graphic);
         }
 
         //キル
