@@ -109,8 +109,8 @@ internal class Tyrant : DefinedRoleTemplate, DefinedRole
             {
                 var myTracker = ObjectTrackers.ForPlayerlike(this, null, MyPlayer, (p) => ObjectTrackers.PlayerlikeLocalKillablePredicate(p), null, Impostor.Impostor.CanKillHidingPlayerOption);
 
-                var killButton = NebulaAPI.Modules.KillButton(this, MyPlayer, true, Virial.Compat.VirtualKeyInput.Kill,
-                    KillCooldown, "kill", ModAbilityButton.LabelType.Impostor, null!,
+                var killButton = NebulaAPI.Modules.PlayerlikeKillButton(this, MyPlayer, new Virial.Events.Player.PlayerInteractParameter(IsKillInteraction: true), true, Virial.Compat.VirtualKeyInput.Kill,
+                    null, KillCooldown, "kill", ModAbilityButton.LabelType.Impostor, null!,
                     (target, _) =>
                     {
                         var cancelable = GameOperatorManager.Instance?.Run(new PlayerTryVanillaKillLocalEvent(MyPlayer, target));
@@ -123,7 +123,7 @@ internal class Tyrant : DefinedRoleTemplate, DefinedRole
                         //クールダウンをリセットする
                         if (cancelable?.ResetCooldown ?? false) NebulaAPI.CurrentGame?.KillButtonLikeHandler.StartCooldown();
                     },
-                    null,
+                    myTracker,
                     _ => myTracker.CurrentTarget != null && !MyPlayer.IsDived,
                     _ => MyPlayer.AllowToShowKillButtonByAbilities
                     );

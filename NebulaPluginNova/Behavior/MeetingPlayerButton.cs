@@ -126,7 +126,7 @@ public class MeetingPlayerButtonManager : AbstractModule<Virial.Game.Game>, IGam
         var switchButton = NebulaAPI.Modules.AbilityButton(new FunctionalLifespan(() => MeetingHud.Instance), alwaysShow: true);
         switchButton.SetLabel("mobile.switch");
         switchButton.SetImage(ButtonEffect.SwitchButtonImage);
-        switchButton.Visibility = _ => allActions.Count > 1;
+        switchButton.Visibility = _ => AndroidInputHelper.IsJoystickMode && allActions.Count > 1;
         switchButton.OnClick = _ => IncrementCurrentAction();
 #endif
     }

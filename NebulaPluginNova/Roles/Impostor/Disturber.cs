@@ -447,7 +447,7 @@ public class Disturber : DefinedSingleAbilityRoleTemplate<Disturber.Ability>, De
         [Local]
         void OnOpenMap(AbstractMapOpenEvent ev)
         {
-            if (ev is MapOpenNormalEvent && !IsUsurped && MyPlayer.IsActive)
+            if (ev is MapOpenNormalEvent && !IsUsurped && MyPlayer.IsActive && !MyPlayer.IsDead && !MeetingHud.Instance.AsBoolFast())
             {
                 if (!mapLayer.AsBoolFast())
                 {

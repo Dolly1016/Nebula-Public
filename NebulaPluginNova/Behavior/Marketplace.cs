@@ -192,7 +192,7 @@ public class Marketplace : MonoBehaviour
             }
             var blurb = GetFromResult(result.Blurb, "marketplace.ui.marketplace.unknownBlurb");
             var title = GetFromResult(result.Title, "marketplace.ui.marketplace.unknownTitle");
-            var detail = GetFromResult(result.Title, "marketplace.ui.marketplace.unknownDetail");
+            var detail = GetFromResult(result.Detail, "marketplace.ui.marketplace.unknownDetail");
             var author = GetFromResult(result.Author, "marketplace.ui.marketplace.unknownAuthor");
 
             window.SetWidget(new GUIScrollView(GUIAlignment.Center, new(6.8f, 3.5f), new VerticalWidgetsHolder(GUIAlignment.Center,

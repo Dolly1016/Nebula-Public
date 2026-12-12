@@ -233,6 +233,13 @@ public class EvilTracker : DefinedSingleAbilityRoleTemplate<EvilTracker.Ability>
                 trackButton.Visibility = (button) => !MyPlayer.IsDead && (CanChangeTargetOption || trackingTarget == null);
                 trackButton.OnClick = (button) =>
                 {
+                    //干渉チェックに失敗した場合は効果を発揮しない
+                    if (!NebulaAPI.Modules.CheckInteraction(MyPlayer, trackTracker.CurrentTarget!, new Virial.Events.Player.PlayerInteractParameter(RealPlayerOnly: true)))
+                    {
+                        trackButton.StartCoolDown();
+                        return;
+                    }
+
                     trackButton.StartCoolDown();
                     ChangeTrackingTarget(trackTracker.CurrentTarget!.RealPlayer);
                 };

@@ -139,9 +139,9 @@ public static class HeliSabotagePatch
 [HarmonyPatch(typeof(ReactorSystemType), nameof(ReactorSystemType.UpdateSystem))]
 public static class ReactorUpdateSystemPatch
 {
-    static bool Prefix(ReactorSystemType __instance)
+    static bool Prefix(ReactorSystemType __instance, [HarmonyArgument(0)] PlayerControl player)
     {
-        FakeSabotageStatus.RpcRemoveMyFakeSabotage(SystemTypes.Reactor,SystemTypes.Laboratory);
+        FakeSabotageStatus.RpcRemoveFakeSabotage(player.GetModInfo(), SystemTypes.Reactor, SystemTypes.Laboratory);
         return true;
     }
 }
@@ -149,10 +149,10 @@ public static class ReactorUpdateSystemPatch
 [HarmonyPatch(typeof(LifeSuppSystemType), nameof(LifeSuppSystemType.UpdateSystem))]
 public static class LifeSuppUpdateSystemPatch
 {
-    static bool Prefix(LifeSuppSystemType __instance, [HarmonyArgument(1)] Hazel.MessageReader msgReader)
+    static bool Prefix(LifeSuppSystemType __instance, [HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] Hazel.MessageReader msgReader)
     {
         msgReader.PeekByte();
-        FakeSabotageStatus.RpcRemoveMyFakeSabotage(SystemTypes.LifeSupp);
+        FakeSabotageStatus.RpcRemoveFakeSabotage(player.GetModInfo(), SystemTypes.LifeSupp);
         return true;
     }
 }
@@ -160,9 +160,9 @@ public static class LifeSuppUpdateSystemPatch
 [HarmonyPatch(typeof(HeliSabotageSystem), nameof(HeliSabotageSystem.UpdateSystem))]
 public static class HeliUpdateSystemPatch
 {
-    static bool Prefix(HeliSabotageSystem __instance)
+    static bool Prefix(HeliSabotageSystem __instance, [HarmonyArgument(0)] PlayerControl player)
     {
-        FakeSabotageStatus.RpcRemoveMyFakeSabotage(SystemTypes.HeliSabotage);
+        FakeSabotageStatus.RpcRemoveFakeSabotage(player.GetModInfo(), SystemTypes.HeliSabotage);
         return true;
     }
 }

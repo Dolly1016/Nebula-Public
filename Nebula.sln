@@ -14,6 +14,7 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NebulaBuilder", "NebulaBuilder\NebulaBuilder.csproj", "{DACDCF63-1B74-4F6F-8845-77A17FFDDFE8}"
 	ProjectSection(ProjectDependencies) = postProject
 		{B7A084CA-DBE4-4572-90D8-9FDC397B13EB} = {B7A084CA-DBE4-4572-90D8-9FDC397B13EB}
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD} = {4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NebulaLoader", "NebulaLoader\NebulaLoader.csproj", "{BA8043D5-0200-4BE6-9DFD-E4111603B381}"
@@ -38,6 +39,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AddonScriptCompiler", "AddonScriptCompiler\AddonScriptCompiler.csproj", "{E5844264-E0FE-4C75-995B-6B9E0EF5F75D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NebulaPreloader", "NebulaPreloader\NebulaPreloader.csproj", "{B7AEECF7-8AA3-4416-AAB4-87CDC3000BF9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NebulaWindows", "NebulaWindows\NebulaWindows.csproj", "{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -211,6 +214,18 @@ Global
 		{B7AEECF7-8AA3-4416-AAB4-87CDC3000BF9}.Release|x64.Build.0 = Release|x64
 		{B7AEECF7-8AA3-4416-AAB4-87CDC3000BF9}.Release|x86.ActiveCfg = Release|x86
 		{B7AEECF7-8AA3-4416-AAB4-87CDC3000BF9}.Release|x86.Build.0 = Release|x86
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Debug|Any CPU.Build.0 = Debug|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Debug|x64.ActiveCfg = Debug|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Debug|x64.Build.0 = Debug|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Debug|x86.ActiveCfg = Debug|x86
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Debug|x86.Build.0 = Debug|x86
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Release|Any CPU.ActiveCfg = Release|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Release|Any CPU.Build.0 = Release|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Release|x64.ActiveCfg = Release|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Release|x64.Build.0 = Release|x64
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Release|x86.ActiveCfg = Release|x86
+		{4DF07F7D-5BEC-4396-BBB6-60A891D6D5BD}.Release|x86.Build.0 = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

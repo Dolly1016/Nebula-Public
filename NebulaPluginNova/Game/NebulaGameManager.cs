@@ -142,122 +142,165 @@ public interface ITitleShower
     void SetTextColor(VColor color);
     void SetTextAlpha(float alpha);
 }
-public class TitleShower : AbstractModule<Virial.Game.Game>, IGameOperator, ITitleShower
+public enum TitleType
 {
-    TextMeshPro mainText, shadowText;
-    Transform textHolder;
+    Standard,
+    Exile,
+}
 
-    Transform ITitleShower.Transform =>  textHolder;
-    TMPro.TextMeshPro ITitleShower.MainText => mainText;
-    TMPro.TextMeshPro ITitleShower.ShadowText => shadowText;
-    void ITitleShower.SetTextColor(VColor color)
+public class TitleShower : AbstractModule<Virial.Game.Game>, IGameOperator
+{
+    private class TitleText : ITitleShower
     {
-        mainText.color = color.ToUnityColor();
-        shadowText.color = (color * VColor.Black.AlphaMultiplied(0.6f)).ToUnityColor();
+        TextMeshPro mainText, shadowText;
+        Transform textHolder;
+        VColor textColor = VColor.White;
+        TitleTrait? trait = null;
+
+        Transform ITitleShower.Transform => textHolder;
+        TMPro.TextMeshPro ITitleShower.MainText => mainText;
+        TMPro.TextMeshPro ITitleShower.ShadowText => shadowText;
+        void ITitleShower.SetTextColor(VColor color)
+        {
+            mainText.color = color.ToUnityColor();
+            shadowText.color = (color * VColor.Black.AlphaMultiplied(0.6f)).ToUnityColor();
+        }
+
+        void ITitleShower.SetTextAlpha(float alpha)
+        {
+            mainText.color = mainText.color.SetAlpha(alpha);
+            shadowText.color = shadowText.color.SetAlpha(alpha * 0.6f);
+        }
+
+        public TitleText(Transform parent, string name, TextMeshPro original, Vector3 scale, Vector2 sizeDelta, TextAlignmentOptions? alignment = null, bool keepOutline = false, bool withShadow = true)
+        {
+            var holder = UnityHelper.CreateObject(name, parent, Vector3.zero);
+            mainText = GameObject.Instantiate(original, holder.transform);
+            if (mainText.TryGetComponent<TextTranslatorTMP>(out var translator)) translator.enabled = false;
+            mainText.transform.localPosition = new(0f, 0f, 0f);
+            mainText.rectTransform.pivot = new(0.5f, 0.5f);
+            mainText.rectTransform.localScale = scale;
+            mainText.rectTransform.sizeDelta = sizeDelta;
+            if (alignment.HasValue) mainText.alignment = alignment.Value;
+            if (!keepOutline) mainText.outlineColor = new Color32(0, 0, 0, 0);
+            mainText.color = new(1f, 1f, 1f);
+
+            mainText.text = "";
+
+            shadowText = GameObject.Instantiate(mainText, holder.transform);
+            shadowText.transform.localPosition = new(0.05f, -0.05f, 1f);
+            shadowText.color = VColor.Black.AlphaMultiplied(0.6f).ToUnityColor();
+            shadowText.gameObject.SetActive(withShadow);
+
+            textHolder = holder.transform;
+
+            SetPivot(new(0.5f, 0.5f));
+        }
+
+        public void SetPivot(Vector2 pivot)
+        {
+            mainText.rectTransform.pivot = pivot;
+            shadowText.rectTransform.pivot = pivot;
+        }
+
+        public void SetText(string text, VColor color, float duration, float shakeMagnitude)
+        {
+            float alpha = 1f;
+            float timer = duration;
+            float shakeTimer = 0f;
+            SetText(text, color, new(_ =>
+            {
+                var deltaTime = FastMethods.GetDeltaTimeFast();
+                if (shakeMagnitude > 0f)
+                {
+                    shakeTimer -= deltaTime;
+                    if (shakeTimer < 0f)
+                    {
+                        shakeTimer = 0.08f;
+                        textHolder.localPosition = new(
+                            ((float)System.Random.Shared.NextDouble() - 0.5f) * shakeMagnitude,
+                            ((float)System.Random.Shared.NextDouble() - 0.5f) * shakeMagnitude);
+                    }
+                }
+                else
+                {
+                    textHolder.localPosition = VVector3.Zero;
+                }
+
+                if (timer > 0f)
+                {
+                    timer -= deltaTime;
+                    alpha = 1f;
+                }
+                else
+                {
+                    alpha -= deltaTime * 0.5f;
+                }
+                alpha = Mathn.Clamp01(alpha);
+
+                mainText.color = textColor.AlphaMultiplied(alpha).ToUnityColor();
+                shadowText.color = VColor.Black.AlphaMultiplied(0.6f * alpha).ToUnityColor();
+            }));
+        }
+
+        public void SetText(string text, VColor color, TitleTrait trait)
+        {
+            textHolder.transform.localScale = VVector3.One;
+            textHolder.transform.localPosition = VVector3.Zero;
+            textHolder.transform.localEulerAngles = VVector3.Zero;
+
+            mainText.text = text;
+            shadowText.text = text;
+            textColor = color;
+            Update();
+            this.trait = trait;
+        }
+
+        public void Update() => trait?.Updater.Invoke(this);
     }
 
-    void ITitleShower.SetTextAlpha(float alpha)
-    {
-        mainText.color = mainText.color.SetAlpha(alpha);
-        shadowText.color = shadowText.color.SetAlpha(alpha * 0.6f);
-    }
+    public const float StandardShakeMagnitude = 0.06f;
+
+    private readonly TitleText standardText, exileText;
 
     public TitleShower()
     {
         var parent = UnityHelper.CreateObject("TitleShowerHolder", HudManager.Instance.transform, new(0f, 0f, -100f));
-        var holder = UnityHelper.CreateObject("TitleShower", parent.transform, Vector3.zero);
-        mainText = GameObject.Instantiate(HudManager.Instance.IntroPrefab.ImpostorTitle, holder.transform);
-        mainText!.GetComponent<TextTranslatorTMP>().enabled = false;
-        mainText.transform.localPosition = new(0f, 0f, 0f);
-        mainText.rectTransform.pivot = new(0.5f, 0.5f);
-        mainText.rectTransform.localScale = new(3f, 3f, 1f);
-        mainText.rectTransform.sizeDelta = new(2.4f, 3f);
-        mainText.outlineColor = new Color32(0, 0, 0, 0);
-        mainText.color = new(1f, 1f, 1f);
-
-        mainText.text = "";
-
-        shadowText = GameObject.Instantiate(mainText, holder.transform);
-        shadowText.transform.localPosition = new(0.05f, -0.05f, 1f);
-        shadowText.color = VColor.Black.AlphaMultiplied(0.6f).ToUnityColor();
-
-        textHolder = holder.transform;
-
-        SetPivot(new(0.5f, 0.5f));
+        standardText = new(parent.transform, "TitleShower", HudManager.Instance.IntroPrefab.ImpostorTitle, new(3f, 3f, 1f), new(2.4f, 3f));
+        exileText = new(parent.transform, "ExileTitleShower", VanillaAsset.MapAsset[0].ExileCutscenePrefab.Text, Vector3.one, new(10f, 2f), TextAlignmentOptions.Center, keepOutline: true, withShadow: false);
 
         this.RegisterPermanently();
     }
 
-    public TitleShower SetPivot(Vector2 pivot)
+    private TitleText GetText(TitleType type) => type == TitleType.Exile ? exileText : standardText;
+
+    public TitleShower SetPivot(Vector2 pivot, TitleType type = TitleType.Standard)
     {
-        mainText.rectTransform.pivot = pivot;
-        shadowText.rectTransform.pivot = pivot;
+        GetText(type).SetPivot(pivot);
         return this;
     }
 
-    public TitleShower SetText(string text, VColor color, float duration, bool shake = false)
+    public TitleShower SetText(string text, VColor color, float duration, bool shake = false, TitleType type = TitleType.Standard)
+        => SetText(text, color, duration, shake ? StandardShakeMagnitude : 0f, type);
+
+    public TitleShower SetText(string text, VColor color, float duration, float shakeMagnitude, TitleType type = TitleType.Standard)
     {
-
-        float alpha = 1f;
-        float timer = duration;
-        float shakeTimer = 0f;
-        SetText(text, color, new(_ =>
-        {
-            var deltaTime = FastMethods.GetDeltaTimeFast();
-            if (shake)
-            {
-                shakeTimer -= deltaTime;
-                if (shakeTimer < 0f)
-                {
-                    shakeTimer = 0.08f;
-                    textHolder.localPosition = new(
-                        ((float)System.Random.Shared.NextDouble() - 0.5f) * 0.06f,
-                        ((float)System.Random.Shared.NextDouble() - 0.5f) * 0.06f);
-                }
-            }
-            else
-            {
-                textHolder.localPosition = VVector3.Zero;
-            }
-
-            if (timer > 0f)
-            {
-                timer -= deltaTime;
-                alpha = 1f;
-            }
-            else
-            {
-                alpha -= deltaTime * 0.5f;
-            }
-            alpha = Mathn.Clamp01(alpha);
-
-            mainText.color = textColor.AlphaMultiplied(alpha).ToUnityColor();
-            shadowText.color = VColor.Black.AlphaMultiplied(0.6f * alpha).ToUnityColor();
-        }));
-
+        GetText(type).SetText(text, color, duration, shakeMagnitude);
         return this;
     }
 
-    public TitleShower SetText(string text, VColor color, TitleTrait trait)
-    {
-        textHolder.transform.localScale = VVector3.One;
-        textHolder.transform.localPosition = VVector3.Zero;
-        textHolder.transform.localEulerAngles = VVector3.Zero;
+    public TitleShower SetText(string text, VColor color, TitleTrait trait) => SetText(text, color, trait, TitleType.Standard);
 
-        mainText.text = text;
-        shadowText.text = text;
-        textColor = color;
-        HudUpdate(null!);
-        this.trait = trait;
+    public TitleShower SetText(string text, VColor color, TitleTrait trait, TitleType type)
+    {
+        GetText(type).SetText(text, color, trait);
         return this;
     }
 
-    VColor textColor = VColor.White;
-    TitleTrait? trait = null;
-
-    void HudUpdate(GameHudUpdateEvent? ev)
+    void HudUpdate(GameHudUpdateEvent ev)
     {
-        trait?.Updater.Invoke(this);
+        standardText.Update();
+        exileText.Update();
     }
 }
 
@@ -411,16 +454,29 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
         RuntimeAsset = new();
 
 #if ANDROID
-        var joystickSpaceL = HudContent.InstantiateContent("JoystickSpaceL");
-        joystickSpaceL.SetPriority(100000);
-
-        var joystickSpaceR = HudContent.InstantiateContent("JoystickSpaceR", isLeftSide: false);
-        joystickSpaceR.SetPriority(100000);
+        //仮想スティックの占める領域に合わせて、1行目・2行目のボタン類を内側にずらす
+        //スティックが大きくなるにつれて、占める範囲は1行1列分から1.6行1.6列分まで連続的に広がる
+        //2行目にも侵出する場合は、2行目も1行目と同じだけ内側にずらす
+        Func<bool> leftActive = () => HudManager.Instance.joystickR != null;
+        Func<bool> rightActive = () => HudManager.Instance.joystickR != null && !LobbyBehaviour.Instance;
+        var joystickIndents = new (HudLineIndent row0, HudLineIndent row1)[]
+        {
+            (HudGrid.AddLineIndent(true, 0, 1, 1f, leftActive), HudGrid.AddLineIndent(true, 1, 1, 0f, leftActive)),
+            (HudGrid.AddLineIndent(false, 0, 1, 1f, rightActive), HudGrid.AddLineIndent(false, 1, 1, 0f, rightActive)),
+        };
 
         GameOperatorManager.Instance?.Subscribe<UpdateEvent>(e =>
         {
-            joystickSpaceL.gameObject.SetActive(HudManager.Instance.joystickR != null);
-            joystickSpaceR.gameObject.SetActive(HudManager.Instance.joystickR != null && !LobbyBehaviour.Instance);
+            float p = Nebula.Patches.VirtualJoystickLayout.AreaProgress;
+            const float MaxExtent = 1.6f;
+            float extent = 1f + (MaxExtent - 1f) * p;   //占める行数・列数 (1～1.6)
+            float width = extent;                       //1行目のずれ
+            float row1Indent = extent > 1.001f ? width : 0f; //2行目に侵出していれば2行目も同じだけずらす
+            foreach (var (row0, row1) in joystickIndents)
+            {
+                row0.Indent = width;
+                row1.Indent = row1Indent;
+            }
         }, this);
 #endif
 
@@ -438,7 +494,9 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
             do
             {
                 hostPlayer = PlayerControl.AllPlayerControls.Find((Il2CppSystem.Predicate<PlayerControl>)(p => p.AmHost()));
-            } while (!hostPlayer.AsBoolFast());
+                if (hostPlayer.AsBoolFast()) break;
+                yield return null; //ホストが見つかるまで1フレームずつ待つ（メインスレッドを止めない）
+            } while (true);
 
             Certification.RequireHandshake();
         }
@@ -622,7 +680,8 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
                 ventText = Mathn.CeilToInt(ventTimer.CurrentTime).ToString();
                 ventPercentage = ventTimer.Percentage;
             }
-            if (ventTimer != null && !ventTimer.IsProgressing && inVent)
+            //退出処理中はVent.currentVentが先にnullになるため、何もしない
+            if (ventTimer != null && !ventTimer.IsProgressing && inVent && Vent.currentVent.AsBoolFast())
             {
                 Vent.currentVent.SetButtons(false);
                 var exitVent = Vent.currentVent.GetValidVent();
@@ -853,8 +912,16 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
         GameState = NebulaGameStates.Finished;
     }
 
+    private bool calledToGameEnd = false;
+    /// <summary>
+    /// ゲーム終了の処理を開始します。
+    /// NoSの終了RPCとバニラの終了の両方から呼ばれうるため、1回のゲームで1回だけ実行します。
+    /// </summary>
     public void ToGameEnd()
     {
+        if (calledToGameEnd) return;
+        calledToGameEnd = true;
+
         var minigame = Minigame.Instance;
         if (minigame.AsBoolFast())
         {

@@ -134,7 +134,7 @@ internal class GuessMeetingSetting(int leftGuess, int guessesPerMeeting)
     /// <summary>
     /// 推測を誤った際に呼び出されます。推測者が死亡すべきとき<c>true</c>を返します。未設定の場合は常に死亡します。
     /// </summary>
-    public Func<bool>? OnMisguess { get; init; } = null;
+    public Func<GamePlayer, DefinedRole, bool>? OnMisguess { get; init; } = null;
     /// <summary>
     /// 推測を誤った場合にも推測回数を消費するかどうか。
     /// </summary>
@@ -219,7 +219,7 @@ static internal class GuesserSystem
                         else
                         {
                             setting.StatsMisguess?.Progress();
-                            if (setting.OnMisguess?.Invoke() ?? true)
+                            if (setting.OnMisguess?.Invoke(p, r) ?? true)
                             {
                                 localPlayer?.MurderPlayer(localPlayer, PlayerState.Misguessed, EventDetail.Missed, KillParameter.MeetingKill, KillCondition.BothAlive);
                                 RpcShareExtraInfo.Invoke((localPlayer!, p!, r));

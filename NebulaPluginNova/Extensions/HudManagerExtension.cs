@@ -54,7 +54,11 @@ public static class HudManagerExtension
         bridge.ReportButton.graphic.material = new(NebulaAsset.ButtonShader);
         CooldownHelpers.SetCooldownNormalizedUvs(bridge.ReportButton.graphic);
 
-#if PC
+#if PC || ANDROID
+#if ANDROID
+        try
+        {
+#endif
         //ボタンのガイドを表示
         var keyboardMap = Rewired.ReInput.mapping.GetKeyboardMapInstanceSavedOrDefault(0, 0, 0);
         Il2CppReferenceArray<Rewired.ActionElementMap> actionArray;
@@ -101,6 +105,13 @@ public static class HudManagerExtension
             actionMap = actionArray[0];
             ButtonEffect.SetKeyGuideForVanillaButton(bridge.ImpostorVentButtonObj, actionMap.keyCode);
         }
+#if ANDROID
+        }
+        catch (Exception ex)
+        {
+            Virial.NebulaAPI.Logging.DefaultLogger.Warning("Failed to show the key guides of vanilla buttons.\n" + ex.ToString());
+        }
+#endif
 #endif
     }
 }

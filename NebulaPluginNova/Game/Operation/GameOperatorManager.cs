@@ -255,13 +255,23 @@ public class GameOperatorManager
         //OnReleasedの呼び出し
         allOperators.RemoveAll(tuple =>
         {
-            if (tuple.lifespan.IsDeadObject)
+            try
             {
-                tuple.operation.OnReleased();
+                if (tuple.lifespan.IsDeadObject)
+                {
+                    tuple.operation.OnReleased();
+                    operatorsDic.Remove(tuple.operation);
+                    return true;
+                }
+                return false;
+            }
+            catch (Exception ex)
+            {
+                //例外を出した作用素が残り続けると、毎フレーム同じ例外が起きて更新処理全体が止まるため、ここで削除する
                 operatorsDic.Remove(tuple.operation);
+                NebulaAPI.Logging.DefaultLogger.Error($"Caught an exception while releasing an operator, so the operator was removed. (operator: {tuple.operation?.GetType().FullName ?? "null"})\n" + ex.ToString());
                 return true;
             }
-            return false;
         });
     }
 

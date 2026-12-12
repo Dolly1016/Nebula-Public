@@ -63,6 +63,15 @@ internal static class AddonScriptManager
     static private List<AddonScript> scriptAssemblies = [];
     static private Virial.Logging.ILogger Log;
 
+#if PC
+    static private string PlatformDefineArgs =>
+#if FIXED_VERSION
+        " --define PC --define WINDOWS";
+#else
+        " --define PC";
+#endif
+#endif
+
     static private bool TryLoadCache(string dllName, [MaybeNullWhen(false)] out string dllPath)
     {
         var dirPath = PathHelpers.DllCacheDirPath;
@@ -293,7 +302,7 @@ internal static class AddonScriptManager
                     srcStream.CopyTo(dstStream);
                 }
 
-                var args = $"--module-name \"{moduleName}\" --source-dir \"{tempDir}\" --output \"{outputPath}\" --config \"{referencesPath}\" --virial-version {NebulaAPI.APIVersion.Major}";
+                var args = $"--module-name \"{moduleName}\" --source-dir \"{tempDir}\" --output \"{outputPath}\" --config \"{referencesPath}\" --virial-version {NebulaAPI.APIVersion.Major}{PlatformDefineArgs}";
                 if (loadedLibs.Count > 0) args += " " + string.Join(" ", loadedLibs.Select(entry => $" --reference \"{entry.LibPath}\""));
                 var psi = new System.Diagnostics.ProcessStartInfo()
                 {
@@ -330,7 +339,7 @@ internal static class AddonScriptManager
                     Log.Error("Failed to start AddonScriptCompiler.exe (Addon: " + addon.Id + ")");
                 }
 #else
-                var found = Compiler.Compile(moduleName, AddonScriptManagerLoader.ReferenceAssemblies, sources.Select(s => (s.FullName.Substring(prefix.Length), new StreamReader(s.Open()).ReadToEnd())).ToArray(), outputPath, addonBehaviour?.UseHiddenMembers ?? false);
+                var found = Compiler.Compile(moduleName, AddonScriptManagerLoader.ReferenceAssemblies, sources.Select(s => (s.FullName.Substring(prefix.Length), new StreamReader(s.Open()).ReadToEnd())).ToArray(), outputPath, addonBehaviour?.UseHiddenMembers ?? false, NebulaAPI.APIVersion.Major);
                 if (found) TryLoadAddonFrom(outputPath);        
 #endif
             }
@@ -362,7 +371,7 @@ internal static class AddonScriptManager
 #if PC
         string referencesPath = Path.Combine(PathHelpers.DllCacheDirPath, "references.txt");
 
-        var args = $"--module-name \"{moduleName}\" --source-dir \"{sourceDir}\" --output \"{outputPath}\" --config \"{referencesPath}\" --virial-version {NebulaAPI.APIVersion.Major}";
+        var args = $"--module-name \"{moduleName}\" --source-dir \"{sourceDir}\" --output \"{outputPath}\" --config \"{referencesPath}\" --virial-version {NebulaAPI.APIVersion.Major}{PlatformDefineArgs}";
         foreach (var reference in extraReferences) args += $" --reference \"{reference}\"";
         if (useHiddenMembers) args += " --use-hidden-members";
 

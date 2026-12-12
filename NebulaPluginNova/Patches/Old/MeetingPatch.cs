@@ -1,6 +1,7 @@
 ﻿using AmongUs.GameOptions;
 using BepInEx.Unity.IL2CPP.Utils;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppSystem.Runtime.Remoting.Messaging;
 using Nebula.Behavior;
 using Nebula.Modules.Cosmetics;
 using Nebula.Roles;
@@ -137,8 +138,6 @@ public static class MeetingModRpc
 
     public static readonly RemoteProcess<(List<VoterState> firstStates, List<(byte playerFrom, byte playerTo)> mapList, byte exiled, byte[] exiledAll,  bool tie, bool isObvious)> RpcModCompleteVoting = new("CompleteVoting", 
         (writer,message) => {
-            var ev = GameOperatorManager.Instance?.Run<MeetingFixExiledHostEvent>(new(message.exiled, message.exiledAll));
-
             writer.Write(message.firstStates.Count);
             foreach(var state in message.firstStates)
             {
@@ -151,9 +150,9 @@ public static class MeetingModRpc
                 writer.Write(swap.playerFrom);
                 writer.Write(swap.playerTo);
             }
-            writer.Write(ev?.RawExiled ?? message.exiled);
-            writer.WriteBytesAndSize(ev?.RawExiledAll ?? message.exiledAll);
-            writer.Write(message.tie && (ev?.CanBeTie ?? true));
+            writer.Write(message.exiled);
+            writer.WriteBytesAndSize(message.exiledAll);
+            writer.Write(message.tie);
             writer.Write(message.isObvious);
         },
         (reader) => {
@@ -899,12 +898,16 @@ static class CheckForEndVotingPatch
             {
                 var exiled = NebulaGameManager.Instance!.AllPlayerInfo.FirstOrDefault(MeetingHudExtension.CanVoteFor);
 
-                if (exiled == null)
-                    MeetingModRpc.RpcModCompleteVoting.Invoke(([], [], byte.MaxValue, [], false, true));
-                else
+                byte exiledId = exiled?.PlayerId ?? byte.MaxValue;
+                byte[] allExiled = exiled != null ? [exiled!.PlayerId] : [];
+
+                var ev = GameOperatorManager.Instance?.Run<MeetingFixExiledHostEvent>(new(exiledId, allExiled));
+                if(ev != null)
                 {
-                    MeetingModRpc.RpcModCompleteVoting.Invoke(([], [], exiled!.PlayerId, [exiled.PlayerId], false, true));
+                    exiledId = ev.RawExiled;
+                    allExiled = ev.RawExiledAll;
                 }
+                MeetingModRpc.RpcModCompleteVoting.Invoke(([], [], exiledId, allExiled, ev?.CanBeTie ?? false, true));
 
                 return false;
             }
@@ -965,21 +968,26 @@ static class CheckForEndVotingPatch
             GamePlayer[] exiledAll = [];
 
             if (MeetingHudExtension.ExileEvenIfTie) tie = false;
-            try
+
+            if (!tie)
             {
-                if (!tie)
+                //投票対象で最高票を獲得しているプレイヤー全員
+                var exiledPlayers = GamePlayer.AllPlayers
+                    .Where(v => dictionary.GetValueOrDefault(v.PlayerId) == max.Value && MeetingHudExtension.CanVoteFor(v))
+                    .Select(v => mappingDic.TryGetValue(v.PlayerId, out var mapped) ? mapped : v)
+                    .Distinct()
+                    .ToArray();
+                if (exiledPlayers.Length > 0)
                 {
-                    //投票対象で最高票を獲得しているプレイヤー全員
-                    var exiledPlayers = GamePlayer.AllPlayers
-                        .Where(v => dictionary.GetValueOrDefault(v.PlayerId) == max.Value && MeetingHudExtension.CanVoteFor(v))
-                        .Select(v => mappingDic.TryGetValue(v.PlayerId, out var mapped) ? mapped : v)
-                        .Distinct()
-                        .ToArray();
+                    exiledAll = exiledPlayers.ToArray();
                     exiled = exiledPlayers.First();
-                    if (exiledPlayers.Length > 0) exiledAll = exiledPlayers.ToArray();
+                }
+                else
+                {
+                    exiled = null!;
                 }
             }
-            catch { }
+        
             List<MeetingHud.VoterState> allStates = new();
 
             //記名投票分
@@ -1009,8 +1017,16 @@ static class CheckForEndVotingPatch
                 });
             }
 
-            //Debug.Log($"Exiled: ({string.Join(',', (exiledAll ?? []).Select(b => b.ToString()))})");
-            MeetingModRpc.RpcModCompleteVoting.Invoke((allStates, mapList, exiled?.PlayerId ?? byte.MaxValue, exiledAll?.Select(e => e.PlayerId).ToArray() ?? [], tie, false));
+            byte exiledId = exiled?.PlayerId ?? byte.MaxValue;
+            byte[] allExiled = exiledAll?.Select(e => e.PlayerId).ToArray() ?? [];
+
+            var ev = GameOperatorManager.Instance?.Run<MeetingFixExiledHostEvent>(new(exiledId, allExiled));
+            if (ev != null)
+            {
+                exiledId = ev.RawExiled;
+                allExiled = ev.RawExiledAll;
+            }
+            MeetingModRpc.RpcModCompleteVoting.Invoke((allStates, mapList, exiledId, allExiled, tie && (ev?.CanBeTie ?? true), false));
             //サーバー用、プレイヤーは全員このメッセージを無視する
             //__instance.RpcVotingComplete(allStates.ToArray(), Helpers.GetPlayer(exiled?.PlayerId)?.Data, tie);
 

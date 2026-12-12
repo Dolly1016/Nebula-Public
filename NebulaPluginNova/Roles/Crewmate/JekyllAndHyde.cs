@@ -83,8 +83,8 @@ internal class JekyllAndHyde : DefinedRoleTemplate, DefinedRole, IAssignableDocu
                 //var predicate = ObjectTrackers.KillablePredicate(MyPlayer);
                 //var killTracker = NebulaAPI.Modules.KillTracker(this, MyPlayer, _ => !AmJekyll);
 
-                var killButton = NebulaAPI.Modules.KillButton(this, MyPlayer, true,
-                    Virial.Compat.VirtualKeyInput.Kill, KillCoolDownOption.GetCooldown(MyPlayer.TeamKillCooldown), "kill", Virial.Components.ModAbilityButton.LabelType.Impostor,
+                var killButton = NebulaAPI.Modules.PlayerlikeKillButton(this, MyPlayer, true,
+                    Virial.Compat.VirtualKeyInput.Kill, null, KillCoolDownOption.GetCooldown(MyPlayer.TeamKillCooldown), "kill", Virial.Components.ModAbilityButton.LabelType.Impostor,
                     null, (player, button) =>
                     {
                         using (RPCRouter.CreateSection("HydeKill"))
@@ -94,7 +94,7 @@ internal class JekyllAndHyde : DefinedRoleTemplate, DefinedRole, IAssignableDocu
                             var target = player;
                             MyPlayer.MurderPlayer(target, PlayerState.Dead, EventDetail.Kill, KillParameter.NormalKill, result =>
                             {
-                                if (target.IsCrewmate) GameOperatorManager.Instance?.Subscribe<GameEndEvent>(ev =>
+                                if (target is Virial.Game.Player realTarget && realTarget.IsCrewmate) GameOperatorManager.Instance?.Subscribe<GameEndEvent>(ev =>
                                 {
                                     if (ev.EndState.EndCondition == NebulaGameEnd.CrewmateWin && AmJekyll && ev.CheckWin(MyPlayer)) new StaticAchievementToken("jekyllAndHyde.challenge");
                                 }, this);

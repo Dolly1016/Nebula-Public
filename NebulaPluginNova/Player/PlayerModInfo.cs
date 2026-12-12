@@ -718,12 +718,12 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
 
     public IEnumerator CoGetRoleArgument(Action<int[]> callback)
     {
-        yield return PropertyRPC.CoGetProperty<int[]>(PlayerId, $"players.{PlayerId}.roleArgument", callback, () => callback.Invoke(new int[0]), 100f);
+        yield return PropertyRPC.CoGetProperty<int[]>(PlayerId, $"players.{PlayerId}.roleArgument", callback, () => callback.Invoke(new int[0]), 3f);
     }
 
     public IEnumerator CoGetLeftGuess(Action<int> callback)
     {
-        yield return PropertyRPC.CoGetProperty<int>(PlayerId, $"players.{PlayerId}.leftGuess", callback, () => callback.Invoke(-1), 100f);
+        yield return PropertyRPC.CoGetProperty<int>(PlayerId, $"players.{PlayerId}.leftGuess", callback, () => callback.Invoke(-1), 3f);
     }
 
     public readonly static RemoteProcess<(byte playerId, int assignableId, int[] arguments, RoleType roleType, RoleAssignType assignmentType)> RpcSetAssignable = new(
@@ -874,6 +874,33 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
     static public (float angle, float distance) LocalMouseInfo { get
         {
 #if PC
+            return LocalMouseInfoFromMouse;
+#elif ANDROID
+            if (AndroidInputHelper.IsMouseMode) return LocalMouseInfoFromMouse;
+
+            var joystickR = AmongUsLLImpl.HudManagerInstance.joystickR;
+            if (joystickR && joystickR.IsDragged) LastRightVector = joystickR.DeltaR;
+            var viewer = NebulaGameManager.Instance!.WideCamera.ViewerTransform;
+            var vec = LastRightVector;
+            var viewerLocalScale = viewer.LocalScale;
+            if (viewerLocalScale.x < 0f) vec.x *= -1;
+            if (viewerLocalScale.y < 0f) vec.y *= -1;
+
+            float currentAngle = Mathn.Atan2(vec.y, vec.x) - (viewer.LocalEulerAngles.z / 180f * Mathn.PI);
+            while (currentAngle < -Mathn.PI) currentAngle += Mathn.PI * 2f;
+            while (currentAngle > Mathn.PI) currentAngle -= Mathn.PI * 2f;
+
+            return (currentAngle, vec.Magnitude * 2.4f);
+#else
+            return (0f, 0f);
+#endif
+        }
+    }
+
+    static private (float angle, float distance) LocalMouseInfoFromMouse
+    {
+        get
+        {
             int width = NebulaAPI.AmongUs.ScreenWidth;
             int height = NebulaAPI.AmongUs.ScreenHeight;
             VVector2 vec = (VVector2)Input.mousePosition - new VVector2(width / 2, height / 2);
@@ -888,16 +915,6 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
 
             float ratio = (Camera.main.orthographicSize * 2f) / (float)height;
             return (currentAngle, vec.Magnitude * ratio);
-#elif ANDROID
-            var joystickR = AmongUsLLImpl.HudManagerInstance.joystickR;
-            if (joystickR && joystickR.IsDragged) LastRightVector = joystickR.DeltaR;
-            var viewer = NebulaGameManager.Instance!.WideCamera.ViewerTransform;
-            float currentAngle = Mathn.Atan2(LastRightVector.y, LastRightVector.x) - (viewer.LocalEulerAngles.z / 180f * Mathn.PI);
-            return (Mathn.Atan2(LastRightVector.y, LastRightVector.x), LastRightVector.Magnitude * 2.4f);
-#else
-            return (0f, 0f);
-#endif
-
         }
     }
 

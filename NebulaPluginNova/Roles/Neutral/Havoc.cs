@@ -162,8 +162,8 @@ internal class Havoc : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         {
             var killTracker = ObjectTrackers.ForPlayerlike(this, null, MyPlayer, (p) => ObjectTrackers.PlayerlikeLocalKillablePredicate(p), null, Impostor.Impostor.CanKillHidingPlayerOption);
 
-            var killButton = NebulaAPI.Modules.KillButton(this, MyPlayer, true, Virial.Compat.VirtualKeyInput.Kill,
-                    KillCooldown, "kill", ModAbilityButton.LabelType.Impostor, null!,
+            var killButton = NebulaAPI.Modules.PlayerlikeKillButton(this, MyPlayer, new Virial.Events.Player.PlayerInteractParameter(IsKillInteraction: true), true, Virial.Compat.VirtualKeyInput.Kill,
+                    null, KillCooldown, "kill", ModAbilityButton.LabelType.Impostor, null!,
                     (target, _) =>
                     {
                         var cancelable = GameOperatorManager.Instance?.Run(new PlayerTryVanillaKillLocalEvent(MyPlayer, target));
@@ -177,7 +177,7 @@ internal class Havoc : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                         //クールダウンをリセットする
                         if (cancelable?.ResetCooldown ?? false) NebulaAPI.CurrentGame?.KillButtonLikeHandler.StartCooldown();
                     },
-                    null,
+                    killTracker,
                     _ => killTracker.CurrentTarget != null && !MyPlayer.IsDived,
                     _ => MyPlayer.AllowToShowKillButtonByAbilities
                     );
@@ -202,7 +202,7 @@ internal class Havoc : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
                 distance = t * 14f;
 
-                var nearPlayers = GamePlayer.AllPlayers.Where(p => !foundPlayers.Contains(p.PlayerId) && p.IsAlive && p != MyPlayer && pos.Distance(MyPlayer.Position) < distance);
+                var nearPlayers = GamePlayer.AllPlayers.Where(p => !foundPlayers.Contains(p.PlayerId) && p.IsAlive && p != MyPlayer && pos.Distance(p.Position) < distance);
                 foreach (var p in nearPlayers)
                 {
                     AmongUsUtil.Ping([p.Position], false, foundPlayers.Count == 0, postProcess: ping => ping.gameObject.SetHue(340));
@@ -266,7 +266,7 @@ internal class Havoc : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
         void SetUpLockedVentButton()
         {
-            var lifespan = new FunctionalLifespan(() => !this.IsDeadObject && ate < 2);
+            var lifespan = new FunctionalLifespan(() => !this.IsDeadObject && ate < RequiredKillingForVentOption);
             lifespan.BindGameObject(HudManager.Instance.ImpostorVentButton.AddLockedOverlay().gameObject);
             GameOperatorManager.Instance?.RegisterOnReleased(HudManager.Instance.ImpostorVentButton.PlayFlashOnce, lifespan);
         }
@@ -308,7 +308,7 @@ internal class Havoc : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             }
             if(GamePlayer.GetPlayer((byte)message.havoc)?.Role is Instance havoc)
             {
-                havoc.ate = Mathn.Min(8, havoc.ate + 1);
+                havoc.ate = Mathn.Min(MaxDevourLevelOption, havoc.ate + 1);
             }
         });
 

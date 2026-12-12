@@ -149,7 +149,7 @@ public class Illusioner : DefinedSingleAbilityRoleTemplate<Illusioner.Ability>, 
 
         void IGameOperator.OnReleased()
         {
-            if(AmOwner) MyPlayer.Unbox().RemoveOutfit("Morphing");
+            MyPlayer.Unbox().RemoveOutfit("Morphing");
         }
     }
 }

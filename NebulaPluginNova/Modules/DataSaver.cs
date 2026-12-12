@@ -271,6 +271,53 @@ public class DataSaver
 
     public static bool ExistData(string filename) => FileIO.Exists(ToDataSaverPath(filename));
 
+    static private string GetTemporaryPath(string path) => path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+
+    static private void TryDeleteTemporaryFile(string tempPath)
+    {
+        try
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+        catch { /* 一時ファイルの削除に失敗しても、保存失敗のログは呼び出し元で出す */ }
+    }
+
+    /// <summary>
+    /// 一時ファイルに書き込んでから置き換えることで、書き込み途中で中断されても元のファイルが壊れないように保存します。
+    /// </summary>
+    static internal void WriteAllTextSafely(string path, string contents)
+    {
+        var tempPath = GetTemporaryPath(path);
+        try
+        {
+            File.WriteAllText(tempPath, contents);
+            File.Move(tempPath, path, true);
+        }
+        catch
+        {
+            TryDeleteTemporaryFile(tempPath);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// <see cref="WriteAllTextSafely(string, string)"/>の非同期版です。
+    /// </summary>
+    static internal async Task WriteAllTextSafelyAsync(string path, string contents)
+    {
+        var tempPath = GetTemporaryPath(path);
+        try
+        {
+            await File.WriteAllTextAsync(tempPath, contents).ConfigureAwait(false);
+            File.Move(tempPath, path, true);
+        }
+        catch
+        {
+            TryDeleteTemporaryFile(tempPath);
+            throw;
+        }
+    }
+
     public static string ToDataSaverPath(string filename) => DataSaverFolderPath + Path.DirectorySeparatorChar + filename + ".dat";
     public static string DataSaverFolderPath { get; private set; } = FileIO.GetDataPathTo(["NebulaOnTheShip"]);
 
@@ -310,10 +357,11 @@ public class DataSaver
             {
                 try
                 {
-                    await File.WriteAllTextAsync(ToDataSaverPath(filename), contents).ConfigureAwait(false);
+                    await WriteAllTextSafelyAsync(ToDataSaverPath(filename), contents).ConfigureAwait(false);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to save data. ({filename})\n" + ex.ToString());
                 }
             }).ConfigureAwait(false);
         }
@@ -345,11 +393,11 @@ public class DataSaver
             string strContents = CalcRawText();
             try
             {
-                FileIO.WriteAllText(ToDataSaverPath(filename), strContents);
+                WriteAllTextSafely(ToDataSaverPath(filename), strContents);
             }
             catch (Exception e)
             {
-                Debug.LogError($"DataOutputError ({filename})");
+                Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to save data. ({filename})\n" + e.ToString());
             }
         }
     }
@@ -384,7 +432,14 @@ public class JsonDataSaver<T> where T : class, new()
     public void Save()
     {
         string json = JsonStructure.Serialize(Data);
-        FileIO.WriteAllText(DataSaver.ToDataSaverPath(filename), json);
+        try
+        {
+            DataSaver.WriteAllTextSafely(DataSaver.ToDataSaverPath(filename), json);
+        }
+        catch (Exception e)
+        {
+            Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to save data. ({filename})\n" + e.ToString());
+        }
     }
 
     public void Load()

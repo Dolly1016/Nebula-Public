@@ -198,7 +198,7 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
             List<int> existingEntry = [];
             foreach (var path in ExternalAddons())
             {
-                var zip = ZipFile.OpenRead(path);
+                using var zip = ZipFile.OpenRead(path);
                 var entry = zip.GetEntry(".marketplace");
                 if (entry == null) continue;
 

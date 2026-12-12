@@ -449,6 +449,8 @@ public class DiscussionSupport : AbstractModule<Virial.Game.Game>, IGameOperator
     {
 #if PC
         if(MeetingHud.Instance && ev is MapOpenNormalEvent && !GeneralConfigurations.ProhibitMeetingTool)
+#elif ANDROID
+        if(AndroidInputHelper.IsMouseMode && MeetingHud.Instance && ev is MapOpenNormalEvent && !GeneralConfigurations.ProhibitMeetingTool)
 #else
         if(false)
 #endif

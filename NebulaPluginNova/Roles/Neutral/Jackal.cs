@@ -235,9 +235,9 @@ public class Jackal : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignable
                         (p, button) =>
                         {
                             if (Sidekick.IsModifierOption)
-                                myKillTracker.CurrentTarget?.RealPlayer.AddModifier(SidekickModifier.MyRole, [1, JackalTeamId]);
+                                p.RealPlayer.AddModifier(SidekickModifier.MyRole, [1, JackalTeamId]);
                             else
-                                myKillTracker.CurrentTarget?.RealPlayer.SetRole(Sidekick.MyRole, [1, JackalTeamId]);
+                                p.RealPlayer.SetRole(Sidekick.MyRole, [1, JackalTeamId]);
                             hasSidekick = true;
 
                             new StaticAchievementToken("jackal.common1");
@@ -254,8 +254,8 @@ public class Jackal : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignable
                     }
                 }
 
-                var killButton = NebulaAPI.Modules.KillButton(this, MyPlayer, true, Virial.Compat.VirtualKeyInput.Kill,
-                    KillCooldown, "kill", ModAbilityButton.LabelType.Impostor, null!,
+                var killButton = NebulaAPI.Modules.PlayerlikeKillButton(this, MyPlayer, new Virial.Events.Player.PlayerInteractParameter(IsKillInteraction: true), true, Virial.Compat.VirtualKeyInput.Kill,
+                    null, KillCooldown, "kill", ModAbilityButton.LabelType.Impostor, null!,
                     (target, _) =>
                     {
                         var cancelable = GameOperatorManager.Instance?.Run(new PlayerTryVanillaKillLocalEvent(MyPlayer, target));
@@ -268,7 +268,7 @@ public class Jackal : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignable
                         //クールダウンをリセットする
                         if (cancelable?.ResetCooldown ?? false) NebulaAPI.CurrentGame?.KillButtonLikeHandler.StartCooldown();
                     },
-                    null,
+                    myKillTracker,
                     _ => myKillTracker.CurrentTarget != null && !MyPlayer.IsDived,
                     _ => MyPlayer.AllowToShowKillButtonByAbilities
                     );

@@ -87,6 +87,7 @@ public class Cannon : DefinedSingleAbilityRoleTemplate<Cannon.Ability>, DefinedR
 
             button.OnClick.AddListener(() =>
             {
+                if (!MyCannon.CanFireNow) return;
                 MyCannon.FireCannon(obj.Position);
                 NebulaSyncObject.LocalDestroy(obj.ObjectId);
                 Destroy(button.gameObject);
@@ -131,7 +132,7 @@ public class Cannon : DefinedSingleAbilityRoleTemplate<Cannon.Ability>, DefinedR
                 markButton.SetAsUsurpableButton(this);
                 GameOperatorManager.Instance?.Subscribe<GameUpdateEvent>(_ => markButton.UpdateUsesIcon((NumOfMarksOption - Marks.Count).ToString()), markButton);
 
-                var mapButton = NebulaAPI.Modules.AbilityButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.SecondaryAbility, "cannon.cannon",
+                mapButton = NebulaAPI.Modules.AbilityButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.SecondaryAbility, "cannon.cannon",
                     CannonCoolDownOption, "cannon", cannonButtonSprite,
                     _ => Marks.Count > 0);
                 mapButton.OnClick = (button) =>
@@ -155,13 +156,16 @@ public class Cannon : DefinedSingleAbilityRoleTemplate<Cannon.Ability>, DefinedR
 
         private List<NebulaSyncStandardObject> Marks = [];
         private CannonMapLayer mapLayer = null!;
+        private Virial.Components.ModAbilityButton? mapButton = null;
+
+        internal bool CanFireNow => !IsUsurped && !MyPlayer.IsDead && !MeetingHud.Instance.AsBoolFast() && !ExileController.Instance.AsBoolFast() && mapButton != null && !mapButton.IsInCooldown;
 
         AchievementToken<(float lastFire, bool isCleared)>? acTokenCommon1 = null;
 
         [Local]
         void OnOpenMap(AbstractMapOpenEvent ev)
         {
-            if (!MeetingHud.Instance.AsBoolFast() && ev is MapOpenNormalEvent && !IsUsurped)
+            if (!MeetingHud.Instance.AsBoolFast() && ev is MapOpenNormalEvent && !IsUsurped && !MyPlayer.IsDead)
             {
                 if (!mapLayer.AsBoolFast())
                 {

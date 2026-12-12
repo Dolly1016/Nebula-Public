@@ -179,6 +179,13 @@ internal class Gambler : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                 deceiveButton.OnEffectEnd = (button) =>
                 {
                     if (playerTracker.CurrentTarget == null) return;
+                    //干渉チェックに失敗した場合は効果を発揮しない
+                    if (!NebulaAPI.Modules.CheckInteraction(MyPlayer, playerTracker.CurrentTarget!, new Virial.Events.Player.PlayerInteractParameter(RealPlayerOnly: true)))
+                    {
+                        deceiveButton.StartCoolDown();
+                        return;
+                    }
+
                     acTokenChallenge.Value.useDeceive = true;
                     AddPlayer(playerTracker.CurrentTarget.RealPlayer);
                     deceiveButton.StartCoolDown();

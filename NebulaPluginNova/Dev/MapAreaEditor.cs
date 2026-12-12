@@ -295,8 +295,8 @@ internal class MapAreaEditor : DevTool
 
     // ---------------------------------------------------------------- 到達可能領域の計算
 
-    private readonly Il2CppReferenceArray<Collider2D> overlapBuffer = new(1024);
-    private readonly Il2CppStructArray<RaycastHit2D> castBuffer = new(64);
+    private readonly Il2CppReferenceArray<Collider2D> overlapBuffer = new(1024L);
+    private readonly Il2CppStructArray<RaycastHit2D> castBuffer = new(64L);
     private readonly List<Vector2> vertexBuffer = new(1024);
     private readonly List<(Vector2 a, Vector2 b)> segmentBuffer = new(1024);
     private readonly List<float> angleBuffer = new(4096);

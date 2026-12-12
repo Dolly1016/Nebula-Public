@@ -221,21 +221,21 @@ public class Roles
             diff = (int)role1.Category - (int)role2.Category;
             if (diff != 0) return diff;
 
-            return role1.InternalName.CompareTo(role2.InternalName);
+            return string.CompareOrdinal(role1.InternalName, role2.InternalName);
         });
 
         allGhostRoles!.Sort((role1, role2) => {
             int diff = (int)role1.Category - (int)role2.Category;
             if (diff != 0) return diff;
-            return role1.InternalName.CompareTo(role2.InternalName);
+            return string.CompareOrdinal(role1.InternalName, role2.InternalName);
         });
 
 
         allModifiers!.Sort((role1, role2) => {
-            return role1.InternalName.CompareTo(role2.InternalName);
+            return string.CompareOrdinal(role1.InternalName, role2.InternalName);
         });
 
-        allTeams!.Sort((team1, team2) => team1.TranslationKey.CompareTo(team2.TranslationKey));
+        allTeams!.Sort((team1, team2) => string.CompareOrdinal(team1.TranslationKey, team2.TranslationKey));
 
         for (int i = 0; i < allRoles!.Count; i++) allRoles![i].Id = i;
         for (int i = 0; i < allGhostRoles!.Count; i++) allGhostRoles![i].Id = i;

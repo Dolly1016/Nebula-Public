@@ -61,6 +61,8 @@ internal class Graffiti : DefinedSingleAbilityRoleTemplate<Graffiti.Ability>, De
 
         protected override void OnClick(Vector2 worldPos, Vector2 minimapPos)
         {
+            if (!myAbility.CanStartDrawing) return;
+
             var canvas = DyingMessages.GenerateCanvas(worldPos, Modifier.DyingMessage.MessageDuration, MyRole, texture => myAbility.ConsumeDrawingToken());
             myAbility.StartDrawing(canvas);
             MapBehaviour.Instance.Close();
@@ -121,12 +123,14 @@ internal class Graffiti : DefinedSingleAbilityRoleTemplate<Graffiti.Ability>, De
             new StaticAchievementToken("graffiti.common1");
         }
         internal void StartDrawing(DyingMessageCanvas canvas) => currentCanvas = canvas;
+        
+        internal bool CanStartDrawing => leftDrawing > 0 && !MyPlayer.IsDead && (currentCanvas == null || !currentCanvas);
 
         private GraffitiMapLayer mapLayer = null!;
         [Local]
         void OnOpenMap(AbstractMapOpenEvent ev)
         {
-            if (ev is MapOpenNormalEvent && !IsUsurped)
+            if (ev is MapOpenNormalEvent && !IsUsurped && CanStartDrawing)
             {
                 if (!mapLayer.AsBoolFast())
                 {

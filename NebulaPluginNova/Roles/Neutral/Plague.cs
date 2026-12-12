@@ -255,7 +255,7 @@ internal class Plague : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             get
             {
                 var bottlesData = currentBottles.RawData;
-                return [bottlesData.Length, ..bottlesData];
+                return [bottlesData.Length, ..bottlesData, ..progress.SerializeForRoleArgument()];
             }
         }
         public override DefinedRole Role => MyRole;
@@ -593,7 +593,8 @@ internal class Plague : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                         //感染源
                         foreach (var s in GamePlayer.AllPlayers)
                         {
-                            if (p.AmOwner) continue;
+                            if (s == p) continue;
+                            if (s.AmOwner) continue;
                             if (s.IsDead) continue;
                             if (!progress.IsInfectedFully(s)) continue;
                             float distance = s.Position.Distance(p.Position);

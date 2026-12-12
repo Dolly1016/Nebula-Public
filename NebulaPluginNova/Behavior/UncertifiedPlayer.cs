@@ -27,14 +27,27 @@ namespace Nebula.Behavior
                     if(message.vanilla.All(v => !Constants.CompatVersions.Contains(v)))
                         certification.Reject(UncertifiedReason.UnmatchedVanilla);
                     else*/
+                    UncertifiedReason? reason = null;
                     if (message.epoch != NebulaPlugin.PluginEpoch)
-                        certification.Reject(UncertifiedReason.UnmatchedEpoch);
+                        reason = UncertifiedReason.UnmatchedEpoch;
                     else if (message.build != NebulaPlugin.PluginBuildNum)
-                        certification.Reject(UncertifiedReason.UnmatchedBuild);
+                        reason = UncertifiedReason.UnmatchedBuild;
                     else if (message.addonHash != NebulaAddon.AddonHandshakeHash)
-                        certification.Reject(UncertifiedReason.UnmatchedAddon);
+                        reason = UncertifiedReason.UnmatchedAddon;
+
+                    if (reason.HasValue)
+                    {
+                        certification.Reject(reason.Value);
+                        if (!calledByMe && AmongUsClient.Instance.AmHost && !certification.SentInstallationStatus)
+                        {
+                            certification.SentInstallationStatus = true;
+                            InstallationStatusSharing.SendTo(message.playerId, reason.Value);
+                        }
+                    }
                     else
+                    {
                         certification.Certify();
+                    }
                 }
             }
             , false);
@@ -85,9 +98,10 @@ namespace Nebula.Behavior
     {
         static UncertifiedPlayer() => ClassInjector.RegisterTypeInIl2Cpp<UncertifiedPlayer>();
 
-        private static string ReasonToTranslationKey(UncertifiedReason reason) => "certification." + reason.ToString().HeadLower();
+        internal static string ReasonToTranslationKey(UncertifiedReason reason) => "certification." + reason.ToString().HeadLower();
 
         public UncertifiedReason State { get; private set; }
+        public bool SentInstallationStatus { get; set; } = false;
         private TMPro.TextMeshPro myText = null!;
         private GameObject myShower = null!;
         public PlayerControl? MyControl = null;
@@ -136,18 +150,6 @@ namespace Nebula.Behavior
         {
             State = reason;
             OnStateChanged();
-
-            //MyControl?.OwnerId == AmongUsClient.Instance.HostId
-            if ((MyControl?.AmOwner ?? false) && !AmongUsClient.Instance.AmHost)
-            {
-                var screen = MetaScreen.GenerateWindow(new(3.8f,1.78f),HudManager.Instance.transform,Vector3.zero, true,false);
-                var widget = new MetaWidgetOld();
-                widget.Append(new MetaWidgetOld.Text(TextAttributeOld.BoldAttr) { Alignment = IMetaWidgetOld.AlignmentOption.Center, TranslationKey = ReasonToTranslationKey(State) });
-                widget.Append(new MetaWidgetOld.Text(new TextAttributeOld(TextAttributeOld.NormalAttr) { Alignment = TMPro.TextAlignmentOptions.Top, Size = new(3.7f, 0.9f) }.EditFontSize(1.5f, 0.7f, 1.5f)) { TranslationKey = ReasonToTranslationKey(State) + ".client", Alignment = IMetaWidgetOld.AlignmentOption.Center });
-                widget.Append(new MetaWidgetOld.Button(() => AmongUsClient.Instance.ExitGame(DisconnectReasons.ExitGame), new(TextAttributeOld.BoldAttr) { Size = new(1f,0.26f)}) { TranslationKey = "ui.dialog.exit", Alignment = IMetaWidgetOld.AlignmentOption.Center });
-                screen.SetWidget(widget);
-            }
-            
         }
 
         private void OnStateChanged()

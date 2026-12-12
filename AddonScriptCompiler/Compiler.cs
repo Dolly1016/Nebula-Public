@@ -22,7 +22,8 @@ public static class Compiler
         string sourceDir,
         string outputPath,
         bool useHiddenMembers,
-        int virialVersion)
+        int virialVersion,
+        string[] defines)
     {
         List<SyntaxTree> trees = new();
 
@@ -35,6 +36,7 @@ public static class Compiler
             preprocessors.Add($"VIRIAL_{i}_OR_GREATER");
         }
         preprocessors.Add($"VIRIAL_{virialVersion}");
+        preprocessors.AddRange(defines);
         myParseOption = myParseOption.WithPreprocessorSymbols(preprocessors);
 
         if (Directory.Exists(sourceDir))

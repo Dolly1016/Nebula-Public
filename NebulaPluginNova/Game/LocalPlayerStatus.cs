@@ -45,6 +45,23 @@ public class FakeSabotageStatus
         }
     }
 
+    /// <summary>
+    /// 指定したプレイヤーの偽サボタージュを解除します。
+    /// </summary>
+    public static void RpcRemoveFakeSabotage(GamePlayer? player, params SystemTypes[] types)
+    {
+        if (player == null) return;
+        var targets = types.Where(type => player.Unbox().FakeSabotage.HasFakeSabotage(type)).ToArray();
+        if (targets.Length == 0) return;
+        using (RPCRouter.CreateSection("PopFakeTask"))
+        {
+            foreach (var type in targets)
+            {
+                RpcPopTaskToPlayer.Invoke((player.PlayerId, type));
+            }
+        }
+    }
+
     static private readonly RemoteProcess<(byte target, SystemTypes task)> RpcPushTaskToPlayer = new(
         "PushFakeTask",
         (message, _) =>

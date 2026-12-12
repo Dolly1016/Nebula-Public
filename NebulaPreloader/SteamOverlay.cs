@@ -8,7 +8,6 @@ public static class SteamOverlay
 {
     private const string SteamApi = "steam_api";
 
-    // Among Us の steam_api(64).dll は既定の DLL 検索パスに含まれない Plugins フォルダにあるため、フルパスで解決する。
     private static string SteamApiPath => Environment.Is64BitProcess
         ? Path.Combine(Paths.GameDataPath, "Plugins", "x86_64", "steam_api64.dll")
         : Path.Combine(Paths.GameDataPath, "Plugins", "x86", "steam_api.dll");

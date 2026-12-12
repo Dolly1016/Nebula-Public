@@ -66,6 +66,13 @@
 "certification.unmatchedVanilla" : "本体不一致"
 "certification.unmatchedVanilla.detail" : "このプレイヤーは本体のバージョンが一致していません。<br>意図せぬ問題を回避するため、本体のバージョンを揃えてください。"
 "certification.unmatchedVanilla.client" : "ホストと本体バージョンが一致していません。<br>ホストにAmong Us本体のバージョンを確認してください。"
+"installationStatus.description" : "Modの導入状況がホストと異なります。<br>このロビーでゲームに参加するには、以下の不一致を解消する必要があります。"
+"installationStatus.item" : "不一致の対象"
+"installationStatus.host" : "ホストのバージョン"
+"installationStatus.local" : "あなたのバージョン"
+"installationStatus.amongUs" : "Among Us"
+"installationStatus.nos" : "NoS"
+"installationStatus.notInstalled" : "未導入"
 
 # Versions
 

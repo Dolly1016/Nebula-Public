@@ -1,0 +1,95 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<TargetFramework>net6.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<LangVersion>preview</LangVersion>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<Platforms>x64;x86</Platforms>
+		<AssemblyName>Nebula</AssemblyName>
+		<RootNamespace>Nebula</RootNamespace>
+		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+		<AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+		<GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		<DebugType>embedded</DebugType>
+		<WarningLevel>4</WarningLevel>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='Debug'">
+		<DefineConstants>DEBUG;TRACE;STEAM;PC;FIXED_VERSION</DefineConstants>
+		<Optimize>False</Optimize>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)'=='Release'">
+		<DefineConstants>STEAM;PC;FIXED_VERSION</DefineConstants>
+		<Optimize>True</Optimize>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<AmongUsX64 Condition="'$(AmongUsX64)' == ''">$(AmongUs)</AmongUsX64>
+		<AmongUsX86 Condition="'$(AmongUsX86)' == ''">$(AmongUs)</AmongUsX86>
+		<AmongUsTarget Condition="'$(Platform)' == 'x86'">$(AmongUsX86)</AmongUsTarget>
+		<AmongUsTarget Condition="'$(AmongUsTarget)' == ''">$(AmongUsX64)</AmongUsTarget>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="$(AmongUsTarget)\BepInEx\core\*.dll" Private="false" />
+		<Reference Include="$(AmongUsTarget)\BepInEx\interop\*.dll" Private="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\NebulaAPI\NebulaAPI.csproj" Private="false" SetPlatform="Platform=AnyCPU" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\NebulaPluginNova\**\*.cs" Exclude="..\NebulaPluginNova\bin\**;..\NebulaPluginNova\obj\**;..\NebulaPluginNova\Resources\**">
+			<Link>LinkedFiles\Nova\%(RecursiveDir)%(Filename)%(Extension)</Link>
+		</Compile>
+	</ItemGroup>
+
+	<PropertyGroup>
+		<NovaResourcesDir>$(MSBuildThisFileDirectory)..\NebulaPluginNova\Resources\</NovaResourcesDir>
+		<NoSZipDir>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)NoSZip\$(Platform)\$(Configuration)\</NoSZipDir>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="$(NovaResourcesDir)**\*.*" Exclude="$(NovaResourcesDir)Libs\**;$(NovaResourcesDir)Addons\*\**;$(NovaResourcesDir)Assets\Android\**;$(NovaResourcesDir)Libs.zip;$(NovaResourcesDir)Addons\DefaultLanguage.zip">
+			<Link>LinkedResources\%(RecursiveDir)%(Filename)%(Extension)</Link>
+			<LogicalName>Nebula.Resources.$([System.String]::Copy('%(RecursiveDir)').Replace('\', '.'))%(Filename)%(Extension)</LogicalName>
+		</EmbeddedResource>
+		<EmbeddedResource Include="$(NoSZipDir)Libs.zip">
+			<Link>LinkedResources\Libs.zip</Link>
+			<LogicalName>Nebula.Resources.Libs.zip</LogicalName>
+		</EmbeddedResource>
+		<EmbeddedResource Include="$(NoSZipDir)DefaultLanguage.zip">
+			<Link>LinkedResources\Addons\DefaultLanguage.zip</Link>
+			<LogicalName>Nebula.Resources.Addons.DefaultLanguage.zip</LogicalName>
+		</EmbeddedResource>
+	</ItemGroup>
+
+	<Target Name="ZipNoSResources" BeforeTargets="PrepareResources">
+		<Message Importance="high" Text="Zip Libs / DefaultLanguage -> $(NoSZipDir)" />
+		<MakeDir Directories="$(NoSZipDir)" />
+		<Delete Files="$(NoSZipDir)Libs.zip;$(NoSZipDir)DefaultLanguage.zip" />
+		<Exec Condition="Exists('$(ZipArchiver)\7z.exe')" WorkingDirectory="$(NovaResourcesDir)Libs" Command="&quot;$(ZipArchiver)\7z.exe&quot; a -tzip &quot;$(NoSZipDir)Libs.zip&quot; *" />
+		<Exec Condition="Exists('$(ZipArchiver)\7z.exe')" WorkingDirectory="$(NovaResourcesDir)Addons\DefaultLanguage" Command="&quot;$(ZipArchiver)\7z.exe&quot; a -tzip &quot;$(NoSZipDir)DefaultLanguage.zip&quot; *" />
+		<Error Condition="!Exists('$(ZipArchiver)\7z.exe')" Text="7-Zip が見つかりません。環境変数 ZipArchiver に 7z.exe のあるフォルダを設定してください。" />
+	</Target>
+
+	<!--
+		Release フォルダへのコピー。ソリューションの Any CPU 構成は本プロジェクトの x64 に対応するため、x64 の Release ビルドをコピーする。
+		PC 版 (ローダー経由) の Nebula.dll と区別するため、ファイル名は NebulaWindows.dll とする (アセンブリ名は Nebula のまま)。
+	-->
+	<Target Name="CopyToRelease" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(Platform)' == 'x64' and '$(AmongUsRelease)' != ''">
+		<Message Importance="high" Text="Copy $(TargetPath) -> $(AmongUsRelease)\NebulaWindows.dll" />
+		<Copy SourceFiles="$(TargetPath)" DestinationFiles="$(AmongUsRelease)\NebulaWindows.dll" />
+	</Target>
+
+</Project>

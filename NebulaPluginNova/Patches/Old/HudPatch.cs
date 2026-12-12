@@ -55,25 +55,62 @@ public static class SetJoyStickSizePatch
     {
         if(type == ControlTypes.VirtualJoystick)
         {
-            MonoBehaviour monoBehaviour2 = GameObject.Instantiate<MonoBehaviour>(__instance.RightVJoystick);
-            if (monoBehaviour2 != null)
+            if (__instance.joystickR == null)
             {
-                monoBehaviour2.transform.SetParent(__instance.transform, false);
-                __instance.joystickR = monoBehaviour2.GetComponent<VirtualJoystick>();
-                __instance.joystickR.ToggleVisuals(LobbyBehaviour.Instance == null);
+                MonoBehaviour monoBehaviour2 = GameObject.Instantiate<MonoBehaviour>(__instance.RightVJoystick);
+                if (monoBehaviour2 != null)
+                {
+                    monoBehaviour2.transform.SetParent(__instance.transform, false);
+                    __instance.joystickR = monoBehaviour2.GetComponent<VirtualJoystick>();
+                    __instance.joystickR.ToggleVisuals(LobbyBehaviour.Instance == null);
+                }
             }
 
-            var leftAspectPos = __instance.joystick.CastFast<VirtualJoystick>().gameObject.GetComponent<AspectPosition>();
-            leftAspectPos.DistanceFromEdge = new(0.7f, 0.64f, -10f);
-            leftAspectPos.transform.localScale = new(0.85f, 0.85f, 1f);
-            leftAspectPos.AdjustPosition();
-
-            var rightAspectPos = __instance.joystickR.gameObject.GetComponent<AspectPosition>();
-            rightAspectPos.Alignment = AspectPosition.EdgeAlignments.RightBottom;
-            rightAspectPos.DistanceFromEdge = new(0.7f, 0.64f, -10f);
-            rightAspectPos.transform.localScale = new(0.85f, 0.85f, 1f);
-            rightAspectPos.AdjustPosition();
+            VirtualJoystickLayout.Apply(__instance);
         }
+    }
+}
+
+[HarmonyPatch(typeof(HudManager), nameof(HudManager.SetJoystickSize))]
+public static class SetJoystickSizePatch
+{
+    public static void Postfix(HudManager __instance) => VirtualJoystickLayout.Apply(__instance);
+}
+
+public static class VirtualJoystickLayout
+{
+    private const float BaseScale = 0.85f;
+    public const float FullLargeAreaSize = 1.5f;
+
+    private static float CurrentSize => DataManager.Settings.Input.TouchJoystickSize;
+    public static float AreaProgress => Mathf.Clamp01((CurrentSize - 1f) / (FullLargeAreaSize - 1f));
+
+    private static readonly Vector2 BaseDistance = new(0.7f, 0.64f);
+
+    public static void Apply(HudManager hud)
+    {
+        float size = CurrentSize;
+        float scale = size * BaseScale;
+
+        if (hud.joystick != null)
+        {
+            var left = hud.joystick.TryCast<VirtualJoystick>();
+            if (left) ApplyTo(left!, size, scale, null);
+        }
+        if (hud.joystickR) ApplyTo(hud.joystickR, size, scale, AspectPosition.EdgeAlignments.RightBottom);
+    }
+
+    private static void ApplyTo(VirtualJoystick joystick, float size, float scale, AspectPosition.EdgeAlignments? alignment)
+    {
+        var aspectPos = joystick.gameObject.GetComponent<AspectPosition>();
+        if (!aspectPos) return;
+        if (alignment.HasValue) aspectPos.Alignment = alignment.Value;
+
+        //設定値1.0を超える場合は、画面隅側の外縁の位置が1.0のときと揃うように、大きくなった半径の分だけ内側に寄せる
+        float extra = size > 1f ? joystick.OuterRadius * BaseScale * (size - 1f) : 0f;
+        aspectPos.DistanceFromEdge = new(BaseDistance.x + extra, BaseDistance.y + extra, -10f);
+        aspectPos.transform.localScale = new(scale, scale, 1f);
+        aspectPos.AdjustPosition();
     }
 }
 

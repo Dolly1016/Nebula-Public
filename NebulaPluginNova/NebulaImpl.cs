@@ -37,7 +37,12 @@ public class NebulaImpl : INebula
         allModules.AddRange([Nebula.Modules.Language.API, GUI.API, ConfigurationsAPI.API, NebulaHasher.API, Roles.Roles.API, LoggingImpl.API]);
     }
 
+#if ANDROID
+    static private readonly Version VirialVersion = Version.Parse(typeof(NebulaAPI).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(a => a.Key == "VirialVersion").Value!);
+    public Version APIVersion => VirialVersion;
+#else
     public Version APIVersion => typeof(NebulaAPI).Assembly.GetName().Version!;
+#endif
 
     public Virial.Media.IResourceAllocator NebulaAsset => NebulaResourceManager.NebulaNamespace;
 

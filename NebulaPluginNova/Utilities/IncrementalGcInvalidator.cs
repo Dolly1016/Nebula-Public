@@ -3,6 +3,8 @@ using System.Runtime.InteropServices;
 
 namespace Nebula.Utilities;
 
+#if !ANDROID
+
 internal static class IncrementalGcInvalidator
 {
     static readonly bool Is64Bit = Environment.Is64BitProcess;
@@ -119,3 +121,4 @@ internal static class IncrementalGcInvalidator
         return true;
     }
 }
+#endif

@@ -105,6 +105,7 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             this.LeftFavorite = leftFavorite;
             this.LeftMeeting = leftMeeting;
             this.GraceOnAssignment = grace;
+            this.FavoriteGauge = gauge;
         }
 
         int[]? RuntimeAssignable.RoleArguments => [FlirtatiousId, LeftFlirts, LeftFavorite, LeftMeeting, (int)(SuicideTimer?.CurrentTime ?? GraceUntilDecidingFavoriteOption) + 1, (int)(FavoriteGauge * 100f)];
@@ -187,8 +188,19 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                     flirtButton.Visibility = (button) => !MyPlayer.IsDead && LeftFlirts > 0;
                     var flirtIcon = flirtButton.ShowUsesIcon(4);
                     flirtIcon.text = LeftFlirts.ToString();
+                    //トラッカーは偽プレイヤーも対象にするため、InteractButtonと同様に干渉チェックを行う（偽プレイヤーやガード等で失敗する）
+                    bool CheckInteraction()
+                    {
+                        var target = playerTracker.CurrentTarget;
+                        if (target != null && NebulaAPI.Modules.CheckInteraction(MyPlayer, target, new(RealPlayerOnly: true))) return true;
+                        flirtButton.StartCoolDown();
+                        favoriteButton.StartCoolDown();
+                        return false;
+                    }
+
                     flirtButton.OnClick = (button) =>
                     {
+                        if (!CheckInteraction()) return;
                         playerTracker.CurrentTarget?.RealPlayer.AddModifier(ScarletLover.MyRole, [FlirtatiousId, 0]);
                         LeftFlirts--;
                         flirtIcon.text = LeftFlirts.ToString();
@@ -210,6 +222,7 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                     favoriteIcon.text = LeftFavorite.ToString();
                     favoriteButton.OnClick = (button) =>
                     {
+                        if (!CheckInteraction()) return;
                         playerTracker.CurrentTarget?.RealPlayer.AddModifier(ScarletLover.MyRole, [FlirtatiousId, 1]);
                         LeftFavorite--;
                         favoriteIcon.text = LeftFavorite.ToString();

@@ -28,6 +28,7 @@ internal static class Program
     private static int RunApp(string[] args)
     {
         var references = new List<string>();
+        var defines = new List<string>();
         string? moduleName = null;
         string? sourceDir = null;
         string? outputPath = null;
@@ -61,6 +62,9 @@ internal static class Program
                     break;
                 case "--config":
                     if (i + 1 < args.Length) configPath = args[++i];
+                    break;
+                case "--define":
+                    if (i + 1 < args.Length) defines.Add(args[++i]);
                     break;
                 case "--virial-version":
                     if (i + 1 < args.Length) virialVersion = int.Parse(args[++i]);
@@ -104,7 +108,7 @@ internal static class Program
 
         try
         {
-            bool success = Compiler.Compile(moduleName, references.ToArray(), sourceDir, outputPath, useHiddenMembers, virialVersion ?? 0);
+            bool success = Compiler.Compile(moduleName, references.ToArray(), sourceDir, outputPath, useHiddenMembers, virialVersion ?? 0, defines.ToArray());
             Console.WriteLine($"Finished!");
             return success ? 0 : 1;
         }

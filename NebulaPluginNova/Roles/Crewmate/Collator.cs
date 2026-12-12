@@ -257,6 +257,13 @@ public class Collator : DefinedSingleAbilityRoleTemplate<Collator.Ability>, HasC
                 sampleButton.Availability = (button) => sampleTracker.CurrentTarget != null && MyPlayer.CanMove && sampledPlayers.Count < allSamples.Length;
                 sampleButton.Visibility = (button) => !MyPlayer.IsDead && trials > 0;
                 sampleButton.OnClick = (button) => {
+                    //干渉チェックに失敗した場合は効果を発揮しない
+                    if (!NebulaAPI.Modules.CheckInteraction(MyPlayer, sampleTracker.CurrentTarget!, new Virial.Events.Player.PlayerInteractParameter(RealPlayerOnly: true)))
+                    {
+                        button.StartCoolDown();
+                        return;
+                    }
+
                     var p = sampleTracker.CurrentTarget!.RealPlayer;
                     sampledPlayers.Add((p,CheckTeam(p)));
                     NebulaManager.Instance.StartCoroutine(CoShakeTube(sampledPlayers.Count - 1).WrapToIl2Cpp());

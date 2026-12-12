@@ -16,6 +16,7 @@ public static class MainMenuSetUpPatch
     static private readonly Image discordIconSprite = SpriteLoader.FromResource("Nebula.Resources.DiscordIcon.png", 100f);
     static public GameObject? NebulaScreen = null;
     static public GameObject? AddonsScreen = null;
+    static private readonly Vector2 AddonsScreenSize = new(6.2f, 4.1f);
     static public GameObject? VersionsScreen = null;
 
     static public bool IsLocalGame = false;
@@ -165,7 +166,7 @@ public static class MainMenuSetUpPatch
             index++;
         }
 
-#if PC
+#if PC && !FIXED_VERSION
         if (NebulaPlugin.AllowHttpCommunication)
         {
             SetUpButton("title.buttons.update", () =>
@@ -195,6 +196,7 @@ public static class MainMenuSetUpPatch
         {
             __instance.ResetScreen();
             if (!AddonsScreen.AsBoolFast()) CreateAddonsScreen();
+            FitToRightPanel(AddonsScreen!, AddonsScreenSize);
             AddonsScreen?.SetActive(true);
             __instance.screenTint.enabled = true;
         });
@@ -254,12 +256,34 @@ public static class MainMenuSetUpPatch
         discordButton.OnClick.AddListener(() => Application.OpenURL(Helpers.ConvertUrl("https://discord.gg/kHNZD4pq9E")));
         discordButton.gameObject.AddComponent<CircleCollider2D>().radius = 0.25f;
 
+        void FitToRightPanel(GameObject screenObj, Vector2 windowSize)
+        {
+            const float NormalAspect = 1.777f; //バニラのSlicedAspectScalerと同じ基準
+
+            var baseScale = NebulaScreen!.transform.localScale;
+            var parent = screenObj.transform.parent;
+            float scale = 1f;
+
+            var cam = Camera.main;
+            if (cam && parent && cam.aspect < NormalAspect)
+            {
+                //16:9との横方向の差分(ワールド座標)を、画面の親の座標系に直す
+                float overflowWorld = cam.orthographicSize * 2f * (NormalAspect - cam.aspect);
+                float overflowLocal = overflowWorld / Mathf.Max(parent.lossyScale.x, 0.0001f);
+
+                float width = windowSize.x * baseScale.x;
+                scale = Mathf.Clamp01((width - overflowLocal) / width);
+            }
+
+            screenObj.transform.localScale = new Vector3(baseScale.x * scale, baseScale.y * scale, baseScale.z);
+        }
+
         void CreateAddonsScreen()
         {
             AddonsScreen = UnityHelper.CreateObject("Addons", __instance.accountButtons.transform.parent, new Vector3(0, 0, -1f));
             AddonsScreen.transform.localScale = NebulaScreen!.transform.localScale;
 
-            var screen = MetaScreen.GenerateScreen(new Vector2(6.2f, 4.1f), AddonsScreen.transform, new Vector3(-0.1f, 0, 0f), false, false, false);
+            var screen = MetaScreen.GenerateScreen(AddonsScreenSize, AddonsScreen.transform, new Vector3(-0.1f, 0, 0f), false, false, false);
 
             TextAttributeOld NameAttribute = new(TextAttributeOld.BoldAttr)
             {
@@ -306,10 +330,10 @@ public static class MainMenuSetUpPatch
                 { Alignment = IMetaWidgetOld.AlignmentOption.Left });
                 inner.Append(new MetaWidgetOld.Text(DescAttribute) { RawText = addon.Description });
             }
-            screen.SetWidget(new MetaWidgetOld.ScrollView(new Vector2(6.2f, 4.1f), inner, true) { Alignment = IMetaWidgetOld.AlignmentOption.Center });
+            screen.SetWidget(new MetaWidgetOld.ScrollView(AddonsScreenSize, inner, true) { Alignment = IMetaWidgetOld.AlignmentOption.Center });
         }
 
-#if PC
+#if PC && !FIXED_VERSION
         void CreateVersionsScreen()
         {
             VersionsScreen = UnityHelper.CreateObject("Versions", __instance.accountButtons.transform.parent, new Vector3(0, 0, -1f));

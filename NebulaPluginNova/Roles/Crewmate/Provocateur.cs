@@ -65,7 +65,7 @@ public class Provocateur : DefinedSingleAbilityRoleTemplate<Provocateur.Ability>
             if (AmOwner)
             {
                 var embroilButton = NebulaAPI.Modules.EffectButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.Ability,
-                    EmbroilCoolDownOption, EmbroilDurationOption + EmbroilAdditionalCoolDownOption * embroilNum, "embroil", buttonSprite)
+                    EmbroilCoolDownOption + EmbroilAdditionalCoolDownOption * embroilNum, EmbroilDurationOption, "embroil", buttonSprite)
                     .SetAsUsurpableButton(this);
                 embroilButton.OnEffectStart = (button) => {
                     RpcShareEmbroilState.Invoke((MyPlayer, true));

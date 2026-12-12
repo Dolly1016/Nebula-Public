@@ -150,7 +150,7 @@ public class Dancer : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     
     static public Dancer MyRole = new Dancer();
     static private GameStatsEntry StatsDance = NebulaAPI.CreateStatsEntry("stats.dancer.dance", GameStatsCategory.Roles, MyRole);
-    RuntimeRole RuntimeAssignableGenerator<RuntimeRole>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player);
+    RuntimeRole RuntimeAssignableGenerator<RuntimeRole>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player, (uint)arguments.Get(0, 0));
     
     static public float DanceDuration => DanceDurationOption;
 
@@ -187,8 +187,10 @@ public class Dancer : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         public override DefinedRole Role => MyRole;
         bool RuntimeRole.IgnoreNoisemakerNotification => ShowDeahNotificationOption;
 
-        public Instance(GamePlayer player) : base(player, VentConfiguration)
+        public Instance(GamePlayer player, uint completedMask = 0) : base(player, VentConfiguration)
         {
+            //役職を引き継いだ場合、完遂した死の預言を復元する（RoleArgumentsのビットマスクと対応）
+            if (completedMask != 0) completedDanceLooked = GamePlayer.AllPlayers.Where(p => (completedMask & (1u << p.PlayerId)) != 0).ToList();
         }
 
         int[] RuntimeAssignable.RoleArguments => [(int)BitMasks.AsPlayer().AddAll(completedDanceLooked).AsRawPattern];
@@ -533,6 +535,7 @@ public class Dancer : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             {
                 var finalText = Language.Translate("role.dancer.taskFinalText");
                 if (nextIsFinalDance) finalText = finalText.Color(VColor.Yellow);
+                ev.AppendText(finalText);
             }
         }
 

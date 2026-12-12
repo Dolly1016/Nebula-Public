@@ -118,7 +118,7 @@ internal static class ConfigurationValues
         Patches.LoadPatch.LoadingText = "Building Configuration Database";
         yield return null;
 
-        AllEntries.Sort((c1, c2) => string.Compare(c1.Name, c2.Name));
+        AllEntries.Sort((c1, c2) => string.CompareOrdinal(c1.Name, c2.Name)); //IDは全端末で一致させる必要があるため、カルチャに依存しない序数比較で並べる
 
         for (int i = 0; i < AllEntries.Count; i++) AllEntries[i].Id = i;
 

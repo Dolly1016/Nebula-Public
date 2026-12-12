@@ -132,7 +132,7 @@ internal class Gimlet : DefinedSingleAbilityRoleTemplate<Gimlet.Ability>, Define
         List<(GamePlayer player, float time)> SabotageRepairPlayers = [];
         GamePlayer? lastSabotageDead = null;
 
-        RemoteProcess<GamePlayer> RpcBeginSabotageMinigame = new("BeginSabotage", (player, _) =>
+        static RemoteProcess<GamePlayer> RpcBeginSabotageMinigame = new("BeginSabotage", (player, _) =>
         {
             if (GamePlayer.LocalPlayer?.TryGetAbility<Ability>(out var ability) ?? false)
             {

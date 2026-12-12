@@ -64,6 +64,15 @@ public class HudGrid : MonoBehaviour
         ButtonsHolder.transform.localScale = scale;
         StaticButtonsHolder.transform.localScale = scale;
     }
+    private readonly List<HudLineIndent> lineIndents = [];
+
+    public HudLineIndent AddLineIndent(bool isLeftSide, int row, int lines, float indent, Func<bool>? activeFunc = null)
+    {
+        var lineIndent = new HudLineIndent(isLeftSide, row, lines, indent, activeFunc);
+        lineIndents.Add(lineIndent);
+        return lineIndent;
+    }
+
     public void LateUpdate()
     {
         if (UseSmallerHud != lastUseSmallerHud) UpdateHudSize();
@@ -71,8 +80,24 @@ public class HudGrid : MonoBehaviour
         ContentsOccupyMultipleLines[0] = false;
         ContentsOccupyMultipleLines[1] = false;
 
+        bool inMeetingOrExile = MeetingHud.Instance.AsBoolFast() || ExileController.Instance.AsBoolFast();
+
         for (int i = 0; i < 2; i++)
         {
+            float GetIndent(int row)
+            {
+                if (inMeetingOrExile) return 0f;
+                float indent = 0f;
+                foreach (var lineIndent in lineIndents)
+                {
+                    if (lineIndent.IsLeftSide != (i == 0) || !lineIndent.IsActive) continue;
+                    if (lineIndent.Row <= row && row < lineIndent.Row + lineIndent.Lines) indent = Math.Max(indent, lineIndent.Indent);
+                }
+                return indent;
+            }
+
+            for (int r = 1; r < 8 && !ContentsOccupyMultipleLines[i]; r++) if (GetIndent(r) > 0.01f) ContentsOccupyMultipleLines[i] = true;
+
             Contents[i].RemoveAll(c => !c.Value);
 
             Contents[i].Sort((c1, c2) => { 
@@ -91,7 +116,7 @@ public class HudGrid : MonoBehaviour
             bool ShouldBeShown(HudContent c)
             {
                 if (!c.IsActive) return false;
-                if ((MeetingHud.Instance.AsBoolFast() || ExileController.Instance.AsBoolFast()) && (!c.ModGameObject(false).ActiveInHierarchy || !c.IsStaticContent)) return false; //会議中はstaticContents以外除外する
+                if (inMeetingOrExile && (!c.ModGameObject(false).ActiveInHierarchy || !c.IsStaticContent)) return false; //会議中はstaticContents以外除外する
                 return true;
             }
             for (int e = 0; e < Contents[i].Count; e++)
@@ -120,14 +145,14 @@ public class HudGrid : MonoBehaviour
                     {
                         DoForRemains(c =>
                         {
-                            c.CurrentPos = new(column, row);
+                            c.CurrentPos = new(column + GetIndent(row), row);
                             column++;
                         });
                     }
                     else if(numOfLastLineContents == 1)
                     {
                         //間違いなくいらないけど。
-                        DoForRemains(c => c.CurrentPos = new(column, row));
+                        DoForRemains(c => c.CurrentPos = new(column + GetIndent(row), row));
                     } else
                     {
                         float widthSum = 3 - column - 1;
@@ -136,7 +161,7 @@ public class HudGrid : MonoBehaviour
                         int index = 0;
                         DoForRemains(c =>
                         {
-                            c.CurrentPos = new(column + widthSum * (float)index / div , row);
+                            c.CurrentPos = new(column + GetIndent(row) + widthSum * (float)index / div , row);
                             index++;
                         });
                     }
@@ -146,11 +171,11 @@ public class HudGrid : MonoBehaviour
                 if (!killButtonPosArranged && c.Value.MarkedAsKillButtonContent)
                 {
                     killButtonPosArranged = true;
-                    c.Value.CurrentPos = new Vector2(0, 1);
+                    c.Value.CurrentPos = new Vector2(GetIndent(1), 1);
                     continue;
                 }
 
-                c.Value.CurrentPos = new Vector2(column, row);
+                c.Value.CurrentPos = new Vector2(column + GetIndent(row), row);
 
                 if (column < 2 && !c.Value.OccupiesLine)
                     column++;
@@ -178,6 +203,26 @@ public class HudGrid : MonoBehaviour
 
     private int availableSubPriority = 0;
     public int AvailableSubPriority { get { return availableSubPriority++; } }
+}
+
+public class HudLineIndent
+{
+    public bool IsLeftSide { get; }
+    public int Row { get; set; }
+    public int Lines { get; set; }
+    
+    public float Indent { get; set; }
+    private Func<bool>? activeFunc;
+    public bool IsActive => activeFunc?.Invoke() ?? true;
+
+    internal HudLineIndent(bool isLeftSide, int row, int lines, float indent, Func<bool>? activeFunc)
+    {
+        IsLeftSide = isLeftSide;
+        Row = row;
+        Lines = lines;
+        Indent = indent;
+        this.activeFunc = activeFunc;
+    }
 }
 
 public class HudContent : MonoBehaviour
@@ -231,8 +276,10 @@ public class HudContent : MonoBehaviour
         {
             var pos = new VVector3((EdgeX - CurrentPos.x) * (isLeftSide ? -1 : 1), EdgeY + CurrentPos.y, CurrentPos.x * 0.05f);
 
+#if PC
             var arrangement = ClientOption.AllOptions[ClientOption.ClientOptionType.ButtonArrangement].Value;
             if (!MeetingHud.Instance.AsBoolFast() && ((arrangement == 1 && isLeftSide) || arrangement == 2)) pos.y += 0.85f;
+#endif
 
             return pos;
         }

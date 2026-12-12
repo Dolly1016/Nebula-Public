@@ -253,7 +253,7 @@ internal class KillRequestHandler
                    }
                    if (param.KillParam.HasFlag(KillParameter.WithOverlay))
                    {
-                       if (param.Killer != null) param.Killer.VanillaPlayer.Data.Role.CustomKillAnimations = useViperDeadBody ? AmongUsUtil.GetRolePrefab<ViperRole>()!.CustomKillAnimations : new(0);
+                       if (param.Killer != null) param.Killer.VanillaPlayer.Data.Role.CustomKillAnimations = useViperDeadBody ? AmongUsUtil.GetRolePrefab<ViperRole>()!.CustomKillAnimations : new(0L);
 
                        if (!withBlink && ShouldHideKillerIfNotBlink && param.Killer != param.Target)
                        {

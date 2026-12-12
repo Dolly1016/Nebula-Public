@@ -63,5 +63,22 @@
 
 		<Exec Command="dotnet run --project $(RenamerProject) -- &quot;$(TargetPath)&quot;" />
 	</Target>
+
+	<Target Name="CopyToRelease" AfterTargets="RenameEmbeddedResources" Condition="'$(Configuration)' == 'Release' and '$(AmongUsRelease)' != ''">
+		<Message Importance="high" Text="Copy $(TargetPath) -> $(AmongUsRelease)\NebulaAndroid.dll" />
+		<Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AmongUsRelease)\" />
+	</Target>
 	
+	<Target Name="EmbedVirialVersion" BeforeTargets="GetAssemblyAttributes">
+		<XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)../NebulaAPI/NebulaAPI.csproj" Query="/Project/PropertyGroup/Version/text()">
+			<Output TaskParameter="Result" PropertyName="VirialVersion" />
+		</XmlPeek>
+		<Error Condition="'$(VirialVersion)' == ''" Text="Failed to read the version of NebulaAPI from NebulaAPI.csproj." />
+		<ItemGroup>
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>VirialVersion</_Parameter1>
+				<_Parameter2>$(VirialVersion)</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
 </Project>

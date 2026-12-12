@@ -261,7 +261,7 @@ internal class Opportunist : DefinedRoleTemplate, HasCitation, DefinedRole
             TaskArea.Create(SystemTypes.Cafeteria, "skeld.cafeteria.window", new(-1.0f, 8.7f), 3.5f),
             TaskArea.Create(SystemTypes.Shields, null, new(9.7f, -12.4f), 2.5f),
             TaskArea.Create(SystemTypes.Storage, "skeld.storage.trash", new(-0.2f, -16.5f), 1.5f),
-            TaskArea.Create(SystemTypes.Storage, "skeld.electrical.electrical", new(-8.8f, -8.0f), 2f),
+            TaskArea.Create(SystemTypes.Electrical, "skeld.electrical.electrical", new(-8.8f, -8.0f), 2f),
             TaskArea.Create(SystemTypes.LowerEngine, "skeld.lowerEngine.lowerEngine", new(-17.7f, -13.0f), 2f),
             TaskArea.Create(SystemTypes.Reactor, "skeld.reactor.upper", new(-22.5f, -2.4f), 2f),
             TaskArea.Create(SystemTypes.MedBay, "skeld.medbay.scan", new(-7.0f, -5.0f), 1.8f),

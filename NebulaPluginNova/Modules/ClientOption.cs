@@ -228,11 +228,13 @@ public class ClientOption
                 }
             }
         };
+#if PC
         new ClientOption(ClientOptionType.ButtonArrangement, "buttonArrangement", [
             "config.client.buttonArrangement.default", 
             "config.client.buttonArrangement.raiseOnlyLeft",
             "config.client.buttonArrangement.raiseBoth",
         ], 0);
+#endif
         new ClientOption(ClientOptionType.ShowNoSLogoInLobby, "showNebulaLogoInLobby", simpleSwitch, 1);
         new ClientOption(ClientOptionType.ShowOnlySpawnableAssignableOnFilter, "showOnlySpawnableAssignableOnFilter", simpleSwitch, 0) { ShowOnClientSetting = false };
 #if PC

@@ -670,7 +670,7 @@ public static class ButtonEffect
     static public Image InfoImage => infoSprite;
     static public GameObject? AddKeyGuide(GameObject button, KeyCode key, UnityEngine.Vector2 pos,bool removeExistingGuide, bool isAidAction = false, string? action = null, int backVariation = 0)
     {
-#if PC
+#if PC || ANDROID
         if(removeExistingGuide)button.gameObject.ForEachChild((Il2CppSystem.Action<GameObject>)(obj => { if (obj.name == "HotKeyGuide") GameObject.Destroy(obj); }));
 
         Sprite? numSprite = null;
@@ -695,6 +695,9 @@ public static class ButtonEffect
 
         SetHintOverlay(obj, isAidAction, key, action);
 
+#if ANDROID
+        AndroidInputHelper.ShowOnlyInMouseMode(obj);
+#endif
         return obj;
 #else
         return null;
@@ -748,7 +751,7 @@ public static class ButtonEffect
 
     static public GameObject? SetMouseActionIcon(GameObject button,bool show, ActionIconType actionType = ActionIconType.ClickAction, string? action = "mouseClick", bool atBottom = true)
     {
-#if PC
+#if PC || ANDROID
         if (!show)
         {
             button.gameObject.ForEachChild((Il2CppSystem.Action<GameObject>)(obj => { if (obj.name == "MouseAction") GameObject.Destroy(obj); }));
@@ -771,6 +774,9 @@ public static class ButtonEffect
 
             if(action != null) SetHintOverlay(obj, false, KeyCode.None, action);
 
+#if ANDROID
+            AndroidInputHelper.ShowOnlyInMouseMode(obj);
+#endif
             return obj;
         }
 #else
@@ -783,8 +789,11 @@ public static class ButtonEffect
     public static ModAbilityButton? SetAidAction(ModAbilityButton originalButton, ILifespan lifespan, IUsurpableAbility? usurpable, GamePlayer myPlayer, Action aidAction, Func<ModAbilityButton, bool>? availability = null, Func<ModAbilityButton, bool>? visibility = null, string mobileButtonLabel = "mobile.switch")
     {
 #if ANDROID
+        originalButton.OnSubAction = _ => aidAction.Invoke();
+
+        var originalVisibility = visibility ?? (_ => originalButton.IsVisible);
         var switchButton = NebulaAPI.Modules.AbilityButton(lifespan, myPlayer, Virial.Compat.VirtualKeyInput.None,
-            0f, "mobile.switch", switchButtonSprite, availability ?? (_ => originalButton.IsAvailable), visibility ?? (_ => originalButton.IsVisible));
+            0f, "mobile.switch", switchButtonSprite, availability ?? (_ => originalButton.IsAvailable), b => AndroidInputHelper.IsJoystickMode && originalVisibility(b));
         if(usurpable != null) switchButton.SetAsUsurpableButton(usurpable);
         switchButton.OnClick = (button) =>
         {

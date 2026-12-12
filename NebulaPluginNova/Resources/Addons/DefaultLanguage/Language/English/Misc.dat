@@ -66,6 +66,13 @@
 "certification.unmatchedVanilla" : "Unmatched Vanilla"
 "certification.unmatchedVanilla.detail" : "The version of Among Us is far from ours."
 "certification.unmatchedVanilla.client" : "The version of Among Us is different."
+"installationStatus.description" : "Your mod installation differs from the host's.<br>To join the game in this lobby, you need to resolve the following mismatches."
+"installationStatus.item" : "Mismatched Item"
+"installationStatus.host" : "Host's Version"
+"installationStatus.local" : "Your Version"
+"installationStatus.amongUs" : "Among Us"
+"installationStatus.nos" : "NoS"
+"installationStatus.notInstalled" : "Not installed"
 
 # Versions
 

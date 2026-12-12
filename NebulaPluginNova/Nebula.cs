@@ -61,14 +61,14 @@ public class NebulaPlugin
     public const string AmongUsVersion = "2023.7.12";
     public const string PluginGuid = "jp.dreamingpig.amongus.nebula";
     public const string PluginName = "NebulaOnTheShip";
-    public const string PluginVersion = "3.8.2.1";
+    public const string PluginVersion = "3.8.2.5";
 
-    public const string VisualVersion = "v3.8.2.1";
+    public const string VisualVersion = "v3.8.2.5";
     //public const string VisualVersion = "Snapshot 26.11.28b";
     //public const string VisualVersion = "Fungle Project 1";
 
     public const string PluginEpochStr = "110";
-    public const string PluginBuildNumStr = "1680";
+    public const string PluginBuildNumStr = "1684";
     public static readonly int PluginEpoch = int.Parse(PluginEpochStr);
     public static readonly int PluginBuildNum = int.Parse(PluginBuildNumStr);
     public const bool GuardVanillaLangData = false;
@@ -78,9 +78,15 @@ public class NebulaPlugin
 
     internal static ConfigEntry<T>? GetLoaderConfig<T>(string name)
     {
-#if PC
+#if PC && !FIXED_VERSION
         if (loaderConfigurations.TryGetValue(name, out var entry)) return entry as ConfigEntry<T>;
         ConfigEntryBase? entryBase = typeof(NebulaLoader.NebulaLoader).GetProperty(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly)?.GetValue(null) as ConfigEntryBase;
+        if (entryBase != null) loaderConfigurations[name] = entryBase;
+        return entryBase as ConfigEntry<T>;
+#elif FIXED_VERSION
+        //固定バージョン版: 設定はプラグイン本体 (LoaderPlugin) が持つ
+        if (loaderConfigurations.TryGetValue(name, out var entry)) return entry as ConfigEntry<T>;
+        ConfigEntryBase? entryBase = LoaderPlugin?.GetType().GetProperty(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly)?.GetValue(null) as ConfigEntryBase;
         if (entryBase != null) loaderConfigurations[name] = entryBase;
         return entryBase as ConfigEntry<T>;
 #else
@@ -88,8 +94,10 @@ public class NebulaPlugin
 #endif
     }
 
-#if PC
+#if PC && !FIXED_VERSION
     internal static bool AllowHttpCommunication => NebulaPlugin.GetLoaderConfig<bool>(nameof(NebulaLoader.NebulaLoader.AllowHttpCommunication))?.Value ?? true;
+#elif FIXED_VERSION
+    internal static bool AllowHttpCommunication => NebulaPlugin.GetLoaderConfig<bool>("AllowHttpCommunication")?.Value ?? true;
 #else
     internal static bool AllowHttpCommunication => true;
 #endif
@@ -137,7 +145,13 @@ public class NebulaPlugin
     {
         IsAndroid = android;
 
+#if ANDROID
+        PathHelpers.CreateAndroidDirectories();
+#endif
+
+#if !ANDROID
         if (!android) IncrementalGcInvalidator.TryDisable();
+#endif
 
         //if (!IsAndroid) System.Console.OutputEncoding = Encoding.UTF8;
         NebulaLogFile.Initialize(android);

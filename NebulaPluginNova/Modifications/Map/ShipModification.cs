@@ -211,7 +211,7 @@ static internal class ShipModification
             console.checkWalls = true;
             console.usableDistance = 0.7f;
             console.TaskTypes = new TaskTypes[0];
-            console.ValidTasks = new Il2CppReferenceArray<TaskSet>(0);
+            console.ValidTasks = new Il2CppReferenceArray<TaskSet>(0L);
             var list = ship.AllConsoles.ToList();
             list.Add(console);
             ship.AllConsoles = new Il2CppReferenceArray<Console>(list.ToArray());

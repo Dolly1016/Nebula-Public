@@ -217,8 +217,9 @@ public abstract class CustomCosmicItem : CustomItemGrouped
                     IsValid = false;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                MoreCosmic.LogCaughtException("CosmicImage.SetTextureLoader", ex);
                 IsValid = false;
             }
         });
@@ -1000,8 +1001,26 @@ public class CustomItemBundle : CostumePermissionHolder
         });
         if (rawData == null) yield break;
 
+        //保存先がコスチュームのフォルダの外を指していないか確かめる（リポジトリ側の名前に".."等が含まれる場合）
+        string localPath;
+        try
+        {
+            var baseDir = Path.GetFullPath(RelatedLocalAddress);
+            if (!baseDir.EndsWith(Path.DirectorySeparatorChar) && !baseDir.EndsWith(Path.AltDirectorySeparatorChar)) baseDir += Path.DirectorySeparatorChar;
+            localPath = Path.GetFullPath(RelatedLocalAddress + category + "/" + localHolder + "/" + address);
+            if (!localPath.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
+            {
+                NebulaAPI.Logging.DefaultLogger.Error($"[MoreCosmic] Refused to save a cosmetic asset outside the cosmetics directory. (category: {category}, holder: {localHolder}, address: {address}, resolved: {localPath}, directory: {baseDir})");
+                yield break;
+            }
+        }
+        catch (Exception ex)
+        {
+            NebulaAPI.Logging.DefaultLogger.Error($"[MoreCosmic] Invalid path for a cosmetic asset. (category: {category}, holder: {localHolder}, address: {address})\n{ex}");
+            yield break;
+        }
+
         //サブディレクトリまでを作っておく
-        string localPath = RelatedLocalAddress + category + "/" + localHolder + "/" + address;
 
         var dir = Path.GetDirectoryName(localPath);
         if (dir != null) Directory.CreateDirectory(dir);
@@ -1106,6 +1125,23 @@ public class CustomItemBundle : CostumePermissionHolder
 public static class MoreCosmic
 {
     internal static Virial.Logging.ILogger Log;
+
+    static private readonly HashSet<string> loggedExceptionSites = [];
+    /// <summary>
+    /// 握りつぶしていた例外をDefaultLoggerに出力します。
+    /// 毎フレーム呼ばれうる箇所でログが溢れないよう、onlyOnceがtrueの場合は同じ箇所につき1回だけ出力します。
+    /// </summary>
+    static internal void LogCaughtException(string site, Exception ex, bool onlyOnce = false)
+    {
+        if (onlyOnce)
+        {
+            lock (loggedExceptionSites)
+            {
+                if (!loggedExceptionSites.Add(site)) return;
+            }
+        }
+        NebulaAPI.Logging.DefaultLogger.Error($"[MoreCosmic] Caught an exception at {site}{(onlyOnce ? " (further exceptions here will not be logged)" : "")}.\n{ex}");
+    }
     public static readonly Dictionary<string, CosmicHat> AllHats = [];
     public static readonly Dictionary<string, CosmicVisor> AllVisors = [];
     public static readonly Dictionary<string, CosmicNameplate> AllNameplates = [];
@@ -1585,7 +1621,11 @@ public class HatLateUpdatePatch
             if (!__instance.Hat.AsBoolFast(out var hat)) return true;
             return !MoreCosmic.AllHats.ContainsKey(hat.ProductId);
         }
-        catch { return true; }
+        catch (Exception ex)
+        {
+            MoreCosmic.LogCaughtException("HatLateUpdatePatch", ex, true);
+            return true;
+        }
     }
 }
 
@@ -1877,7 +1917,10 @@ public static class HatVisibilityFixPatch
         {
             __instance.myPlayer.cosmetics.SetHatAndVisorIdle(__instance.myPlayer.GetModInfo()!.CurrentOutfit.outfit.ColorId);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            MoreCosmic.LogCaughtException("HatVisibilityFixPatch", ex, true);
+        }
 
         __instance.myPlayer.cosmetics.FixVisibility();
     }
@@ -2212,7 +2255,10 @@ public class NebulaCosmeticsLayer : MonoBehaviour
                 r.sortingOrder = 0;
             });
         }
-        catch { }
+        catch (Exception ex)
+        {
+            MoreCosmic.LogCaughtException("SetUpAsMeetingMask", ex, true);
+        }
     }
 
     public void SetUpAsMeetingMask()
@@ -2801,7 +2847,10 @@ public class NebulaCosmeticsLayer : MonoBehaviour
             BodyVisorPreMask?.SetBothOrder(Order.BodyPreMask, groupOrderDiff, useDiff);
             BodyVisorPostMask?.SetBothOrder(Order.BodyPostMask, groupOrderDiff, useDiff);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            MoreCosmic.LogCaughtException("UpdateZ", ex, true);
+        }
         /*
         if (!ZOrdering)
         {
@@ -3136,7 +3185,10 @@ public static class TabEnablePatch
                         colorChip.Inner.BackLayer.maskInteraction = maskInteraction;
                         colorChip.Inner.FrontLayer.maskInteraction = maskInteraction;
                     }
-                    catch (Exception e) { }
+                    catch (Exception e)
+                    {
+                        MoreCosmic.LogCaughtException("CosmeticsTab.SetMaskInteraction", e, true);
+                    }
                 }
 
                 void AddToLoader(IEnumerator enumerator) => loader.Add(new(enumerator, () =>
@@ -3182,7 +3234,10 @@ public static class TabEnablePatch
                     colorChip.Inner.BackLayer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                     colorChip.Inner.FrontLayer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                 }
-                catch (Exception) { }
+                catch (Exception e)
+                {
+                    MoreCosmic.LogCaughtException("CosmeticsTab.SetMaskInteractionVisibleInside", e, true);
+                }
 
                 index++;
             }

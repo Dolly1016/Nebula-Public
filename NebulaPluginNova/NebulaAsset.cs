@@ -63,6 +63,7 @@ public enum NebulaAudioClip {
     HavocDevour,
     HavocHowling,
     HavocHowlingFar,
+    NemesisMissed,
 }
 
 public static class SoundManagerHelper
@@ -201,6 +202,7 @@ public static class NebulaAsset
         audioMap[NebulaAudioClip.HavocDevour] = Load<AudioClip>("HavocDevour.ogg");
         audioMap[NebulaAudioClip.HavocHowling] = Load<AudioClip>("Howling.ogg");
         audioMap[NebulaAudioClip.HavocHowlingFar] = Load<AudioClip>("HowlingFar.ogg");
+        audioMap[NebulaAudioClip.NemesisMissed] = Load<AudioClip>("NemesisUnused.ogg"); 
         BrokenShaderMat = Load<Material>("BrokenShaderMat");
 
         PaparazzoShot = Load<GameObject>("PhotoObject");

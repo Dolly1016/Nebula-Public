@@ -45,6 +45,8 @@ public class Nemesis : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         yield return new("%NUM%", NumOfGuessToWinOption.GetValue().ToString());
     }
 
+    private const float MissedShakeMagnitude = 0.03f;
+
     public class Instance : RuntimeVentRoleTemplate, RuntimeRole
     {
         public override DefinedRole Role => MyRole;
@@ -107,11 +109,13 @@ public class Nemesis : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                 StatsGuess = StatsGuess,
                 StatsMisguess = StatsMisguess,
                 ConsumeOnMisguess = false,
-                OnMisguess = () =>
+                OnMisguess = (target, role) =>
                 {
                     if (leftMiss <= 0) return true;
                     leftMiss--;
                     if (DisableGuessAfterMissOption) missedThisMeeting = true;
+                    NebulaAsset.PlaySE(NebulaAudioClip.NemesisMissed);
+                    NebulaAPI.CurrentGame?.GetModule<TitleShower>()?.SetText(Language.Translate("role.nemesis.missed").Replace("%PLAYER%", target.Name).Replace("%ROLE%", role.DisplayColoredName), VColor.White, 3f, MissedShakeMagnitude, TitleType.Exile);
                     return false;
                 },
                 CanGuess = () => !missedThisMeeting,

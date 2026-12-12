@@ -50,7 +50,20 @@ public class NebulaRPCInvoker
     {
         writer.Write(hash);
         sender.Invoke(writer);
-        localBodyProcess.Invoke();
+        InvokeLocalSafely();
+    }
+
+    internal void InvokeLocalSafely()
+    {
+        try
+        {
+            localBodyProcess.Invoke();
+        }
+        catch (Exception ex)
+        {
+            string name = IsDummy ? "Dummy" : (RemoteProcessBase.AllNebulaProcess.TryGetValue(hash, out var rpc) ? rpc.Name : hash.ToString());
+            NebulaAPI.Logging.DefaultLogger.Error($"Error in RPC (Invoke: {name})\n" + ex.ToString());
+        }
     }
 
     /// <summary>
@@ -87,11 +100,22 @@ public static class RPCRouter
             currentSection = null;
             //NebulaPlugin.Log.Print(NebulaLog.LogLevel.Log, $"End Evacuating Rpcs ({Name}, Size = {evacuateds.Count})");
 
-            var rpcArray = evacuateds.ToArray();
-            evacuateds.Clear();
-            CombinedRemoteProcess.CombinedRPC.Invoke(checkWinningBlocker != null, rpcArray);
-
-            checkWinningBlocker?.Dispose();
+            try
+            {
+                var rpcArray = evacuateds.ToArray();
+                evacuateds.Clear();
+                CombinedRemoteProcess.CombinedRPC.Invoke(checkWinningBlocker != null, rpcArray);
+            }
+            catch (Exception ex)
+            {
+                NebulaAPI.Logging.DefaultLogger.Error($"Error in RPC section ({Name})\n" + ex.ToString());
+            }
+            finally
+            {
+                //例外が起きても勝利判定のブロックは必ず解除する
+                checkWinningBlocker?.Dispose();
+                checkWinningBlocker = null;
+            }
         }
 
         public RPCSection(string? name = null, bool blockCheckWinning = false)
@@ -139,7 +163,7 @@ public static class RPCRouter
             }
             catch(Exception ex)
             {
-                //NebulaPlugin.Log.PrintWithBepInEx(NebulaLog.LogLevel.Error, NebulaLog.LogCategory.System, $"Error in RPC(Invoke: {name})\n" + ex.ToString());
+                NebulaAPI.Logging.DefaultLogger.Error($"Error in RPC (Invoke: {name})\n" + ex.ToString());
             }
 
             //NebulaPlugin.Log.PrintWithBepInEx(NebulaLog.LogLevel.Log, null, $"Called RPC : {name}");
@@ -645,7 +669,7 @@ public class RemoteProcess<Parameter> : RemoteProcessBase
         }
         catch (Exception ex)
         {
-            Debug.LogError($"Error in RPC(Received: {Name})\n" + ex.ToString());
+            NebulaAPI.Logging.DefaultLogger.Error($"Error in RPC (Received: {Name})\n" + ex.ToString());
         }
     }
 }
@@ -702,7 +726,7 @@ public class CombinedRemoteProcess : RemoteProcessBase
                 if (!invoker.IsDummy)
                     invoker.Invoke(writer);
                 else
-                    invoker.InvokeLocal();
+                    invoker.InvokeLocalSafely();
             }
         },
         () => { }, ShouldBeReliable);
@@ -737,7 +761,7 @@ public class RemoteProcess : RemoteProcessBase
         }
         catch (Exception ex)
         {
-            Debug.LogError($"Error in RPC(Received: {Name})\n" + ex.ToString());
+            NebulaAPI.Logging.DefaultLogger.Error($"Error in RPC (Received: {Name})\n" + ex.ToString());
         }
     }
 }
@@ -794,7 +818,7 @@ public class DivisibleRemoteProcess<Parameter, DividedParameter> : RemoteProcess
         }
         catch (Exception ex)
         {
-            Debug.LogError($"Error in RPC(Received: {Name})\n" + ex.ToString());
+            NebulaAPI.Logging.DefaultLogger.Error($"Error in RPC (Received: {Name})\n" + ex.ToString());
         }
     }
 }
@@ -871,6 +895,8 @@ public class LongRemoteProcess<Parameter> : RemoteProcess<Parameter>
         for (int i = 0; i < num; i++)
         {
             int copiedI = i;
+            
+            Action localProcess = copiedI == num - 1 ? () => Body.Invoke(parameter, true) : () => { };
             RPCRouter.SendRpc(Name, Hash, (writer) =>
             {
                 writer.Write(id);
@@ -878,7 +904,7 @@ public class LongRemoteProcess<Parameter> : RemoteProcess<Parameter>
                 writer.Write(num);
                 writer.Write(copiedI);
                 writer.Write(byteArray, copiedI * MessageLengthPerPacket, (copiedI != num - 1 || !lastIsNotFull) ? MessageLengthPerPacket : (length % MessageLengthPerPacket));
-            }, () => Body.Invoke(parameter, true), ShouldBeReliable);
+            }, localProcess, ShouldBeReliable);
         }
     }
 
@@ -908,7 +934,7 @@ public class LongRemoteProcess<Parameter> : RemoteProcess<Parameter>
 
             if(!cache.Check(length, num))
             {
-                Debug.LogError($"Unmatched RPC Header(Received: {Name})");
+                NebulaAPI.Logging.DefaultLogger.Error($"Unmatched RPC Header (Received: {Name})");
                 return;
             }
 
@@ -925,7 +951,7 @@ public class LongRemoteProcess<Parameter> : RemoteProcess<Parameter>
         }
         catch (Exception ex)
         {
-            Debug.LogError($"Error in RPC(Received: {Name})\n" + ex.ToString());
+            NebulaAPI.Logging.DefaultLogger.Error($"Error in RPC (Received: {Name})\n" + ex.ToString());
         }
     }
 }
@@ -1110,6 +1136,20 @@ public static class PropertyRPC
         while (MyRequests.ContainsKey(id) && time + timeOut > UnityEngine.Time.time)
         {
             yield return null;
+        }
+
+        //時間内に返事が来なかった場合はエラーとして扱う
+        if (MyRequests.Remove(id, out var timedOut))
+        {
+            NebulaAPI.Logging.DefaultLogger.Warning($"Property request timed out. (target: {targetPlayerId}, property: {propertyId}, timeout: {timeOut}s)");
+            try
+            {
+                timedOut.ErrorCallback?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                NebulaAPI.Logging.DefaultLogger.Error($"Error in the error callback of a property request. (property: {propertyId})\n" + ex.ToString());
+            }
         }
 
         yield break;

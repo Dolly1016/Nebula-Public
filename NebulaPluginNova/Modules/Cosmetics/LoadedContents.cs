@@ -65,7 +65,7 @@ internal static class LoadedContentsExporter
 
     static private readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
-    static public string DirectoryPath => Path.Combine(BepInEx.Paths.BepInExRootPath, "MoreCosmic");
+    static public string DirectoryPath => Path.Combine(PathHelpers.BepInExRootPath, "MoreCosmic");
     static public string FilePath => Path.Combine(DirectoryPath, "LoadedContents.json");
 
     //連結して使うパスなので、区切りをプラットフォームのセパレータに揃えておく

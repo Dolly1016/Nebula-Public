@@ -21,6 +21,7 @@
 
 "role.nemesis.leftGuess" : "勝利に必要な推察回数"
 "role.nemesis.leftMiss" : "残りミス許容回数"
+"role.nemesis.missed" : "%PLAYER%は%ROLE%ではなかった！"
 "role.nemesis.taskText" : "推察を成功させる"
 
 # Stats

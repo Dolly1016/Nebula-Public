@@ -56,11 +56,16 @@ internal static class Compiler
         string[] references,
         (string fileName, string source)[] sources,
         string outputPath,
-        bool useHiddenMembers)
+        bool useHiddenMembers,
+        int virialVersion)
     {
         List<SyntaxTree> trees = new();
 
-        var myParseOptions = ParseOptions.WithPreprocessorSymbols("ANDROID");
+        List<string> preprocessors = [];
+        for (int i = 1; i <= virialVersion; i++) preprocessors.Add($"VIRIAL_{i}_OR_GREATER");
+        preprocessors.Add($"VIRIAL_{virialVersion}");
+        preprocessors.Add("ANDROID");
+        var myParseOptions = ParseOptions.WithPreprocessorSymbols(preprocessors);
         foreach (var source in sources) trees.Add(CSharpSyntaxTree.ParseText(source.source, myParseOptions, source.fileName, Encoding.UTF8));
         
         if (trees.Count == 0) return false;

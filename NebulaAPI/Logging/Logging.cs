@@ -12,4 +12,6 @@ public interface Logging
     ILogger NebulaLogger(string? tag = null);
     ILogger BepInExLogger();
     ILogger CombinedLogger(params IEnumerable<ILogger> loggers);
+
+    ILogger DefaultLogger { get; }
 }

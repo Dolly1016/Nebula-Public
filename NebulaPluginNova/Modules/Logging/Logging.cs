@@ -14,4 +14,7 @@ internal class LoggingImpl : Virial.Logging.Logging
     Virial.Logging.ILogger Virial.Logging.Logging.NebulaLogger(string? tag) => new NebulaLogger(tag);
     Virial.Logging.ILogger Virial.Logging.Logging.BepInExLogger() => BepInExLogger.GetLogger();
     Virial.Logging.ILogger Virial.Logging.Logging.CombinedLogger(params IEnumerable<Virial.Logging.ILogger> loggers) => new CombinedLogger(loggers.ToArray());
+
+    private Virial.Logging.ILogger? defaultLogger = null;
+    Virial.Logging.ILogger Virial.Logging.Logging.DefaultLogger => defaultLogger ??= new CombinedLogger(NebulaLogger.Instance, BepInExLogger.GetLogger());
 }

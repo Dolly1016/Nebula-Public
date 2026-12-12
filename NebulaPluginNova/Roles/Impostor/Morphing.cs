@@ -149,7 +149,7 @@ public class Morphing : DefinedSingleAbilityRoleTemplate<Morphing.Ability>, HasC
 
         void IGameOperator.OnReleased()
         {
-            if (AmOwner) MyPlayer.Unbox().RemoveOutfit("Morphing");
+            MyPlayer.Unbox().RemoveOutfit("Morphing");
         }
     }
 }

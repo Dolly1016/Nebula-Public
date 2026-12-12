@@ -21,6 +21,7 @@
 
 "role.nemesis.leftGuess" : "Guesses to Win"
 "role.nemesis.leftMiss" : "Misses Left"
+"role.nemesis.missed" : "%PLAYER% was not %ROLE%!"
 "role.nemesis.taskText" : "Guess correctly"
 
 # Stats

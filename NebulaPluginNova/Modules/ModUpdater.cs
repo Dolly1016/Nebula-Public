@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace Nebula.Modules;
 
-#if PC
+#if PC && !FIXED_VERSION
 public class ModUpdater
 {
     class ReleaseContent

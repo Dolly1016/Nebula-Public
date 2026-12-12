@@ -266,7 +266,7 @@ internal class Oracle : DefinedSingleAbilityRoleTemplate<Oracle.Ability>, Define
                     }
                     else
                     {
-                        PredicateRole();
+                        if (!(GameOperatorManager.Instance?.Run(new PlayerInteractPlayerLocalEvent(MyPlayer, playerTracker.CurrentTarget!, new(RealPlayerOnly: true))).IsCanceled ?? true)) PredicateRole();
                         button.StartCoolDown();
                     }
                 };

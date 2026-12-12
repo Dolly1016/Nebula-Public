@@ -55,19 +55,19 @@ public class Stirrer : DefinedSingleAbilityRoleTemplate<Stirrer.Ability>, Define
         {
             if (AmOwner)
             {
-                var sampleTracker = NebulaAPI.Modules.KillTracker(this, MyPlayer);
+                var sampleTracker = NebulaAPI.Modules.PlayerlikeKillTracker(this, MyPlayer);
                 var stirButton = NebulaAPI.Modules.InteractButton(this, MyPlayer, sampleTracker, new PlayerInteractParameter(RealPlayerOnly: true), Virial.Compat.VirtualKeyInput.Ability, "stirrer.stir",
                     StirCoolDownOption, "stir", stirButtonImage,
                     (p, button) =>
                     {
                         int charge = 0;
                         if (sabotageChargeMap.TryGetValue(p!.RealPlayer.PlayerId, out var v)) charge = v;
-                        sabotageChargeMap[sampleTracker.CurrentTarget!.RealPlayer.PlayerId] = Mathn.Min(SabotageMaxChargeOption, charge + SabotageChargeOption);
+                        sabotageChargeMap[p.RealPlayer.PlayerId] = Mathn.Min(SabotageMaxChargeOption, charge + SabotageChargeOption);
 
                         button.StartCoolDown();
                         StatsStir.Progress();
                     },
-                    _ => sampleTracker.CurrentTarget != null && (!sabotageChargeMap.TryGetValue(sampleTracker.CurrentTarget.PlayerId, out int charge) || charge < SabotageMaxChargeOption));
+                    _ => sampleTracker.CurrentTarget != null && (!sabotageChargeMap.TryGetValue(sampleTracker.CurrentTarget.RealPlayer.PlayerId, out int charge) || charge < SabotageMaxChargeOption));
 
                 var sabotageButton = NebulaAPI.Modules.AbilityButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.SecondaryAbility, "stirrer.fakeSabo",
                     Mathn.Max(SabotageIntervalOption, SabotageCoolDownOption), "fakeSabotage", sabotageButtonImage,

@@ -141,8 +141,9 @@ public class ConfigPreset : IConfigPreset
             if (stream != null) return new StreamReader(stream, Encoding.UTF8).ReadToEnd();
             return null;
         }
-        catch
+        catch (Exception ex)
         {
+            Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to read the preset \"{path}\".\n" + ex.ToString());
             return null;
         }
     }
@@ -246,7 +247,7 @@ public class ConfigPreset : IConfigPreset
         }
         catch (Exception ex)
         {
-            Debug.Log(ex.ToString());
+            Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to load the preset \"{Name}\".\n" + ex.ToString());
             return false;
         }
     }
@@ -277,8 +278,9 @@ public class ConfigPreset : IConfigPreset
         {
             File.WriteAllText(GetPathFromId(name), OutputCurrentSettings(displayName ?? name), Encoding.UTF8);
             LoadLocal();
-        }catch(Exception)
+        }catch(Exception ex)
         {
+            Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to save the preset \"{name}\" to \"{GetPathFromId(name)}\".\n" + ex.ToString());
             return false;
         }
         return true;

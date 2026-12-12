@@ -94,6 +94,13 @@ public class Alien : DefinedSingleAbilityRoleTemplate<Alien.Ability>, HasCitatio
                     invalidateButton.ShowUsesIcon(0, LeftInvalidation.ToString());
                     invalidateButton.OnClick = (button) =>
                     {
+                        //干渉チェックに失敗した場合は効果を発揮しない
+                        if (!NebulaAPI.Modules.CheckInteraction(MyPlayer, invalidateTracker.CurrentTarget!, new Virial.Events.Player.PlayerInteractParameter(RealPlayerOnly: true)))
+                        {
+                            invalidateButton.StartCoolDown();
+                            return;
+                        }
+
                         PlayerModInfo.RpcAttrModulator.Invoke((invalidateTracker.CurrentTarget!.RealPlayer.PlayerId, new AttributeModulator(PlayerAttributes.Isolation, 100000f, true, 0, canBeAware: invalidateTracker.CurrentTarget!.RealPlayer.IsImpostor), true));
                         LeftInvalidation--;
                         UpdateInvalidate.RpcSync(MyPlayer, LeftInvalidation);

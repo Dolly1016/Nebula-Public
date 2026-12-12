@@ -235,6 +235,9 @@ public static class MeetingHudExtension
             var player = NebulaGameManager.Instance?.GetPlayer(victims.exiledId);
             if (player == null) continue;
 
+            //既に死亡済み(通常の追放と重複した場合や、同一プレイヤーが重複して登録された場合)なら何もしない
+            if (player.IsDead) continue;
+
             var killer = NebulaGameManager.Instance?.GetPlayer(victims.sourceId);
 
             player.VanillaPlayer.Exiled();
