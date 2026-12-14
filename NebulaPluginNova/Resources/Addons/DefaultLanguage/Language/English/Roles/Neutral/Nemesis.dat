@@ -15,7 +15,7 @@
 "options.role.nemesis.numOfGuessToWin" : "Correct Guesses Required to Win"
 "options.role.nemesis.numOfGuessPerMeeting" : "Guesses per Meeting"
 "options.role.nemesis.numOfMissAllowed" : "Allowed Misses"
-"options.role.nemesis.disableGuessAfterMiss" : "Cannot Guess after a Miss in the Same Meeting"
+"options.role.nemesis.allowGuessAfterMiss" : "Consecutive Guesses after a Miss"
 
 # Game
 

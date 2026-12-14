@@ -34,3 +34,41 @@
 "help.rolePreview.inner.tyrant.100" : "Tyrant 100%"
 "help.rolePreview.inner.tyrant.random" : "Tyrant Random"
 "help.rolePreview.winCond" : "Win Conditions"
+
+# Columns
+
+"help.column.category" : "Useful Columns"
+"help.column.separator" : ", "
+"help.column.colon" : ": "
+
+"help.column.winPriority.title" : "Win Priority"
+"help.column.winPriority.intro" : "When multiple wins meet their win conditions at the same time, the win with the higher <b>win priority</b> occurs.<br>At the bottom of the Overview tab of the help screen, the wins that can occur with the current assignment are listed in order from the lowest win priority."
+"help.column.winPriority.list" : "Win Priorities"
+"help.column.winPriority.list.detail" : "Higher win priorities are assigned from the top."
+"help.column.winPriority.highest" : "Highest Priority Group"
+"help.column.winPriority.lowest" : "Lowest Priority Group"
+"help.column.winPriority.takeover" : "Overwrite Winning"
+"help.column.winPriority.takeover.detail" : "Wins of %ROLE:AVENGER%, %ROLE:SCARLET%, %ROLE:SPECTRE%, %ROLE:TRILEMMA% and others are <b>Overwrite Winning</b>.<br>After a win occurs and the winners are decided, they <b>overwrite the winning</b> if their conditions are satisfied.<br>However, if the priority of the Overwrite Winning is lower than that of the original win, the winning is not overwritten."
+"help.column.winPriority.extraExile" : "Judgement With Additional Exiles"
+"help.column.winPriority.extraExile.detail" : "At the end of a meeting, wins are judged after the exiled player and all additional exiles have died."
+
+"help.column.winJudgeOrder.title" : "Order of Win Judgement"
+"help.column.winJudgeOrder.intro" : "When the game ends, the winners are decided in the following order."
+"help.column.winJudgeOrder.step1" : "1. A Win Is Met"
+"help.column.winJudgeOrder.step1.detail" : "When any win conditions are met, the one with the highest win priority is chosen."
+"help.column.winJudgeOrder.step2" : "2. Winner Check"
+"help.column.winJudgeOrder.step2.detail" : "Each player is checked for whether they win, based on the win conditions of their team and role."
+"help.column.winJudgeOrder.step3" : "3. Win Block"
+"help.column.winJudgeOrder.step3.detail" : "Some roles and modifiers block the win of a winning player.<br>For example, a %ROLE:SCARLET%'s favorite has their win blocked if the %ROLE:SCARLET% is dead,<br>and a %ROLE:EXTRAMISSION% has their win blocked if the mission is not achieved."
+"help.column.winJudgeOrder.step4" : "4. Extra Wins"
+"help.column.winJudgeOrder.step4.detail" : "Extra wins are checked in phases. Players who joined the winners in an earlier phase are treated as winners in the checks of later phases."
+"help.column.winJudgeOrder.step5" : "5. Overwrite Winning Check"
+"help.column.winJudgeOrder.step5.detail" : "Once the winners and losers are decided, roles with Overwrite Winning, such as %ROLE:AVENGER% and %ROLE:SPECTRE%, try to overwrite the winning based on that result.<br>If the winning is overwritten, steps 2 to 4 are performed again for the new win."
+"help.column.winJudgeOrder.extraPhase" : "Phase %NUM%"
+
+"help.column.deathCause.title" : "Causes of Death"
+"help.column.deathCause.intro" : "The cause of death of a dead player is shown on the result screen and so on. The main causes are as follows."
+
+"help.column.mapObject.title" : "Object Spawn Points"
+"help.column.mapObject.intro" : "Select a map and an object to see the points where the object can appear."
+"help.column.mapObject.none" : "There are no points where it can appear on this map."

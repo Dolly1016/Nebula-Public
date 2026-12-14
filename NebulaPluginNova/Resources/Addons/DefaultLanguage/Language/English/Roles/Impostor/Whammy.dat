@@ -12,6 +12,7 @@
 "role.whammy.ability.place" : "<title>Place</title>Place balloons on tasks and emergency tasks.<var>%SOUND%</var><br>When a player (including yourself) touches the task, they will pick up the balloon."
 "role.whammy.ability.place.sound" : "Placing a balloon produces a sound that can be heard around."
 "role.whammy.ability.minigame" : "<title>Slingshot</title>Pop balloons with slingshots located in several places on the map.<br>You can definitely pop the balloon by visiting up to <var>%MINIGAME%</var> locations."
+"role.whammy.mapObject.slingshot" : "Slingshot"
 "role.whammy.tips" : "・Balloons flutter in the wind. Try going to places where strong winds are likely to blow...?"
 
 # Options
@@ -47,6 +48,7 @@
 # Status
 
 "state.balloon" : "Balloon"
+"state.balloon.detail" : "Hung in the air by a %ROLE:WHAMMY%'s balloon."
 
 # Stats
 

@@ -334,6 +334,8 @@ public class DynamicPalette
             brightness = param.brightness.Value;
         }
 
+        public VColor GetParamColor(bool isShadow) => (isShadow ? shadowParameters : mainParameters).ToColor();
+
         public void SetShadowPattern(byte pattern)
         {
             shadowType.Value = pattern;
@@ -968,9 +970,9 @@ public class NebulaPlayerTab : MonoBehaviour
         BrPaletteBackButton = BrightnessRenderer.gameObject.SetUpButton(true);
         BrPaletteBackButton.OnClick.AddListener(() =>
         {
-            if (DynamicPalette.MyColor.GetShadowPattern() == byte.MaxValue) return;
+            if (!CanEditBrightness) return;
 
-            var pos = (VVector3)UnityHelper.ScreenToWorldPoint(Input.mousePosition, LayerExpansion.GetUILayer()) - (VVector3)BrPaletteBackButton.ModGameObject(false).Position;
+            var pos = (VVector3)UnityHelper.ScreenToWorldPoint(Input.mousePosition, LayerExpansion.GetUILayer()) - (VVector3)BrPaletteBackButton.transform.position;
             var b = ToBrightness(pos.y);
             DynamicPalette.MyColor.EditColor(editingShadowColor, null, null, b, null);
 
@@ -1098,12 +1100,23 @@ public class NebulaPlayerTab : MonoBehaviour
     float lastTime = 0f;
 
     float lastPreviewB = -1f;
+    private bool CanEditBrightness
+    {
+        get
+        {
+            if (DynamicPalette.MyColor.GetShadowPattern() == byte.MaxValue) return false;
+            DynamicPalette.MyColor.GetParam(editingShadowColor, out var h, out _, out _);
+            return h != byte.MaxValue;
+        }
+    }
+
     public void Update()
     {
-        BrTargetKnob.SetActive(DynamicPalette.MyColor.GetShadowPattern() != byte.MaxValue);
+        bool canEditBrightness = CanEditBrightness;
+        BrTargetKnob.SetActive(canEditBrightness);
 
         //マウスボタン押下中でカーソルが明度パレット上にある
-        if (Input.GetMouseButton(0) && PassiveButtonManager.Instance.currentOver == BrPaletteBackButton)
+        if (canEditBrightness && Input.GetMouseButton(0) && PassiveButtonManager.Instance.currentOver == BrPaletteBackButton)
         {
             var currentPos = (VVector3)UnityHelper.ScreenToWorldPoint(Input.mousePosition, LayerExpansion.GetUILayer()) - (VVector3)BrPaletteBackButton.transform.GetPositionFast();
             var b = ToBrightness(currentPos.y);
@@ -1237,17 +1250,20 @@ public class NebulaPlayerTab : MonoBehaviour
     {
 
         DynamicPalette.MyColor.GetParam(editingShadowColor, out byte h, out byte d, out var b);
+        bool usePalette = concernedHue.HasValue || (concernedBrightness.HasValue && h != byte.MaxValue);
         concernedHue ??= h;
         concernedDistance ??= d;
         concernedBrightness ??= b;
 
         if (BrightnessRenderer != null)
         {
-            BrightnessRenderer.color = DynamicPalette.AllColorPalette[currentPalette].GetColor((byte)concernedHue, (byte)concernedDistance, 1f).ToUnityColor();
+            BrightnessRenderer.color = (concernedHue == byte.MaxValue ?
+                DynamicPalette.MyColor.GetParamColor(editingShadowColor) :
+                DynamicPalette.AllColorPalette[currentPalette].GetColor((byte)concernedHue, (byte)concernedDistance, 1f)).ToUnityColor();
         }
 
         var shadowId = (shadowPattern ?? DynamicPalette.MyColor.GetShadowPattern());
-        if (shadowId != byte.MaxValue)
+        if (usePalette && shadowId != byte.MaxValue)
         {
             VColor color = DynamicPalette.AllColorPalette[currentPalette].GetColor(concernedHue.Value, concernedDistance.Value, concernedBrightness.Value);
             DynamicPalette.AllShadowPattern[shadowId].GetShadowColor(
@@ -1263,6 +1279,9 @@ public class NebulaPlayerTab : MonoBehaviour
         {
             DynamicPalette.PlayerColors[PreviewColorId] = DynamicPalette.MyColor.MainColor;
             DynamicPalette.ShadowColors[PreviewColorId] = DynamicPalette.MyColor.ShadowColor;
+            DynamicPalette.MyColor.GetMainParam(out var mainHue, out var mainDistance, out _);
+            concernedHue = mainHue;
+            concernedDistance = mainDistance;
         }
         DynamicPalette.VisorColors[PreviewColorId] = DynamicPalette.MyVisorColor.ToColor(DynamicPalette.VanillaVisorColor);
 

@@ -126,7 +126,7 @@ public class Arrow : FlexibleLifespan, IGameOperator
         float cameraMainOrthographicSize = Camera.main.orthographicSize;
 
 
-        var del = (TargetPos - (VVector2)main.ModGameObject().Position);
+        var del = (TargetPos - (VVector2)main.transform.position);
 
         //目的地との見た目上の離れ具合
         float num = del.Magnitude / (worldOrthographicSize * perc);

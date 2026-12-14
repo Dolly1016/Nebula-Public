@@ -33,6 +33,7 @@
 # Status
 
 "state.embroiled" : "巻き込み"
+"state.embroiled.detail" : "%ROLE:PROVOCATEUR%の道連れにされた。"
 
 # Stats
 

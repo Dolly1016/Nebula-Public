@@ -41,6 +41,7 @@
 # Status
 
 "state.crushed" : "圧死"
+"state.crushed.detail" : "%ROLE:DESTROYER%に押し潰された。"
 
 # Stats
 

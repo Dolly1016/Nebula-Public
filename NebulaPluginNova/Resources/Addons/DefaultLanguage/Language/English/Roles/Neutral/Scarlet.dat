@@ -93,4 +93,4 @@
 # Document
 
 "document.tip.winCond.scarlet.title" : "Overwrite Winning"
-"document.tip.winCond.scarlet" : "If the favorite survives and wins, it overwrites the winning. The favorite and Scarlet win."
+"document.tip.winCond.scarlet" : "If the favorite survives and wins, it overwrites the winning. The favorite and Scarlet win.<br>An Avenger win is overwritten only if the favorite wins as the Avenger.<br>Scarlet must also be alive."

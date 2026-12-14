@@ -27,6 +27,7 @@
 "options.map.canOpenMapWhileUsingUtility.detail" : "オンにすると、はしごや昇降機の使用中やベント潜伏中でも<br>マップが開けるようになります。" 
 "options.map.numOfTeleporter" : "テレポーターのペア数"
 "options.map.numOfTeleporter.detail" : "マップ上に、プレイヤーを転移させる宝石のペアが出現します。<br>プレイヤーは宝石を磨くことで対応する宝石の元へテレポートします。"
+"options.map.mapObject.teleporter" : "テレポーター"
 "options.map.nonCrewmateCanUseTeleporterImmediately" : "(非クルーのみ)即時テレポート"
 "options.map.nonCrewmateCanUseTeleporterImmediately.detail" : "オンにするとインポスターおよび第三陣営は宝石を磨くミニゲーム無しに<br>テレポートができるようになります。"
 "options.map.ladderCoolDown" : "はしごの使用クールダウン"

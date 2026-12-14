@@ -15,8 +15,11 @@ namespace Nebula.Roles.Modifier;
 /*
 internal class Madmate : DefinedAllocatableModifierTemplate, DefinedAllocatableModifier
 {
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.MadmatePhase;
+
     private Madmate() : base("madmate", "MDM", new(Palette.ImpostorRed), [], allocateToImpostor: false)
     {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
         ConfigurationHolder!.Illustration = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Configurations/Madmate.png");
         ConfigurationHolder?.ScheduleAddRelated(()=> [Crewmate.Madmate.MyRole.ConfigurationHolder!]);
     }
@@ -36,7 +39,7 @@ internal class Madmate : DefinedAllocatableModifierTemplate, DefinedAllocatableM
         [OnlyMyPlayer]
         void CheckWins(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.MadmatePhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
             ev.IsExtraWin |= ev.GameEnd == NebulaGameEnd.ImpostorWin;
         }
 

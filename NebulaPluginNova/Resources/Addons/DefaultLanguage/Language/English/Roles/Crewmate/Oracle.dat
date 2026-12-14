@@ -38,6 +38,7 @@
 # Status
 
 "state.punished" : "Punished"
+"state.punished.detail" : "An %ROLE:ORACLE% divined a player whose role they should not divine, and died."
 
 # Stats
 

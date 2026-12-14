@@ -44,6 +44,7 @@
 # Status
 
 "state.frenzied" : "Frenzied"
+"state.frenzied.detail" : "Killed by a %ROLE:DANCER%'s dance of death."
 
 # Stats
 

@@ -38,6 +38,7 @@
 # Status
 
 "state.punished" : "天誅"
+"state.punished.detail" : "%ROLE:ORACLE%が、占ってはいけない役職のプレイヤーを占ってしまい、死亡した。"
 
 # Stats
 

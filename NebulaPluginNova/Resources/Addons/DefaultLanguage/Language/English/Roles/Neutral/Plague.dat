@@ -12,6 +12,7 @@
 "role.plague.ability.main" : "Collect venom, inject it into survivors, and spread the infection.<br>There are two types of infection: direct infection by the plague and indirect infection by an infected person.<br><br><b>Direct Infection</b>: It occurs when a plague injects with a vial of venom.<br><b>Indirect Infection</b>: Staying near an infected person will cause the infection to progress. Infection occurs when the infection progresses to 100%."
 "role.plague.ability.plant" : "<title>Venom Pitcher</title>Up to <var>%PLANTS%</var> pitcher plants, from which the plague can collect venom, will appear on the map.<br>Pitcher plants from which venom has been collected may become available for further collection<br>after an emergency meeting is held."
 "role.plague.ability.use" : "<title>Collect</title>The Plague can extract venom from the venom pitcher.<br>After collecting it three times, the vial will be full of venom."
+"role.plague.mapObject.poisonPod" : "Venom Pitcher"
 "role.plague.ability.infect" : "<title>Infect</title>Using a full vial of venom on a player will directly infect them with the disease.<br>Plague can directly infect up to <var>%BOTTLES%</var> players."
 "role.plague.tips" : "・For 10 seconds after the emergency meeting ends, the progression of the infection will stop. <br>・The state of the venom pitcher <var>%VISUAL%</var>."
 "role.plague.tips.visual.visual" : "can be seen by all players"

@@ -486,6 +486,12 @@ static public class DocumentTipManager
 {
     static private OrderedList<WinConditionTip, int> endConditionList = OrderedList<WinConditionTip, int>.AscendingList(end => (end.End.Priority << 16) | (end.End.Id & 0xFFFF));
     static public IEnumerable<WinConditionTip> WinConditionTips => endConditionList.Where(e => e.IsActive);
+    static public IEnumerable<WinConditionTip> GetWinConditionTips(Virial.Game.GameEnd end)
+    {
+        var tips = endConditionList.Where(e => e.End == end).ToArray();
+        var active = tips.Where(e => e.IsActive).ToArray();
+        return active.Length > 0 ? active : tips;
+    }
     public static void Register(IDocumentTip tip)
     {
         if(tip is WinConditionTip wct)

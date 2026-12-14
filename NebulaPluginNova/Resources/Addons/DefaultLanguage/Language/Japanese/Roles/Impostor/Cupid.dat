@@ -39,6 +39,7 @@
 # Status
 
 "state.laser" : "赤い糸"
+"state.laser.detail" : "%ROLE:CUPID%が顕現させた赤い糸に触れた。"
 
 # Stats
 

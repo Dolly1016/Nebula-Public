@@ -19,7 +19,10 @@ namespace Nebula.Roles.Modifier;
 
 public class Lover : DefinedModifierTemplate, DefinedAllocatableModifier, HasCitation, RoleFilter, IAssignableDocument
 {
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.LoversPhase;
+
     private Lover() : base("lover", new(255, 0, 184), [NumOfPairsOption, RoleChanceOption, ChanceOfAssigningImpostorsOption, AllowExtraWinOption, AllowExtraWinViaCrewWinOption, BlockRoleWinOption, AvengerModeOption]) {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
         ConfigurationHolder?.ScheduleAddRelated(() => [Neutral.Avenger.MyRole.ConfigurationHolder!]);
         ConfigurationHolder?.SetDisplayState(() => NumOfPairsOption == 0 ? ConfigurationHolderState.Inactivated : RoleChanceOption == 100 ? ConfigurationHolderState.Emphasized : ConfigurationHolderState.Activated);
         ConfigurationHolder!.Illustration = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Configurations/Lover.png");
@@ -239,7 +242,7 @@ public class Lover : DefinedModifierTemplate, DefinedAllocatableModifier, HasCit
         [OnlyMyPlayer]
         void CheckExtraWins(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.LoversPhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
             if (!AllowExtraWinOption && ev.GameEnd != NebulaGameEnd.AvengerWin) return;
             if (!AllowExtraWinViaCrewWinOption && ev.GameEnd == NebulaGameEnd.CrewmateWin) return;
             var myLover = MyLover.Get();

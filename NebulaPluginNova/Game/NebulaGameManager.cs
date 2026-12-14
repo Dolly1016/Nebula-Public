@@ -548,7 +548,7 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
     /// <param name="preWinnerReason">
     /// <paramref name="winnersMask"/> のプレイヤーに与える勝利の理由。判定イベントを通らないためここで渡す。
     /// </param>
-    internal void InvokeEndGame(Virial.Game.GameEnd? endCondition, GameEndReason endReason, int winnersMask = 0, CommunicableTextTag? preWinnerReason = null)
+    internal void InvokeEndGame(Virial.Game.GameEnd? endCondition, GameEndReason endReason, int winnersMask = 0, CommunicableTextTag? preWinnerReason = null, float transitionDelay = 0f)
     {
         if(endCondition == null) return;
         if (GameState != NebulaGameStates.Initialized) return;
@@ -566,7 +566,7 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
             finallyEnd = GameOperatorManager.Instance!.Run<EndCriteriaOverwrittenEvent>(new(finallyEnd.OverwrittenGameEnd, finallyEnd.OverwrittenEndReason, finallyEnd.OverwrittenExtraWinMask, finallyEnd.OverwrittenWinners, finallyEnd.OverwrittenDetail, CheckWinners));
             trial++;
         }
-        NebulaGameEnd.RpcSendGameEnd(endInfoList);
+        NebulaGameEnd.RpcSendGameEnd(endInfoList, transitionDelay);
 
         (BitMask<GamePlayer> winnersRawMask, ulong extraWinRawMask, GameEndDetail detail) CheckWinners(int prewinnersMask, Virial.Game.GameEnd gameEnd, GameEndReason reason, BitMask<GamePlayer>? lastWinners)
         {
@@ -898,6 +898,8 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
 
         while (ExileController.Instance.AsBoolFast() && !Minigame.Instance.AsBoolFast()) yield return null;
         while ((HudManager.Instance.shhhEmblem.isActiveAndEnabled || IntroCutscene.Instance.AsBoolFast()) && !Minigame.Instance.AsBoolFast()) yield return null;
+        float transitionDelay = EndState?.TransitionDelay ?? 0f;
+        if (transitionDelay > 0f) yield return new WaitForSeconds(transitionDelay);
         yield return DestroyableSingleton<HudManager>.Instance.CoFadeFullScreen(Color.clear, Color.black, 0.5f, false);
         if (AmongUsLLImpl.AmongUsClientInstance.AmHost) AmongUsLLImpl.GameManagerInstance.RpcEndGame(EndState?.EndCondition == NebulaGameEnd.CrewmateWin ? GameOverReason.CrewmatesByTask : GameOverReason.ImpostorsByKill, false);
 
@@ -948,17 +950,18 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
     }
 
     /// <param name="preWinnerReason"><paramref name="winnersMask"/> のプレイヤーに与える勝利の理由。</param>
-    public void RpcInvokeSpecialWin(Virial.Game.GameEnd endCondition, int winnersMask, CommunicableTextTag? preWinnerReason = null)
+    /// <param name="transitionDelay">ゲーム終了の画面遷移を遅らせる秒数。</param>
+    public void RpcInvokeSpecialWin(Virial.Game.GameEnd endCondition, int winnersMask, CommunicableTextTag? preWinnerReason = null, float transitionDelay = 0f)
     {
-        RpcInvokeSpecialTrigger.Invoke((endCondition.Id, winnersMask, preWinnerReason?.Id ?? -1));
+        RpcInvokeSpecialTrigger.Invoke((endCondition.Id, winnersMask, preWinnerReason?.Id ?? -1, transitionDelay));
     }
 
-    private static readonly RemoteProcess<(int id, int winnersMask, int reasonId)> RpcInvokeSpecialTrigger = new("SpecialTrigger", (message, _) => {
+    private static readonly RemoteProcess<(int id, int winnersMask, int reasonId, float transitionDelay)> RpcInvokeSpecialTrigger = new("SpecialTrigger", (message, _) => {
         if (NebulaAPI.CurrentGame?.GameMode?.AllowSpecialGameEnd ?? false)
         {
             GameEnd.TryGet((byte)message.id, out var end);
             Instance!.CriteriaManager.Trigger(end!, GameEndReason.Special, BitMasks.AsPlayer((uint)message.winnersMask),
-                message.reasonId >= 0 ? TranslatableTag.ValueOf(message.reasonId) : null);
+                message.reasonId >= 0 ? TranslatableTag.ValueOf(message.reasonId) : null, message.transitionDelay);
         }
     });
 
@@ -1019,7 +1022,7 @@ internal class NebulaGameManager : AbstractModuleContainer, IRuntimePropertyHold
     IEnumerable<IPlayerlike> Virial.Game.Game.GetAllPlayerlikes() => allPlayerlikes.Values;
 
     void Virial.Game.Game.TriggerGameEnd(GameEnd gameEnd, GameEndReason reason, EditableBitMask<GamePlayer>? additionalWinners) => CriteriaManager.Trigger(gameEnd, reason, additionalWinners);
-    void Virial.Game.Game.RequestGameEnd(GameEnd gameEnd, BitMask<GamePlayer> winners, CommunicableTextTag? preWinnerReason) => RpcInvokeSpecialWin(gameEnd, AllPlayerInfo.Where(p => winners.Test(p)).Aggregate(0, (v, p) => v | (1 << p.PlayerId)), preWinnerReason);
+    void Virial.Game.Game.RequestGameEnd(GameEnd gameEnd, BitMask<GamePlayer> winners, CommunicableTextTag? preWinnerReason, float transitionDelay) => RpcInvokeSpecialWin(gameEnd, AllPlayerInfo.Where(p => winners.Test(p)).Aggregate(0, (v, p) => v | (1 << p.PlayerId)), preWinnerReason, transitionDelay);
 
     private Cache<GamePlayer> localPlayerCache;
     public GamePlayer LocalPlayer => localPlayerCache.Get();

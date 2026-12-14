@@ -44,6 +44,7 @@
 # Status
 
 "state.frenzied" : "狂乱"
+"state.frenzied.detail" : "%ROLE:DANCER%の死のダンスによって殺された。"
 
 # Stats
 

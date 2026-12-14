@@ -25,10 +25,13 @@ internal class Vanity : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 {
     static readonly public RoleTeam MyTeam = NebulaAPI.Preprocessor!.CreateTeam("teams.vanity", new(170, 141, 34), TeamRevealType.OnlyMe);
 
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.VanityPhase;
+
     private Vanity() : base("vanity", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [CanExtraWinEvenIfVanityDied, IndependentTeamOption,
         new GroupConfiguration("options.role.vanity.group.task", [BecomeAwareOfWhenKillCrewmateOption, CanBecomeAwareOfOption, TaskProgressOption], GroupConfigurationColor.ToDarkenColor(MyTeam.Color.ToUnityColor()))
         ])
     {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
         ConfigurationHolder?.ScheduleAddRelated(() => [Sheriff.MyRole.ConfigurationHolder!]);
     }
 
@@ -153,7 +156,7 @@ internal class Vanity : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         [OnlyMyPlayer]
         void OnCheckExtraWin(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.VanityPhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
             if (!CanExtraWinEvenIfVanityDied && MyPlayer.IsDead) return;
 
             if(

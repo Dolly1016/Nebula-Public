@@ -32,7 +32,7 @@ public class Arsonist : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignab
     static public Arsonist MyRole = new Arsonist();
     static private GameStatsEntry StatsDouse = NebulaAPI.CreateStatsEntry("stats.arsonist.doused", GameStatsCategory.Roles, MyRole);
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     bool IAssignableDocument.HasWinCondition => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
@@ -168,7 +168,11 @@ public class Arsonist : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignab
                     0f, "ignite", igniteButtonSprite,
                     null, _ => canIgnite && !won);
                 igniteButton.OnClick = (button) => {
-                    NebulaGameManager.Instance.RpcInvokeSpecialWin(NebulaGameEnd.ArsonistWin, 1 << MyPlayer.PlayerId, ArsonistDetails.Win);
+                    using (RPCRouter.CreateSection("ArsonistWin"))
+                    {
+                        RpcFireEffect.Invoke(MyPlayer);
+                        NebulaGameManager.Instance.RpcInvokeSpecialWin(NebulaGameEnd.ArsonistWin, 1 << MyPlayer.PlayerId, ArsonistDetails.Win, 1f);
+                    }
                     won = true;
                 };
             }
@@ -224,13 +228,20 @@ public class Arsonist : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignab
             if (acTokenChallenge != null) acTokenChallenge.Value = ev.EndState.Winners.Test(MyPlayer) && ev.EndState.EndCondition == NebulaGameEnd.ArsonistWin;
         }
 
+        private const float FireEffectDuration = 10f;
         static private readonly RemoteProcess<GamePlayer> RpcFireEffect = new("ArsonistFire", (arsonist, _) =>
         {
+            var exile = VanillaAsset.MapAsset[5].ExileCutscenePrefab.CastFast<FungleExileController>();
             foreach(var player in GamePlayer.AllPlayers)
             {
-                if (player == arsonist) continue;
+                if (player == arsonist || player.IsDead) continue;
 
+                PlayerModInfo.RpcAttrModulator.LocalInvoke((player.PlayerId, new ColorModulator(0f, 0f, 0f, FireEffectDuration, false, 0), true));
+                PlayerModInfo.RpcAttrModulator.LocalInvoke((player.PlayerId, new SpeedModulator(0f, VVector2.One, true, FireEffectDuration, false, 100, null, false), true));
+                NebulaManager.Instance.StartCoroutine(ManagedEffects.CoFireEffect(player.VanillaPlayer.cosmetics, FireEffectDuration, exile).WrapToIl2Cpp());
             }
+
+            SoundManager.Instance.PlaySound(exile.fireSound, false, 1f, SoundManager.Instance.SfxChannel);
         });
     }
 }

@@ -19,6 +19,7 @@
 # Game
 
 "state.selfSacrifice" : "自己犠牲"
+"state.selfSacrifice.detail" : "%ROLE:TWIN%の片割れがキルされそうになり、もう一方が身代わりとなって死亡した。"
 
 # UI
 

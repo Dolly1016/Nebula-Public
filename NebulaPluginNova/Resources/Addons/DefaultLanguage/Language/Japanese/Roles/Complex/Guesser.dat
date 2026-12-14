@@ -19,4 +19,6 @@
 # Status
 
 "state.guessed" : "推察"
+"state.guessed.detail" : "%ROLE:GUESSER%や%ROLE:NEMESIS%などに役職を推察されて死亡した。"
 "state.misguessed" : "推察失敗"
+"state.misguessed.detail" : "役職の推察に失敗して死亡した。"

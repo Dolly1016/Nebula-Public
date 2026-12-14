@@ -38,6 +38,7 @@
 # Status
 
 "state.cursed" : "Cursed"
+"state.cursed.detail" : "Tried to kill a %ROLE:DAMNED% and died of the curse."
 
 # Stats
 

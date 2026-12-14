@@ -11,6 +11,7 @@
 "role.spectre.ability.title" : "Inherent Ability [The Way of the Specter]"
 "role.spectre.ability.main" : "Lurk without being noticed by other players and eat fries.<br>Make good use of the invisibility ability."
 "role.spectre.ability.fries" : "<title>Fries</title>Plates appear on the map. Interact with plates with fries to start a mini-game of eating fries.<br>You will starve to death if your satiety runs out.<br>To win, you need to maintain a certain level of satiety at the end of the game."
+"role.spectre.mapObject.dish" : "Plate of Fries"
 "role.spectre.ability.vanish" : "<title>Vanish</title>Become invisible for a while. Activating invisibility consumes satiety.<br>Can only be activated if you can maintain satiety equivalent to 1 serving of fries even after consumption."
 
 # Options
@@ -52,6 +53,7 @@
 # Status
 
 "state.starved" : "Starved"
+"state.starved.detail" : "A %ROLE:SPECTRE% starved without eating fried tofu."
 
 # Stats
 

@@ -15,7 +15,10 @@ namespace Nebula.Roles.Modifier;
 
 public class Obsessional : DefinedAllocatableModifierTemplate, DefinedAllocatableModifier, IAssignableDocument
 {
-    private Obsessional():base("obsessional", "OBS", new(177, 102, 156), [CanWinEvenIfObsessionalDieOption,CanWinEvenIfObsessionalTargetDieOption, ObsessionalSuicideWhenObsessionalTargetDieOption, ImpostorObsessionalObsessesOverOption]) { }
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.ObsessionPhase;
+
+    private Obsessional():base("obsessional", "OBS", new(177, 102, 156), [CanWinEvenIfObsessionalDieOption,CanWinEvenIfObsessionalTargetDieOption, ObsessionalSuicideWhenObsessionalTargetDieOption, ImpostorObsessionalObsessesOverOption]) {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase); }
 
     static private BoolConfiguration CanWinEvenIfObsessionalTargetDieOption = NebulaAPI.Configurations.Configuration("options.role.obsessional.canWinEvenIfObsessionalTargetDie", false);
     static private BoolConfiguration CanWinEvenIfObsessionalDieOption = NebulaAPI.Configurations.Configuration("options.role.obsessional.canWinEvenIfObsessionalDie", true);
@@ -128,7 +131,7 @@ public class Obsessional : DefinedAllocatableModifierTemplate, DefinedAllocatabl
         [OnlyMyPlayer]
         void CheckExtraWins(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.ObsessionPhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
 
             if (!CanWinEvenIfObsessionalDieOption && MyPlayer.IsDead) return;
             if (!CanWinEvenIfObsessionalTargetDieOption && (obsession?.IsDead ?? true)) return;

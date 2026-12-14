@@ -19,6 +19,7 @@
 # Game
 
 "state.selfSacrifice" : "Self-Sacrifice"
+"state.selfSacrifice.detail" : "One %ROLE:TWIN% was about to be killed, and the other died in their place."
 
 # UI
 

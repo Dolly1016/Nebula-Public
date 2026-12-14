@@ -41,6 +41,7 @@
 # Status
 
 "state.crushed" : "Crushed"
+"state.crushed.detail" : "Crushed by a %ROLE:DESTROYER%."
 
 # Stats
 

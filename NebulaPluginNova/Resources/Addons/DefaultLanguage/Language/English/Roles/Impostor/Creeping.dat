@@ -15,6 +15,7 @@
 "role.creeping.ability.sec.shorter" : "Shorter"
 "role.creeping.ability.sec.just" : "The same as"
 "role.creeping.ability.depoison" : "<title>First Aid Kit</title>Players hit with poison can <b>depoison</b> using a first aid kit.<br>Only 1 first aid kit appears on the map."
+"role.creeping.mapObject.firstAidKit" : "First Aid Kit"
 "role.creeping.tips" : "・Poison corrodes players even during emergency meetings. If the poison takes effect, the player dies even during the meeting.<br>・First aid kit spawn locations<br> -Skeld: Medbay<br> -MIRA HQ: Launch Pad or Storage Back<br> -Polus: Lab Back or Oxygen Room (Back of the cylinder room)<br> -Airship: Main Hall (Bed in the upper left) or Electrical Room Lower Left<br> -Fungle: Splash Zone Room or Lab Lower Left"
 
 # Options
@@ -40,6 +41,7 @@
 # Status
 
 "state.poisoned" : "Poisoned"
+"state.poisoned.detail" : "Died of a slow-acting poison set by a %ROLE:CREEPING%."
 
 # Stats
 

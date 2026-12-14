@@ -26,6 +26,7 @@
 # Status
 
 "state.trapped" : "トラップ死"
+"state.trapped.detail" : "%ROLE:EVILTRAPPER%のキルトラップにかかった。"
 
 "stats.niceTrapper.placeAccel" : "加速トラップの設置回数"
 "stats.niceTrapper.placeDecel" : "減速トラップの設置回数"

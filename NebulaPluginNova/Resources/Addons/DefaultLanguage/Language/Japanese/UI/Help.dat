@@ -34,3 +34,41 @@
 "help.rolePreview.inner.tyrant.100" : "タイラント化 確定出現"
 "help.rolePreview.inner.tyrant.random" : "タイラント化 ランダム出現"
 "help.rolePreview.winCond" : "勝利条件"
+
+# Columns
+
+"help.column.category" : "お役立ちコラム"
+"help.column.separator" : "、"
+"help.column.colon" : "："
+
+"help.column.winPriority.title" : "勝利優先度"
+"help.column.winPriority.intro" : "複数の勝利が同時に勝利条件を満たした場合、<b>勝利優先度</b>がより高い勝利が発生します。<br>ヘルプ画面の配役タブ下部には、現在の配役で発生しうる勝利が勝利優先度が低いものから順番に表示されています。"
+"help.column.winPriority.list" : "勝利優先度の一覧"
+"help.column.winPriority.list.detail" : "上から順に高い勝利優先度が割り当てられています。"
+"help.column.winPriority.highest" : "優先度最高グループ"
+"help.column.winPriority.lowest" : "優先度最低グループ"
+"help.column.winPriority.takeover" : "乗っ取り勝利"
+"help.column.winPriority.takeover.detail" : "%ROLE:AVENGER%、%ROLE:SCARLET%、%ROLE:SPECTRE%、%ROLE:TRILEMMA%などの勝利は<b>乗っ取り勝利</b>です。<br>勝利が発生し、勝者判定が終わった後、条件を満たしていれば<b>勝利の乗っ取り</b>が起こります。<br>ただし、乗っ取り勝利の優先度が元勝利の優先度より低い場合、乗っ取りは発生しません。"
+"help.column.winPriority.extraExile" : "追加追放者がいる場合の勝敗判定"
+"help.column.winPriority.extraExile.detail" : "緊急会議終了時は、追放者と追加追放者の全員が死亡してから勝敗を判定します。"
+
+"help.column.winJudgeOrder.title" : "勝敗判定の順序"
+"help.column.winJudgeOrder.intro" : "ゲームが終了するとき、勝者は次の順序で決まります。"
+"help.column.winJudgeOrder.step1" : "1. 勝利の成立"
+"help.column.winJudgeOrder.step1.detail" : "いずれかの勝利条件が満たされると、その中で最も勝利優先度の高い勝利が選ばれます。"
+"help.column.winJudgeOrder.step2" : "2. 勝者の判定"
+"help.column.winJudgeOrder.step2.detail" : "各プレイヤーについて、陣営や役職の勝利条件にもとづいて、成立した勝利で勝者になるかを判定します。"
+"help.column.winJudgeOrder.step3" : "3. 勝利ブロック"
+"help.column.winJudgeOrder.step3.detail" : "一部の役職やモディファイアは、勝者となったプレイヤーの勝利をブロックします。<br>例えば、%ROLE:SCARLET%の本命は%ROLE:SCARLET%が死亡している場合に、<br>%ROLE:EXTRAMISSION%は条件を達成していない場合に勝利をブロックされます。"
+"help.column.winJudgeOrder.step4" : "4. 追加勝利"
+"help.column.winJudgeOrder.step4.detail" : "追加勝利を段階的に判定します。前の段階で勝者に加わったプレイヤーは、後の段階の判定では勝者として扱われます。"
+"help.column.winJudgeOrder.step5" : "5. 乗っ取り勝利の判定"
+"help.column.winJudgeOrder.step5.detail" : "勝者と敗者が決まると、%ROLE:AVENGER%や%ROLE:SPECTRE%など乗っ取り勝利を持つ役職が、その結果をもとに勝利の乗っ取りを試みます。<br>勝利の乗っ取りが起きた場合は、乗っ取り勝利について、2〜4の判定がやり直されます。"
+"help.column.winJudgeOrder.extraPhase" : "第%NUM%段階"
+
+"help.column.deathCause.title" : "死因一覧"
+"help.column.deathCause.intro" : "死因とその原因の一覧です。"
+
+"help.column.mapObject.title" : "オブジェクト出現位置"
+"help.column.mapObject.intro" : "マップとオブジェクトを選ぶと、そのオブジェクトが出現しうる位置が表示されます。"
+"help.column.mapObject.none" : "このマップには出現しうる位置がありません。"

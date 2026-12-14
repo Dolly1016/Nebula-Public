@@ -63,7 +63,7 @@ public static class PolishTeleportStoneStartPatch
             return;
         }
 
-        int kind = ModSingleton<TeleportationSystem>.Instance.GetKind(__instance.ModGameObject(false).Position);
+        int kind = ModSingleton<TeleportationSystem>.Instance.GetKind(__instance.transform.position);
 
         rubyGame!.swipesToClean = 2;
 
@@ -78,16 +78,16 @@ public static class PolishTeleportStoneStartPatch
         SetHue(rubyRenderer);
 
         rubyGame.Buttons.Do(b => SetHue(b.GetComponent<SpriteRenderer>()));
-        rubyGame.Buttons[0].ModGameObject(false).LocalPosition = new(1.4263f, 0.9409f, -1f);
-        rubyGame.Buttons[1].ModGameObject(false).LocalPosition = new(-1.2148f, 1.1671f, -1f);
-        rubyGame.Buttons[2].ModGameObject(false).LocalPosition = new(0.0426f, 2.0312f, -1f);
-        rubyGame.Buttons[3].ModGameObject(false).LocalPosition = new(-1.5018f, 0.0475f, -1f);
-        rubyGame.Buttons[4].ModGameObject(false).LocalPosition = new(-0.2493f, 0.8739f, -1f);
-        rubyGame.Buttons[5].ModGameObject(false).LocalPosition = new(-0.7164f, -0.8277f, -1f);
-        rubyGame.Buttons[6].ModGameObject(false).LocalPosition = new(0.5165f, -0.4754f, -1f);
+        rubyGame.Buttons[0].transform.localPosition = new(1.4263f, 0.9409f, -1f);
+        rubyGame.Buttons[1].transform.localPosition = new(-1.2148f, 1.1671f, -1f);
+        rubyGame.Buttons[2].transform.localPosition = new(0.0426f, 2.0312f, -1f);
+        rubyGame.Buttons[3].transform.localPosition = new(-1.5018f, 0.0475f, -1f);
+        rubyGame.Buttons[4].transform.localPosition = new(-0.2493f, 0.8739f, -1f);
+        rubyGame.Buttons[5].transform.localPosition = new(-0.7164f, -0.8277f, -1f);
+        rubyGame.Buttons[6].transform.localPosition = new(0.5165f, -0.4754f, -1f);
 
-        rubyGame.Buttons[2].ModGameObject(false).LocalEulerAngles = new(0f, 0f, 350f);
-        rubyGame.Buttons[6].ModGameObject(false).LocalEulerAngles = new(0f, 0f, 270f);
+        rubyGame.Buttons[2].transform.localEulerAngles = new(0f, 0f, 350f);
+        rubyGame.Buttons[6].transform.localEulerAngles = new(0f, 0f, 270f);
     }
 }
 
@@ -95,9 +95,12 @@ public static class PolishTeleportStoneStartPatch
 [NebulaRPCHolder]
 public class TeleportationSystem : AbstractModule<Virial.Game.Game>, IGameOperator
 {
+    internal const MapObjectType SpawnType = MapObjectType.Reachable;
+
     static TeleportationSystem()
     {
         DIManager.Instance.RegisterModule(() => new TeleportationSystem());
+        NebulaAPI.KnowledgeBase.RegisterMapObject("teleporter", NebulaAPI.GUI.LocalizedTextComponent("options.map.mapObject.teleporter"), Teleporter.MapObjectImage, SpawnType);
     }
     public TeleportationSystem() => ModSingleton<TeleportationSystem>.Instance = this;
 
@@ -121,7 +124,7 @@ public class TeleportationSystem : AbstractModule<Virial.Game.Game>, IGameOperat
             var conditions = Helpers.Sequential(MaxTeleporterKind).Select(i => new MapObjectCondition("teleporter" + i, 5f)).ToArray();
             for (int i = 0; i < GeneralConfigurations.NumOfTeleportationPortalOption; i++)
             {
-                var pos = spawner?.Spawn(2, 25f, "teleporter" + i, null, MapObjectType.Reachable, conditions);
+                var pos = spawner?.Spawn(2, 25f, "teleporter" + i, null, SpawnType, conditions);
                 if (pos?.Length == 2) RpcSpawnTeleporter.Invoke((i, pos[0], pos[1]));
             }
         }
@@ -213,6 +216,7 @@ public class Teleporter : NebulaSyncStandardObject
 {
     public const string MyTag = "Teleporter";
     static private readonly IDividedSpriteLoader sprite = DividedSpriteLoader.FromResource("Nebula.Resources.Teleporter.png", 100f, TeleportationSystem.MaxTeleporterKind, 1);
+    static internal Image MapObjectImage => sprite.AsLoader(0);
     static private readonly IDividedSpriteLoader shadowSprite = DividedSpriteLoader.FromResource("Nebula.Resources.TeleporterBack.png", 100f, TeleportationSystem.MaxTeleporterKind, 1);
     private SpriteRenderer ConsoleRenderer;
     private SpriteRenderer ShadowRenderer;

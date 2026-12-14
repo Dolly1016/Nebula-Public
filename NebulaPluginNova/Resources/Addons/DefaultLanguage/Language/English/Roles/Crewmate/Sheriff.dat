@@ -39,6 +39,7 @@
 # Status
 
 "state.misfired" : "Misfired"
+"state.misfired.detail" : "A %ROLE:SHERIFF% tried to kill a player of the Crewmate team and died instead."
 
 # Stats
 

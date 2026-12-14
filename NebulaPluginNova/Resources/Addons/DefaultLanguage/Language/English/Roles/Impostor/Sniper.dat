@@ -51,6 +51,7 @@
 # Status
 
 "state.sniped" : "Sniped"
+"state.sniped.detail" : "Shot by a %ROLE:SNIPER%."
 
 # Stats
 

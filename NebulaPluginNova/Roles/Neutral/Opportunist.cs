@@ -22,8 +22,11 @@ internal class Opportunist : DefinedRoleTemplate, HasCitation, DefinedRole
 {
     static readonly public RoleTeam MyTeam = NebulaAPI.Preprocessor!.CreateTeam("teams.opportunist", new(106, 252, 45), TeamRevealType.OnlyMe);
 
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.OpportunistPhase;
+
     private Opportunist() : base("opportunist", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [NumOfTasksOption, StayingDurationOption, VentConfiguration, CanFixLightOption, CanFixCommsOption])
     {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
     }
 
     Citation? HasCitation.Citation => Citations.TheOtherRolesGM;
@@ -134,7 +137,7 @@ internal class Opportunist : DefinedRoleTemplate, HasCitation, DefinedRole
         [OnlyMyPlayer]
         void CheckExtraWins(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.OpportunistPhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
 
             var completedTasks = MyPlayer.Tasks.TotalCompleted > 0 && MyPlayer.Tasks.IsCompletedTotalTasks;
 

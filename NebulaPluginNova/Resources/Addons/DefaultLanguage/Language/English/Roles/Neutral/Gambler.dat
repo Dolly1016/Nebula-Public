@@ -46,6 +46,7 @@
 # Status
 
 "state.lost" : "Lost"
+"state.lost.detail" : "A %ROLE:GAMBLER% lost all their chips."
 
 # Stats
 

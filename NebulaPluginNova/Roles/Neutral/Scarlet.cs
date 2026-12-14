@@ -504,8 +504,11 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
 public class ScarletLover : DefinedModifierTemplate, DefinedAllocatableModifier, RoleFilter, DefinedModifier
 {
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.ScarletPhase;
+
     private ScarletLover() : base("scarletLover", Scarlet.MyTeam.Color, [], true, ()=>false)
     {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
     }
 
     static public ScarletLover MyRole = new ScarletLover();
@@ -638,7 +641,7 @@ public class ScarletLover : DefinedModifierTemplate, DefinedAllocatableModifier,
         {
             if (!AmFavorite) return;
 
-            if (ev.Phase != ExtraWinCheckPhase.ScarletPhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
             if (ev.GameEnd != NebulaGameEnd.ScarletWin) return;
 
             var scarlet = MyScarlet;

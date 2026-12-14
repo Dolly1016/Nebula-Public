@@ -33,13 +33,16 @@ public class Bait : DefinedSingleAbilityRoleTemplate<Bait.Ability>, HasCitation,
         int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt()];
 
         AchievementToken<(bool cleared, bool triggered)>? acTokenChallenge;
+        static private bool ShouldCancelReport => MeetingHud.Instance.AsBoolFast() || ExileController.Instance.AsBoolFast();
+
         private IEnumerator CoReport(PlayerControl murderer)
         {
+            if (ShouldCancelReport) yield break;
             if(ShowKillFlashOption) AmongUsUtil.PlayQuickFlash(MyRole.RoleColor);
 
             float t = Mathn.Max(0.1f, ReportDelayOption) + ReportDelayDispersionOption * (float)System.Random.Shared.NextDouble();
             yield return new WaitForSeconds(t);
-            if (MeetingHud.Instance.AsBoolFast()) yield break;
+            if (ShouldCancelReport) yield break;
             
             murderer.CmdReportDeadBody(MyPlayer.VanillaPlayer.Data);
             StatsKiller.Progress();

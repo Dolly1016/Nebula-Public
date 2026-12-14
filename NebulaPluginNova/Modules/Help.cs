@@ -245,8 +245,9 @@ public static class HelpScreen
     private static readonly TextAttributeOld RoleTitleAttr = new(TextAttributeOld.BoldAttr) { Size = new Vector2(1.2f, 0.29f), FontMaterial = VanillaAsset.StandardMaskedFontMaterial };
     private static readonly TextAttributeOld RoleTitleAttrUnmasked = new(TextAttributeOld.BoldAttr) { Size = new Vector2(1.4f, 0.29f) };
     private static readonly TextAttributeOld RoleTitleIconAttrUnmasked = new(TextAttributeOld.BoldAttr) { Size = new Vector2(0.29f, 0.29f) };
+    private static readonly TextAttributeOld ColumnTitleAttr = new(TextAttributeOld.BoldAttr) { Size = new Vector2(1.7f, 0.29f), FontMaterial = VanillaAsset.StandardMaskedFontMaterial };
 
-    private static Virial.Media.GUIWidget GetAssignableOverlay(DefinedAssignable assignable)
+    internal static Virial.Media.GUIWidget GetAssignableOverlay(DefinedAssignable assignable)
     {
         List<Virial.Media.GUIWidget> widgets = [];
 
@@ -266,7 +267,7 @@ public static class HelpScreen
         return new VerticalWidgetsHolder(GUIAlignment.Left, widgets) { BackImage = assignable?.ConfigurationHolder?.Illustration };
     }
 
-    static private MetaScreen? OpenAssignableHelp(DefinedAssignable assignable)
+    static internal MetaScreen? OpenAssignableHelp(DefinedAssignable assignable)
     {
         var doc = DocumentManager.GetDocument("role." + assignable.InternalName);
         if (doc == null)
@@ -369,6 +370,21 @@ public static class HelpScreen
                 inner.Append(content.perks, (perk) => new WrappedWidget(perk.PerkDefinition.GetPerkImageWidget(true, overlay: ()=>perk.PerkDefinition.GetPerkWidget())) , 8, -1, 0, 0.7f);
             });
         }
+
+        AddContent(GUI.API.TextComponent(VColor.White, "help.column.category"), () =>
+        {
+            var columns = NebulaAPI.KnowledgeBase.HelpColumns.ToArray();
+            inner.Append(columns, (column) =>
+            {
+                int myIndex = Array.IndexOf(columns, column);
+                return new CombinedWidgetOld(new MetaWidgetOld.HorizonalMargin(0.12f), new MetaWidgetOld.Button(() => OpenHelpColumn(columns, myIndex), ColumnTitleAttr)
+                {
+                    RawText = column.Title.GetString(),
+                    PostBuilder = (PassiveButton button, SpriteRenderer renderer, TMPro.TextMeshPro text) => renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask,
+                    Alignment = IMetaWidgetOld.AlignmentOption.Center,
+                });
+            }, 3, -1, 0, 0.6f);
+        });
 
         return new MetaWidgetOld.ScrollView(new(7.4f, HelpHeight), inner) { Alignment = IMetaWidgetOld.AlignmentOption.Center };
     }
@@ -1022,6 +1038,32 @@ public static class HelpScreen
     }
 
 
+    private static void OpenHelpColumn(HelpColumnEntry[] columns, int index, string? highlightedPiece = null)
+    {
+        int currentIndex = index;
+        MetaScreen? window = null;
+
+        void ReopenWindow()
+        {
+            if (window != null) window.CloseScreen();
+            window = ShowDocumentScreen(columns[currentIndex].Document);
+            MetaScreen.SetUpNavButton(window, increment =>
+            {
+                currentIndex = (columns.Length + currentIndex + (increment ? 1 : -1)) % columns.Length;
+                ReopenWindow();
+            });
+        }
+
+        if (highlightedPiece != null)
+        {
+            using (HighlightedDocument.Mark(highlightedPiece)) ReopenWindow();
+        }
+        else
+        {
+            ReopenWindow();
+        }
+    }
+
     private static IMetaWidgetOld ShowSearchScreen()
     {
         GUITextField textField = null!;
@@ -1034,6 +1076,34 @@ public static class HelpScreen
 
             List<Virial.Media.GUIWidget> widgets = [];
             bool over100 = false;
+
+            bool SearchPieces(IEnumerable<DocumentPiece> pieces, Func<string> getTitle, Action<DocumentPiece> onClicked)
+            {
+                string? title = null;
+                foreach (var piece in pieces)
+                {
+                    if (!query.All(q => piece.Text.Any(t => t.Contains(q)))) continue;
+                    if (widgets.Count == 100)
+                    {
+                        over100 = true;
+                        return false;
+                    }
+                    title ??= getTitle();
+                    widgets.Add(
+                        new NoSGUIFramed(GUIAlignment.Left,
+                            GUI.API.VerticalHolder(GUIAlignment.Left,
+                                GUI.API.HorizontalMargin(6.8f),
+                                GUI.API.RawText(GUIAlignment.Left, AttributeAsset.DocumentBold, title),
+                                GUI.API.VerticalMargin(0.1f),
+                                piece.Widget.Invoke().Move(new(0.1f, 0f))
+                            ), new(0.1f, 0.05f), new(0.3f, 0.3f, 0.3f, 0.2f)
+                        )
+                        { OnClicked = () => onClicked(piece) }
+                        );
+                }
+                return true;
+            }
+
             foreach(var doc in DocumentManager.AllDocuments)
             {
                 if (!doc.CanBeShown) continue;
@@ -1046,38 +1116,23 @@ public static class HelpScreen
                     if (assignable != null) return assignable.GetRoleIconTag(true) + " " + assignable.DisplayColoredName;
                     return "";
                 }
-                string? title = null;
-                foreach(var piece in doc.Pieces)
+                if (!SearchPieces(doc.Pieces, GetTitle, piece =>
                 {
-                    if(query.All(q => piece.Text.Any(t => t.Contains(q))))
+                    using (HighlightedDocument.Mark(piece.PieceId))
                     {
-                        if(widgets.Count == 100)
-                        {
-                            over100 = true;
-                            break;
-                        }
-                        title ??= GetTitle();
-                        widgets.Add(
-                            new NoSGUIFramed(GUIAlignment.Left,
-                                GUI.API.VerticalHolder(GUIAlignment.Left,
-                                    GUI.API.HorizontalMargin(6.8f),
-                                    GUI.API.RawText(GUIAlignment.Left, AttributeAsset.DocumentBold, title),
-                                    GUI.API.VerticalMargin(0.1f),
-                                    piece.Widget.Invoke().Move(new(0.1f, 0f))
-                                ), new(0.1f, 0.05f), new(0.3f, 0.3f, 0.3f, 0.2f)
-                            )
-                            { OnClicked = () =>
-                            {
-                                using (HighlightedDocument.Mark(piece.PieceId))
-                                {
-                                    ShowDocumentScreen(doc);
-                                }
-                            }
-                            }
-                            );
+                        ShowDocumentScreen(doc);
                     }
+                })) break;
+            }
+
+            if (!over100)
+            {
+                var columns = NebulaAPI.KnowledgeBase.HelpColumns.ToArray();
+                for (int i = 0; i < columns.Length; i++)
+                {
+                    int index = i;
+                    if (!SearchPieces(columns[i].Document.Pieces, () => columns[index].Title.GetString(), piece => OpenHelpColumn(columns, index, piece.PieceId))) break;
                 }
-                if (over100) break;
             }
 
             IEnumerable<Virial.Media.GUIWidget> viewInner = widgets;
@@ -1122,8 +1177,8 @@ public class HintManager
 
         var origOverlay =TransitionFade.Instance.overlay;
         var overlay = GameObject.Instantiate(origOverlay, (UnityEngine.Transform?)null);
-        var overlayModObj = overlay.ModGameObject();
-        overlayModObj.Position = origOverlay.ModGameObject(false).Position + new VVector3(0, 0, -100f);
+        var overlayModObj = overlay.transform;
+        overlayModObj.position = origOverlay.transform.position + new Vector3(0, 0, -100f);
         overlay.color = Color.black;
         overlay.gameObject.layer = LayerExpansion.GetUILayer();
         overlay.gameObject.AddComponent<SortingGroup>().sortingOrder = 150;

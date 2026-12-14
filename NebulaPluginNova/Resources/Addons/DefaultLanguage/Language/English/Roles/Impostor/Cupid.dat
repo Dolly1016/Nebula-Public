@@ -39,6 +39,7 @@
 # Status
 
 "state.laser" : "Laser"
+"state.laser.detail" : "Touched the red thread manifested by a %ROLE:CUPID%."
 
 # Stats
 

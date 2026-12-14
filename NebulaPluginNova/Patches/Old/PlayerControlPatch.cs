@@ -208,10 +208,10 @@ public static class PlayerUpdatePatch
 
             if (__instance.inVent && Vent.currentVent.AsBoolFast(out var currentVent))
             {
-                VVector2 vector = currentVent.ModGameObject(false).Position;
+                VVector2 vector = currentVent.transform.position;
                 vector -= (VVector2)__instance.Collider.offset;
 
-                if (__instance.MyPhysics.body.ModGameObject(false).Position.Distance(vector) > 0.001f) __instance.NetTransform.RpcSnapTo(vector);
+                if (((VVector2)__instance.MyPhysics.body.transform.position).Distance(vector) > 0.001f) __instance.NetTransform.RpcSnapTo(vector);
             }
 
             //キルボタンのクールダウン進行
@@ -227,12 +227,12 @@ public static class PlayerUpdatePatch
             }
         }
 
-        var transform = modPlayer.VanillaCosmetics.ModGameObject(false);
-        if (transform.LocalScale.z < 100f)
+        var transform = modPlayer.VanillaCosmetics.transform;
+        if (transform.localScale.z < 100f)
         {
-            var scale = transform.LocalScale;
+            var scale = transform.localScale;
             scale.z = 100f;
-            transform.LocalScale = scale;
+            transform.localScale = scale;
         }
     }
 }
@@ -832,7 +832,7 @@ public class SyncTransformPatch
     {
         __instance.sendQueue.Clear();
         __instance.incomingPosQueue.Clear();
-        var pos = __instance.ModGameObject(false).Position.AsVector2().ToUnityVector();
+        var pos = (Vector2)__instance.transform.position;
         __instance.lastPosition = pos;
         __instance.lastPosSent = pos;
     }
@@ -848,13 +848,13 @@ class CustomNetworkTransformPatch
     {
         var amOwner = __instance.AmOwner;
         if (__instance.isPaused && amOwner && __instance.sendQueue.Count > 0) __instance.sendQueue.Clear();
-        if(amOwner && __instance.sendQueue.Count == 0) __instance.lastPosSent = __instance.ModGameObject(false).Position.AsVector2();
+        if(amOwner && __instance.sendQueue.Count == 0) __instance.lastPosSent = __instance.transform.position;
 
         //rpcによる位置同期を使っている場合はそちらに任せる
         bool runVanilla = PlayerPositionSync.OnFixedUpdate(__instance);
 
         if (__instance.isPaused && __instance.incomingPosQueue.Count > 0) __instance.incomingPosQueue.Clear();
-        if (__instance.incomingPosQueue.Count == 0) __instance.lastPosition = __instance.ModGameObject(false).Position.AsVector2();
+        if (__instance.incomingPosQueue.Count == 0) __instance.lastPosition = __instance.transform.position;
         return runVanilla;
     }
 
@@ -962,7 +962,7 @@ public static class PlayerPhysicsPatch
     {
         if (AmongUsClient.Instance.GameState >= InnerNet.InnerNetClient.GameStates.Started)
         {
-            var position = __instance.ModGameObject(false).Position;
+            var position = __instance.transform.position;
             var ev = GameOperatorManager.Instance?.Run(new PlayerFixZPositionEvent(__instance.myPlayer.GetModInfo()!, position.y));
             if (ev != null)
             {
@@ -1041,8 +1041,8 @@ public class PlayerGetTruePositionPatch
 {
     public static bool Prefix(PlayerControl __instance, ref Vector2 __result)
     {
-        var transform = __instance.ModGameObject();
-        __result = transform.Position.AsVector2() + (VVector2)__instance.Collider.offset * transform.LocalScale.x;
+        var transform = __instance.transform;
+        __result = (Vector2)transform.position + __instance.Collider.offset * transform.localScale.x;
         return false;
     }
 }

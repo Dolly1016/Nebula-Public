@@ -482,7 +482,7 @@ public static class ArrowUpdatePatch
 
         try
         {
-            var transform = __instance.ModGameObject(false);
+            var transform = __instance.transform;
 
             __instance.gameObject.layer = LayerExpansion.GetArrowLayer();
             if(__instance.image.AsBoolFast()) __instance.image.sortingOrder = 10;
@@ -494,7 +494,7 @@ public static class ArrowUpdatePatch
             float worldCamSize = worldCam.orthographicSize;
             float mainCamSize = Camera.main.orthographicSize;
 
-            VVector2 del = (VVector2)__instance.target - main.ModGameObject(false).Position;
+            VVector2 del = (VVector2)__instance.target - main.transform.position;
 
             float num = del.Magnitude / (worldCamSize * __instance.perc);
             if (__instance.image.AsBoolFast()) __instance.image.enabled = (num > __instance.minDistanceToShowArrow);
@@ -502,7 +502,7 @@ public static class ArrowUpdatePatch
             VVector2 vector = worldCam.WorldToViewportPoint(__instance.target);
 
             //カメラに合わせて見かけ上の位置に偽装させる
-            VVector2 hudPos =  AmongUsLLImpl.HudManagerBridge.MyTransform.ModGameObject(false).Position;
+            VVector2 hudPos =  AmongUsLLImpl.HudManagerBridge.MyTransform.transform.position;
             var tempTarget = __instance.target;
             var diff = __instance.target - hudPos;
             VVector2 pos = hudPos + diff / (worldCamSize / 3f);
@@ -510,24 +510,26 @@ public static class ArrowUpdatePatch
 
             if (InArea(ovalMode, vector))
             {
-                VVector2 worldCamPos = worldCam.ModGameObject(false).Position;
+                VVector2 worldCamPos = worldCam.transform.position;
                 VVector2 temp = worldCamPos + (__instance.target - worldCamPos) * (worldCamSize / mainCamSize);
-                transform.Position = (temp - del.Normalized * 0.6f * (worldCamSize / mainCamSize)).AsVector3();
+                transform.position = (temp - del.Normalized * 0.6f * (worldCamSize / mainCamSize)).AsVector3();
 
                 float scale = __instance.alwaysMaxSize ? __instance.MaxScale : Mathn.Clamp(num, 0f, __instance.MaxScale);
-                transform.LocalScale = new(scale, scale, 1f);
+                transform.localScale = new(scale, scale, 1f);
             }
             else
                 DistancedBehaviour(ovalMode, __instance, vector, del, num, main);
 
-            transform.LocalScale *= (worldCamSize / mainCamSize);
+            transform.localScale *= (worldCamSize / mainCamSize);
 
             __instance.target = tempTarget;
 
             lookAt.LookAt2d(__instance.target);
 
             //Zの位置を調整
-            transform.SetLocalZ(-100f);
+            var localPos = transform.localPosition;
+            localPos.z = -100f;
+            transform.localPosition = localPos;
         }catch(System.Exception e) {
             LogUtils.WriteToConsole(e.ToString());
         }

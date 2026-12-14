@@ -12,6 +12,7 @@
 "role.plague.ability.main" : "毒を収集して、生存者に打ち込み、感染を広げます。<br>感染には、プレイグによる<b>直接感染</b>と感染者による<b>間接感染</b>の2種類があります。<br><br><b>直接感染</b>: プレイグに毒素の瓶を打ち込まれると感染する。<br><b>間接感染</b>: 感染者のそばに滞在すると感染が進行する。進行度が100%になると感染する。"
 "role.plague.ability.plant" : "<title>毒のウツボカズラ</title>マップ中に毒素を採取できるウツボカズラが最大<var>%PLANTS%</var>株出現します。<br>一度採取したウツボカズラは、緊急会議を挟むと再度採取できるようになる場合があります。"
 "role.plague.ability.use" : "<title>採取</title>毒のウツボカズラから毒素を採取します。<br>3回採取すると瓶いっぱいに毒素がたまります。"
+"role.plague.mapObject.poisonPod" : "毒のウツボカズラ"
 "role.plague.ability.infect" : "<title>感染</title>満タンの毒素の瓶をプレイヤーに対して使用すると、プレイヤーを疾病に直接感染させます。<br>最大で<var>%BOTTLES%</var>人のプレイヤーを直接感染させられます。"
 "role.plague.tips" : "・緊急会議終了から10秒間は、感染の進行が停止します。<br>・毒のウツボカズラの状態は<var>%VISUAL%</var>。"
 "role.plague.tips.visual.visual" : "全プレイヤーが視認できます"

@@ -44,6 +44,7 @@
 # Status
 
 "state.bubbled" : "Bubbled"
+"state.bubbled.detail" : "Captured by a %ROLE:BUBBLEGUN%'s bubble."
 
 # Stats
 

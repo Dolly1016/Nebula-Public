@@ -67,7 +67,8 @@ public interface Game : IModuleContainer, ILifespan, IArchivedGame
     /// <paramref name="additionalWinners"/> に与える勝利の理由。
     /// 勝者を先に決めてしまう終了では判定イベントを通らないため、ここで渡します。
     /// </param>
-    void RequestGameEnd(GameEnd gameEnd, BitMask<Virial.Game.Player> additionalWinners, Virial.Text.CommunicableTextTag? preWinnerReason = null);
+    /// <param name="transitionDelay">ゲーム終了の画面遷移を遅らせる秒数。</param>
+    void RequestGameEnd(GameEnd gameEnd, BitMask<Virial.Game.Player> additionalWinners, Virial.Text.CommunicableTextTag? preWinnerReason = null, float transitionDelay = 0f);
     
     internal void SetGameMode(IGameModeModule gameModeModule);
 

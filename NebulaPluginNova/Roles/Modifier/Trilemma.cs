@@ -20,8 +20,11 @@ namespace Nebula.Roles.Modifier;
 
 internal class Trilemma : DefinedModifierTemplate, DefinedAllocatableModifier, RoleFilter, IAssignableDocument
 {
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.TrilemmaPhase;
+
     private Trilemma() : base("trilemma", new(113, 129, 155), [NumOfTrilemmaOption, RoleChanceOption, ImpostorAssignmentOption, NeutralAssignmentOption, WinConditionOption])
     {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
         ConfigurationHolder?.SetDisplayState(() => NumOfTrilemmaOption == 0 ? ConfigurationHolderState.Inactivated : RoleChanceOption == 100 ? ConfigurationHolderState.Emphasized : ConfigurationHolderState.Activated);
         Language.Register("role.trilemma.winCond", () => WinConditionOption.GetValue() switch
         {
@@ -191,7 +194,7 @@ internal class Trilemma : DefinedModifierTemplate, DefinedAllocatableModifier, R
         [OnlyMyPlayer]
         void CheckExtraWin(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.TrilemmaPhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
 
             if (WinConditionOption.GetValue() == 1 && AmLastTrilemma)
             {

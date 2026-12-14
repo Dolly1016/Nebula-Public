@@ -25,6 +25,7 @@ internal class Creeping : DefinedSingleAbilityRoleTemplate<Creeping.Ability>, Ha
 {
     private Creeping() : base("creeping", VColor.ImpostorColor, RoleCategory.ImpostorRole, Impostor.MyTeam, [PoisonDelayOption, DepoisonDurationOption, PoisonCooldownOption])
     {
+        NebulaAPI.KnowledgeBase.RegisterMapObject("depoisonBox", NebulaAPI.GUI.LocalizedTextComponent("role.creeping.mapObject.firstAidKit"), DepoisonBox.ConsoleImage, DepoisonBox.SpawnType);
     }
     Citation? HasCitation.Citation => Citations.TownOfImpostors;
 
@@ -160,6 +161,7 @@ internal class Creeping : DefinedSingleAbilityRoleTemplate<Creeping.Ability>, Ha
         }
 
         public const string MyTag = "DepoisonBox";
+        internal const MapObjectType SpawnType = MapObjectType.DepoisonBox;
         
         static DepoisonBox() => NebulaSyncObject.RegisterInstantiater(MyTag, (args) => new DepoisonBox(new(args[0], args[1])));
     }
@@ -197,7 +199,7 @@ internal class Creeping : DefinedSingleAbilityRoleTemplate<Creeping.Ability>, Ha
             if (AmongUsClient.Instance.AmHost)
             {
                 var spawner = NebulaAPI.CurrentGame?.GetModule<IMapObjectSpawner>();
-                spawner?.Spawn(1, 7.5f, "depoisonBox", DepoisonBox.MyTag, MapObjectType.DepoisonBox);
+                spawner?.Spawn(1, 7.5f, "depoisonBox", DepoisonBox.MyTag, DepoisonBox.SpawnType);
             }
         }
 

@@ -12,7 +12,10 @@ namespace Nebula.Roles.Ghost.Neutral;
 
 public class Grudge : DefinedGhostRoleTemplate, DefinedGhostRole
 {
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.GrudgePhase;
+
     public Grudge() : base("grudge", new(154, 147, 80), RoleCategory.NeutralRole, [TotalStandingTimeToWin]) {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
         ConfigurationHolder!.Illustration = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Configurations/Grudge.png");
     }
 
@@ -180,7 +183,7 @@ public class Grudge : DefinedGhostRoleTemplate, DefinedGhostRole
         [OnlyMyPlayer]
         void CheckExtraWin(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.GrudgePhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
 
             if (canWin)
             {

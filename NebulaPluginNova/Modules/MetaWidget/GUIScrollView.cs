@@ -161,6 +161,12 @@ public class GUIScrollView : AbstractGUIWidget
 /// </summary>
 internal class ScrollViewInitializer
 {
+    private const float FlashPeriod = 1.6f;
+    private const float FlashInitialMinAlpha = 0.04f;
+    private const float FlashInitialMaxAlpha = 0.3f;
+    private const float FlashSettledMinAlpha = 0.08f;
+    private const float FlashSettledMaxAlpha = 0.15f;
+    private const float FlashSettleDuration = 2f;
     private GameObject targetObject;
     private Size size;
     private record ScrollViewInfo(Transform InnerParent, Scroller Scroller, float ViewRange);
@@ -223,12 +229,17 @@ internal class ScrollViewInitializer
                 effectRenderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                 effectRenderer.transform.localScale = new(size.Width + 0.12f, size.Height + 0.05f, 1f);
                 effectRenderer.SetBothOrder(0);
-                yield return ManagedEffects.Lerp(1.5f, p =>
+                float time = 0f;
+                while (effectRenderer.AsBoolFast())
                 {
-                    if(effectRenderer.AsBoolFast()) effectRenderer.color = new UnityEngine.Color(1f, 1f, 0f, Easing.OutQuad(1f - p) * 0.3f);
-                });
-
-                if (effectRenderer.AsBoolFast()) GameObject.Destroy(effectRenderer.gameObject);
+                    float wave = 0.5f + 0.5f * Mathn.Cos(time * Mathn.PI2 / FlashPeriod);
+                    float settle = Mathn.SmoothStep(0f, 1f, Mathn.Clamp01(time / FlashSettleDuration));
+                    float minAlpha = Mathn.Lerp(FlashInitialMinAlpha, FlashSettledMinAlpha, settle);
+                    float maxAlpha = Mathn.Lerp(FlashInitialMaxAlpha, FlashSettledMaxAlpha, settle);
+                    effectRenderer.color = new UnityEngine.Color(1f, 1f, 0f, Mathn.Lerp(minAlpha, maxAlpha, wave));
+                    time += Time.deltaTime;
+                    yield return null;
+                }
                 //強調表示ここまで
 
                 yield break;

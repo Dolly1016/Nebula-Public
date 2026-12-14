@@ -1881,7 +1881,7 @@ public class ClimbPatch
             cosmetics.ToggleVisor(true);
         }
 
-        GameOperatorManager.Instance?.Run<PlayerClimbLadderEvent>(new(player.GetModInfo()!, !down, source.ModGameObject(false).Position, source.Destination.ModGameObject(false).Position));
+        GameOperatorManager.Instance?.Run<PlayerClimbLadderEvent>(new(player.GetModInfo()!, !down, source.transform.position, source.Destination.transform.position));
     }
 
     private static void Postfix(PlayerPhysics._CoClimbLadder_d__34 __instance)
@@ -3020,10 +3020,10 @@ public static class TabEnablePatch
                 float itemY = y - yInOffset;
 
                 ColorChip colorChip = UnityEngine.Object.Instantiate(__instance.ColorTabPrefab, __instance.scroller.Inner);
-                var colorChipModObj = colorChip.ModGameObject();
+                var colorChipModObj = colorChip.transform;
                 var colorChipButton = colorChip.Button;
 
-                colorChipModObj.LocalPosition = new Vector3(itemX, itemY, -1f);
+                colorChipModObj.localPosition = new Vector3(itemX, itemY, -1f);
                 SetUpChip(colorChip, selector, vanillaItem, modItem, defaultProvider);
                 if(allowSubItems) colorChipButton.OnClick.AddListener(() => SetUpSubCostumes(vanillaItem, modItem));
 
@@ -3043,8 +3043,8 @@ public static class TabEnablePatch
                         var vanillaSubItem = subItem.VanillaItem;
 
                         ColorChip colorChip = UnityEngine.Object.Instantiate(__instance.ColorTabPrefab, __instance.transform);
-                        var colorChipModObj = colorChip.ModGameObject();
-                        colorChipModObj.LocalPosition = new Vector3(4.1f, -1.2f - __instance.YOffset * sub_index, -1f);
+                        var colorChipModObj = colorChip.transform;
+                        colorChipModObj.localPosition = new Vector3(4.1f, -1.2f - __instance.YOffset * sub_index, -1f);
                         SetUpChip(colorChip, selector, vanillaSubItem, subItem, defaultProvider);
                         colorChip.name = "SubItem";
                         foreach (var renderer in colorChip.GetComponentsInChildren<SpriteRenderer>(true)) renderer.maskInteraction = SpriteMaskInteraction.None;
@@ -3074,7 +3074,7 @@ public static class TabEnablePatch
                         string name = modItem != null ? modItem.Name : vanillaItem.name;
                         colorChipButton.OnMouseOver.AddListener(() => NebulaManager.Instance.SetHelpWidget(colorChipButton, name.Bold() + "<br>" + string.Join("<br>", (tags ?? []).Select(text => "  " + text))));
                         colorChipButton.OnMouseOut.AddListener(() => NebulaManager.Instance.HideHelpWidgetIf(colorChipButton));
-                        var extraButton = colorChipModObj.AddComponent<ExtraPassiveBehaviour>();
+                        var extraButton = colorChipModObj.gameObject.AddComponent<ExtraPassiveBehaviour>();
                         extraButton.OnRightClicked = () =>
                         {
                             ClipboardHelper.PutClipboardString(name);
@@ -3101,8 +3101,8 @@ public static class TabEnablePatch
                         var frontLayer = inner.FrontLayer;
                         var backLayer = inner.BackLayer;
 
-                        var frontLayerModObj = frontLayer.ModGameObject(false);
-                        var backLayerModObj = backLayer.ModGameObject(false);
+                        var frontLayerModObj = frontLayer.transform;
+                        var backLayerModObj = backLayer.transform;
 
                         inner.SetMaskType(forScrollingUI ? MaskType.ScrollingUI : MaskType.None);
                         __instance.UpdateMaterials(frontLayer, vanillaItem);
@@ -3111,22 +3111,22 @@ public static class TabEnablePatch
                         var previewAdditionalSprite = modItem?.PreviewAdditionalSprite;
                         if (previewAdditionalSprite != null)
                         {
-                            var ex = UnityEngine.Object.Instantiate(frontLayer, frontLayerModObj.GetParent(false)!.GetUnityTransform());
+                            var ex = UnityEngine.Object.Instantiate(frontLayer, frontLayerModObj.parent);
                             ex.sharedMaterial = defaultShader;
                             ex.maskInteraction = maskInteraction;
                             ex.sprite = previewAdditionalSprite;
-                            ex.ModGameObject(false).LocalPosition = frontLayerModObj.LocalPosition + new VVector3(0f, 0f, modItem!.PreviewAdditionalInFront ? -0.1f : 0.1f);
+                            ex.transform.localPosition = frontLayerModObj.localPosition + new Vector3(0f, 0f, modItem!.PreviewAdditionalInFront ? -0.1f : 0.1f);
                         }
 
                         if (modItem is CosmicHat mHat && mHat.Preview == null && mHat.Main != null)
                         {
                             if (mHat.Main.HasExImage)
                             {
-                                var exFront = UnityEngine.Object.Instantiate(frontLayer, frontLayerModObj.GetParent(false)!.GetUnityTransform());
+                                var exFront = UnityEngine.Object.Instantiate(frontLayer, frontLayerModObj.parent);
                                 exFront.sharedMaterial = defaultShader;
                                 exFront.maskInteraction = maskInteraction;
                                 exFront.sprite = mHat.Main.GetExSprite(0);
-                                exFront.ModGameObject(false).LocalPosition = frontLayerModObj.LocalPosition + new VVector3(0f, 0f, mHat.Main.ExIsFront ? -0.1f : 0.1f);
+                                exFront.transform.localPosition = frontLayerModObj.localPosition + new Vector3(0f, 0f, mHat.Main.ExIsFront ? -0.1f : 0.1f);
                             }
 
 
@@ -3138,11 +3138,11 @@ public static class TabEnablePatch
 
                                 if (mHat.Back.HasExImage)
                                 {
-                                    var exBack = UnityEngine.Object.Instantiate(backLayer, backLayerModObj.GetParent(false)!.GetUnityTransform());
+                                    var exBack = UnityEngine.Object.Instantiate(backLayer, backLayerModObj.parent);
                                     exBack.sharedMaterial = defaultShader;
                                     exBack.maskInteraction = maskInteraction;
                                     exBack.sprite = mHat.Back.GetExSprite(0);
-                                    exBack.ModGameObject(false).LocalPosition = backLayerModObj.LocalPosition + new VVector3(0f, 0f, mHat.Back.ExIsFront ? -0.1f : 0.1f);
+                                    exBack.transform.localPosition = backLayerModObj.localPosition + new Vector3(0f, 0f, mHat.Back.ExIsFront ? -0.1f : 0.1f);
                                 }
                             }
                         }
@@ -3150,11 +3150,11 @@ public static class TabEnablePatch
                         {
                             if (mVisor.Main.HasExImage)
                             {
-                                var exFront = UnityEngine.Object.Instantiate(frontLayer, frontLayerModObj.GetParent(false)!.GetUnityTransform());
+                                var exFront = UnityEngine.Object.Instantiate(frontLayer, frontLayerModObj.parent);
                                 exFront.sharedMaterial = defaultShader;
                                 exFront.maskInteraction = maskInteraction;
                                 exFront.sprite = mVisor.Main.GetExSprite(0);
-                                exFront.ModGameObject(false).LocalPosition = frontLayerModObj.LocalPosition + new VVector3(0f, 0f, mVisor.Main.ExIsFront ? -0.1f : 0.1f);
+                                exFront.transform.localPosition = frontLayerModObj.localPosition + new Vector3(0f, 0f, mVisor.Main.ExIsFront ? -0.1f : 0.1f);
                             }
 
 
@@ -3166,11 +3166,11 @@ public static class TabEnablePatch
 
                                 if (mVisor.Back.HasExImage)
                                 {
-                                    var exBack = UnityEngine.Object.Instantiate(backLayer, backLayerModObj.GetParent(false)!.GetUnityTransform());
+                                    var exBack = UnityEngine.Object.Instantiate(backLayer, backLayerModObj.parent);
                                     exBack.sharedMaterial = defaultShader;
                                     exBack.maskInteraction = maskInteraction;
                                     exBack.sprite = mVisor.Back.GetExSprite(0);
-                                    exBack.ModGameObject(false).LocalPosition = backLayerModObj.LocalPosition + new VVector3(0f, 0f, mVisor.Back.ExIsFront ? -0.1f : 0.1f);
+                                    exBack.transform.localPosition = backLayerModObj.localPosition + new Vector3(0f, 0f, mVisor.Back.ExIsFront ? -0.1f : 0.1f);
                                 }
                             }
                         }

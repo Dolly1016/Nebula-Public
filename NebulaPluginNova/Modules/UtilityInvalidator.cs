@@ -202,8 +202,8 @@ public class UtilityInvalidationSystem : AbstractModule<Virial.Game.Game>, IGame
         if (doorMap.Count > 0)
         {
             var pos = GamePlayer.LocalPlayer!.Position;
-            var nearbyDoor = doorMap.Values.MinBy(door => pos.Distance(door.ModGameObject(false).Position));
-            if (nearbyDoor != null && (nearbyDoor.ModGameObject(false).Position).Distance(pos) < 1f)
+            var nearbyDoor = doorMap.Values.MinBy(door => pos.Distance((VVector2)door.transform.position));
+            if (nearbyDoor != null && ((VVector2)nearbyDoor.transform.position).Distance(pos) < 1f)
             {
                 CurrentInvalidDoor = nearbyDoor;
             }

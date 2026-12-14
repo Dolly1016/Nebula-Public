@@ -82,17 +82,17 @@ public static class PlayerExtension
     public static void HaltSmoothly(this CustomNetworkTransform netTransform)
     {
         ushort minSid = (ushort)(netTransform.lastSequenceId + 1);
-        netTransform.SnapToSmoothly(netTransform.ModGameObject(false).Position);
+        netTransform.SnapToSmoothly(netTransform.transform.position);
     }
 
     public static void SnapToSmoothly(this CustomNetworkTransform netTransform, VVector2 position)
     {
         //netTransform.ClearPositionQueues();
 
-        var transform = netTransform.ModGameObject();
+        var transform = netTransform.transform;
         var body = netTransform.body;
         body.position = position;
-        transform.Position = position.AsUnityVector3(position.y / 1000f);
+        transform.position = position.AsUnityVector3(position.y / 1000f);
         body.velocity = Vector2.zero;
 
         netTransform.sendQueue.Enqueue(position);

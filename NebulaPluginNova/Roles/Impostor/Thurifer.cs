@@ -28,6 +28,8 @@ public class Thurifer : DefinedSingleAbilityRoleTemplate<Thurifer.Ability>, Defi
         }
 
         public const string MyTag = "Thuribulum";
+        internal const MapObjectType SpawnType = MapObjectType.SmallInCorner | MapObjectType.SmallOpened;
+        static internal Image MapObjectImage => sprites.AsLoader(0);
 
         private Nebula.Game.Statistics.MapObjectTracker? tracker;
 
@@ -185,7 +187,7 @@ public class Thurifer : DefinedSingleAbilityRoleTemplate<Thurifer.Ability>, Defi
             if (AmongUsClient.Instance.AmHost)
             {
                 var spawner = NebulaAPI.CurrentGame?.GetModule<IMapObjectSpawner>();
-                spawner?.Spawn(NumOfThuribulumsOption, 7.5f, "thuribulum", Thuribulum.MyTag, MapObjectType.SmallInCorner | MapObjectType.SmallOpened);
+                spawner?.Spawn(NumOfThuribulumsOption, 7.5f, "thuribulum", Thuribulum.MyTag, Thuribulum.SpawnType);
             }
 
             //解除ボタン
@@ -289,6 +291,7 @@ public class Thurifer : DefinedSingleAbilityRoleTemplate<Thurifer.Ability>, Defi
     }
 
     private Thurifer() : base("thurifer", VColor.ImpostorColor, RoleCategory.ImpostorRole, Impostor.MyTeam, [NumOfThuribulumsOption, ActivateDurationOption, InhalationSpeedOption, ThuribulumRangeOption, MaxKillDelayOption, ShowBlinkOption, ActivationDelayOption]) {
+        NebulaAPI.KnowledgeBase.RegisterMapObject("thuribulum", NebulaAPI.GUI.LocalizedTextComponent("role.thurifer.mapObject.thuribulum"), Thuribulum.MapObjectImage, Thuribulum.SpawnType);
         GameActionTypes.ThuriferActivateAction = new("thurifer.activate", this, isPlacementAction: true);
         GameActionTypes.ThuriferImputeAction = new("thurifer.impute", null, isPlacementAction: true);
     }

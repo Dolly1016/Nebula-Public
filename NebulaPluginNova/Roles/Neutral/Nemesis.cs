@@ -19,10 +19,10 @@ public class Nemesis : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     static internal IntegerConfiguration NumOfGuessToWinOption = NebulaAPI.Configurations.Configuration("options.role.nemesis.numOfGuessToWin", (1, 10), 2);
     static private IntegerConfiguration NumOfGuessPerMeetingOption = NebulaAPI.Configurations.Configuration("options.role.nemesis.numOfGuessPerMeeting", (1, 10), 1);
     static private IntegerConfiguration NumOfMissAllowedOption = NebulaAPI.Configurations.Configuration("options.role.nemesis.numOfMissAllowed", (0, 20), 1);
-    static private BoolConfiguration DisableGuessAfterMissOption = NebulaAPI.Configurations.Configuration("options.role.nemesis.disableGuessAfterMiss", false);
+    static private BoolConfiguration AllowGuessAfterMissOption = NebulaAPI.Configurations.Configuration("options.role.nemesis.allowGuessAfterMiss", true);
     static private IVentConfiguration VentConfiguration = NebulaAPI.Configurations.NeutralVentConfiguration("options.role.nemesis.vent", true);
 
-    private Nemesis() : base("nemesis", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [NumOfGuessToWinOption, NumOfGuessPerMeetingOption, NumOfMissAllowedOption, DisableGuessAfterMissOption, Guesser.GuessableFilterEditorOption, VentConfiguration])
+    private Nemesis() : base("nemesis", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [NumOfGuessToWinOption, NumOfGuessPerMeetingOption, NumOfMissAllowedOption, AllowGuessAfterMissOption, Guesser.GuessableFilterEditorOption, VentConfiguration])
     {
         ConfigurationHolder?.AddTags(ConfigurationTags.TagChaotic);
         ConfigurationHolder?.ScheduleAddRelated(() => [Guesser.MyNiceRole.ConfigurationHolder!, Guesser.MyEvilRole.ConfigurationHolder!, GuesserModifier.MyRole.ConfigurationHolder!]);
@@ -113,7 +113,7 @@ public class Nemesis : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                 {
                     if (leftMiss <= 0) return true;
                     leftMiss--;
-                    if (DisableGuessAfterMissOption) missedThisMeeting = true;
+                    if (!AllowGuessAfterMissOption) missedThisMeeting = true;
                     NebulaAsset.PlaySE(NebulaAudioClip.NemesisMissed);
                     NebulaAPI.CurrentGame?.GetModule<TitleShower>()?.SetText(Language.Translate("role.nemesis.missed").Replace("%PLAYER%", target.Name).Replace("%ROLE%", role.DisplayColoredName), VColor.White, 3f, MissedShakeMagnitude, TitleType.Exile);
                     return false;

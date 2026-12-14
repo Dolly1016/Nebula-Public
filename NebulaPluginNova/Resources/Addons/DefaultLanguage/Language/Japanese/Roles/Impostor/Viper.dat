@@ -26,6 +26,7 @@
 # Status
 
 "state.dissolved" : "溶解"
+"state.dissolved.detail" : "%ROLE:VIPER%にキルされ、死体を溶かされた。"
 
 # Stats
 

@@ -215,6 +215,16 @@ public static class PlayerAttributes
     /// 通報および緊急会議の開始を抑制します。
     /// </summary>
     static public IPlayerAttribute Suppressed { get; internal set; }
+
+    /// <summary>
+    /// プレイヤーの表示色にRGBを乗じる効果を表します。色は徐々に変化します。
+    /// </summary>
+    static public IPlayerAttribute ColorMultiplier { get; internal set; }
+
+    /// <summary>
+    /// プレイヤーの表示色にRGBを乗じる効果を表します。色は即座に変化します。
+    /// </summary>
+    static public IPlayerAttribute ColorMultiplierImmediately { get; internal set; }
 }
 
 public class Outfit
@@ -602,6 +612,18 @@ public interface Player : ICommandExecutor, IArchivedPlayer, IPlayerlike
     /// <param name="priority">優先度。</param>
     /// <param name="duplicateTag">重複チェック用タグ。</param>
     void GainSizeAttribute(Compat.Vector2 size, float duration, bool canPassMeeting, int priority, string? duplicateTag = null);
+
+    /// <summary>
+    /// 表示色の乗算アトリビュートを付与します。
+    /// このAPIはRPCを送信します。
+    /// </summary>
+    /// <param name="color">表示色に乗じる色。透明度は無視されます。</param>
+    /// <param name="duration">効果時間。</param>
+    /// <param name="canPassMeeting">会議を超えて効果が持続する場合、<c>true</c>。</param>
+    /// <param name="priority">優先度。</param>
+    /// <param name="duplicateTag">重複チェック用タグ。</param>
+    /// <param name="immediately">色を即座に変化させる場合、<c>true</c>。<c>false</c>の場合は徐々に変化します。</param>
+    void GainColorAttribute(Color color, float duration, bool canPassMeeting, int priority, string? duplicateTag = null, bool immediately = false);
 
     /// <summary>
     /// 加減速アトリビュートを付与します。

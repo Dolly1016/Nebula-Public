@@ -455,16 +455,16 @@ public class ModAbilityButtonImpl : DependentLifespan, ModAbilityButton, IGameOp
 
         if (guideObj.AsBoolFast())
         {
-            var transform = guideObj!.ModGameObject();
-            transform.LocalScale = new(1f / 0.7f, 1f / 0.7f, 1f);
+            var transform = guideObj!.transform;
+            transform.localScale = new(1f / 0.7f, 1f / 0.7f, 1f);
 
-            var renderer = UnityHelper.CreateObject<SpriteRenderer>("HotKeyOption", transform.GetUnityTransform(), new(0.12f, 0.07f, -2f));
+            var renderer = UnityHelper.CreateObject<SpriteRenderer>("HotKeyOption", transform, new(0.12f, 0.07f, -2f));
             renderer.sprite = aidActionSprite.GetSprite();
 
             if (isCriticalSubAction)
             {
                 Tutorial.WaitAndShowTutorial(() => !VanillaButton.gameObject.activeSelf || !AmongUsLLImpl.LocalPlayer.CanMove,
-                    new TutorialBuilder(() => renderer.ModGameObject(false).Position, true)
+                    new TutorialBuilder(() => renderer.transform.position, true)
                     .ShowWhile(() => VanillaButton && renderer)
                     .BindHistory("subaction")
                     .AsGraphicalWidget(aidActionSprite, new(0.3f, 0.3f), Language.Translate("tutorial.variations.subAction")));

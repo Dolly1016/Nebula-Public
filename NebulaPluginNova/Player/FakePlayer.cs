@@ -408,10 +408,10 @@ internal class FakePet : IGameOperator
     {
         if (!vanillaPet.AsBoolFast()) return;
 
-        var petObj = vanillaPet.ModGameObject(false);
-        var localPosition = petObj.LocalPosition;
+        var petObj = vanillaPet.transform;
+        var localPosition = petObj.localPosition;
         localPosition.z = (localPosition.y + vanillaPet.yOffset) / 1000f + 0.0002f;
-        petObj.LocalPosition = localPosition;
+        petObj.localPosition = localPosition;
     }
 }
 
@@ -595,7 +595,7 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
             {
                 var gapPlatform = airship.GapPlatform;
 
-                VVector2 vector = (VVector2)gapPlatform!.ModGameObject(false).Position - player.Position;
+                VVector2 vector = (VVector2)gapPlatform!.transform.position - player.Position;
                 
                 bool canUse = !gapPlatform.Target.AsBoolFast() && vector.Magnitude < 3f;
                 if (canUse) gapPlatform.Target = player.RealPlayer.VanillaPlayer;
@@ -855,13 +855,13 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
             if (fromTop)
             {
                 currentHand.StartDownAnimation();
-                handTransform.Position = zBehaviour.upHandPosition.ModGameObject(false).Position;
+                handTransform.Position = zBehaviour.upHandPosition.transform.position;
                 animationCurve = zBehaviour.jumpZiplineCurve;
             }
             else
             {
                 currentHand.StartUpAnimation();
-                handTransform.Position = zBehaviour.downHandPosition.ModGameObject(false).Position;
+                handTransform.Position = zBehaviour.downHandPosition.transform.position;
                 animationCurve = zBehaviour.jumpZiplineCurveBottom;
             }
             player.displayPlayer.Cosmetics.UpdateBounceHatZipline();
@@ -882,12 +882,12 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
             if (fromTop)
             {
                 travelSeconds = zBehaviour.downTravelTime;
-                handleEndPosition = zBehaviour.dropPositionBottom.ModGameObject(false).Position;
+                handleEndPosition = zBehaviour.dropPositionBottom.transform.position;
             }
             else
             {
                 travelSeconds = zBehaviour.upTravelTime;
-                handleEndPosition = zBehaviour.dropPositionTop.ModGameObject(false).Position;
+                handleEndPosition = zBehaviour.dropPositionTop.transform.position;
             }
             VVector3 vector = VVector3.Zero;
             VVector3 startPos = Position.AsVector3();
@@ -916,7 +916,7 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
             if (fromTop) currentHand.StartDownOutroAnimation();
             else currentHand.StartUpOutroAnimation();
             
-            yield return WalkPlayerTo(zBehaviour.ModGameObject(false).TransformPoint(landing.Position).AsVector2(), 0.01f, 1f, false);
+            yield return WalkPlayerTo(((VVector3)zBehaviour.transform.TransformPoint(landing.Position)).AsVector2(), 0.01f, 1f, false);
             player.displayPlayer.Cosmetics.SetPetPosition(player.Position.ToUnityVector());
             player.displayPlayer.Cosmetics.TogglePetVisible(true);
             //REMOVE: Petの再表示

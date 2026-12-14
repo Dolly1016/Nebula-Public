@@ -33,6 +33,7 @@
 # Status
 
 "state.embroiled" : "Embroiled"
+"state.embroiled.detail" : "Dragged down with a %ROLE:PROVOCATEUR%."
 
 # Stats
 

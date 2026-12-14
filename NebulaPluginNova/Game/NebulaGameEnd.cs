@@ -102,13 +102,13 @@ public class NebulaGameEnd
         }));
     }
 
-    private readonly static RemoteProcess<(byte conditionId, int winnersMask,ulong extraWinMask, GameEndReason endReason, GameEndDetail detail)[]> RpcEndGame = new(
+    private readonly static RemoteProcess<((byte conditionId, int winnersMask,ulong extraWinMask, GameEndReason endReason, GameEndDetail detail)[] stages, float transitionDelay)> RpcEndGame = new(
        "EndGame",
        (message, isCalledByMe) =>
        {
            if (NebulaGameManager.Instance != null)
            {
-               var stages = message.Select(info =>
+               var stages = message.stages.Select(info =>
                {
                    var end = GameEnd.TryGet(info.conditionId, out var e) ? e : NebulaGameEnd.NoGame;
 
@@ -118,7 +118,7 @@ public class NebulaGameEnd
                    return new GameEndStage(end, info.endReason, BitMasks.AsPlayer((uint)info.winnersMask), extraWin, info.detail);
                }).ToArray();
 
-               NebulaGameManager.Instance.EndState ??= new EndState(stages);
+               NebulaGameManager.Instance.EndState ??= new EndState(stages) { TransitionDelay = message.transitionDelay };
                try
                {
                    NebulaGameManager.Instance.OnGameEnd();
@@ -132,10 +132,10 @@ public class NebulaGameEnd
        }
        );
 
-    public static bool RpcSendGameEnd(IEnumerable<(byte winConditionId, int winnersMask, ulong extraWinMask, GameEndReason endReason, GameEndDetail detail)> endInfo)
+    public static bool RpcSendGameEnd(IEnumerable<(byte winConditionId, int winnersMask, ulong extraWinMask, GameEndReason endReason, GameEndDetail detail)> endInfo, float transitionDelay = 0f)
     {
         if (NebulaGameManager.Instance?.EndState != null) return false;
-        RpcEndGame.Invoke(endInfo.ToArray());
+        RpcEndGame.Invoke((endInfo.ToArray(), transitionDelay));
         return true;
     }
 }

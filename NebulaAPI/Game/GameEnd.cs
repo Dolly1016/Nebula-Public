@@ -18,8 +18,8 @@ public sealed class GameEnd
     internal byte Id { get; }
     public bool AllowWin { get; internal init; }
     public TextComponent DisplayText { get; private init; }
-    internal Virial.Color Color { get; }
-    internal string ImmutableId { get; private init; }
+    public Virial.Color Color { get; }
+    public string ImmutableId { get; private init; }
     internal Func<UnityEngine.AudioClip?>? AlternativeClip { get; init; }
     public bool SpecifyNobodyWins { get; private init; }
 
@@ -224,6 +224,11 @@ public class EndState
     public GameEnd EndCondition { get; private init; }
     public GameEndReason OriginalEndReason { get; private init; }
     public GameEnd OriginalEndCondition { get; private init; }
+
+    /// <summary>
+    /// ゲーム終了の画面遷移を遅らせる秒数です。
+    /// </summary>
+    public float TransitionDelay { get; internal init; }
 
     public EndState(params GameEndStage[] stages)
     {

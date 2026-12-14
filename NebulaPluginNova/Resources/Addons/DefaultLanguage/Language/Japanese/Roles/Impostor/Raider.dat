@@ -37,6 +37,7 @@
 # Status
 
 "state.beaten" : "殴死"
+"state.beaten.detail" : "%ROLE:RAIDER%の斧に当たった。"
 
 # Stats
 

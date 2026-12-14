@@ -11,6 +11,7 @@
 "role.thurifer.ability.main" : "Ignite at the thuribulum on the map to afflict the player with "Curse Incense".<br>The more the player's "Curse Incense" progresses, the longer the delay for Thurifer's kill will be."
 "role.thurifer.ability.curse" : "<title>Curse</title>Activate the thuribulum to produce smoke.<br>Activated thuribulums become cules to reason.<br>Activated thuribulums will lose their activation after some time."
 "role.thurifer.ability.impute" : "<title>Impute</title>If your "Curse Incense" is 50%+ full, transfer it to an inactive thuribulum (resets level) once.<br>Crewmate transfers = thuribulums stay active forever. Watch out.<br>Thurifer can't transfer their own level."
+"role.thurifer.mapObject.thuribulum" : "Thuribulum"
 
 # Options
 
@@ -46,6 +47,7 @@
 # Status
 
 "state.gassed" : "Gassed"
+"state.gassed.detail" : "Inhaled a %ROLE:THURIFER%'s censer smoke and died by a delayed kill."
 
 # Stats
 

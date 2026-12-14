@@ -121,3 +121,46 @@ public class NoSGUIFramedConfiguration : AbstractGUIWidget
         return frame.gameObject;
     }
 }
+
+public class NoSGUIBorderFrame : AbstractGUIWidget
+{
+    static private readonly ResourceExpandableSpriteLoader FrameSprite = new("Nebula.Resources.HelpGroupFrame.png", 200f, 16, 16);
+
+    private readonly Virial.Media.GUIWidget inner;
+    private readonly Virial.Color color;
+    private readonly float margin;
+    private readonly bool masked;
+
+    public NoSGUIBorderFrame(GUIAlignment alignment, Virial.Media.GUIWidget inner, Virial.Color color, float margin, bool masked) : base(alignment)
+    {
+        this.inner = inner;
+        this.color = color;
+        this.margin = margin;
+        this.masked = masked;
+    }
+
+    internal override GameObject? Instantiate(Size size, out Size actualSize)
+    {
+        var frame = UnityHelper.CreateObject("BorderFrame", null, UnityEngine.Vector3.zero);
+        var innerObj = inner.Instantiate(new(size.Width - margin * 2f, size.Height - margin * 2f), out actualSize);
+        if (innerObj != null)
+        {
+            innerObj.transform.SetParent(frame.transform, false);
+            innerObj.transform.localPosition = new(0f, 0f, -0.1f);
+        }
+
+        var renderer = UnityHelper.CreateObject<SpriteRenderer>("Frame", frame.transform, new(0f, 0f, 0.05f));
+        renderer.sprite = FrameSprite.GetSprite();
+        renderer.drawMode = SpriteDrawMode.Sliced;
+        renderer.tileMode = SpriteTileMode.Continuous;
+        renderer.size = new(actualSize.Width + margin * 2f, actualSize.Height + margin * 2f);
+        renderer.color = color.ToUnityColor();
+        if (masked) renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+        renderer.gameObject.layer = LayerExpansion.GetUILayer();
+
+        actualSize.Width += margin * 2f;
+        actualSize.Height += margin * 2f;
+
+        return frame;
+    }
+}

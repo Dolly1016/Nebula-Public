@@ -387,6 +387,15 @@ public abstract class RemoteProcessArgumentBase
                 writer.Write(sim.CanBeAware);
                 writer.Write(sim.Smooth);
             }
+            else if (mod is ColorModulator cm)
+            {
+                writer.Write(5);
+                writer.Write(cm.R);
+                writer.Write(cm.G);
+                writer.Write(cm.B);
+                writer.Write(cm.CanBeAware);
+                writer.Write(cm.Smooth);
+            }
             else if (mod is FloatModulator fm)
             {
                 writer.Write(4);
@@ -415,6 +424,8 @@ public abstract class RemoteProcessArgumentBase
                 return new AttributeModulator(PlayerAttributeImpl.GetAttributeById(reader.ReadInt32()), timer, canPassMeeting, priority, dupTag, reader.ReadBoolean());
             else if (type == 4)
                 return new FloatModulator(PlayerAttributeImpl.GetAttributeById(reader.ReadInt32()), reader.ReadSingle(), timer, canPassMeeting, priority, dupTag, reader.ReadBoolean());
+            else if (type == 5)
+                return new ColorModulator(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), timer, canPassMeeting, priority, dupTag, reader.ReadBoolean(), reader.ReadBoolean());
 
             return null!;
         });

@@ -52,6 +52,7 @@ internal interface INebula
     Utilities.IHasher Hasher { get; }
     Assignable.Assignables Assignables { get; }
     Logging.Logging Logging { get; }
+    Media.KnowledgeBase KnowledgeBase { get; }
 
     //GameStatsAPI
     GameStatsEntry CreateStatsEntry(string id, GameStatsCategory category, DefinedAssignable? assignable, TextComponent? displayTitle, int innerPriority = 0, GameStatsAnnotation annotation = GameStatsAnnotation.None, GameStatsUnit unit = GameStatsUnit.None);
@@ -124,6 +125,11 @@ public static class NebulaAPI
     /// ログツールを提供するモジュールです。
     /// </summary>
     static public Logging.Logging Logging => instance.Logging;
+
+    /// <summary>
+    /// ゲームのシステムを説明するための情報を集約するモジュールです。
+    /// </summary>
+    static public Media.KnowledgeBase KnowledgeBase => instance.KnowledgeBase;
 
     /// <summary>
     /// 現在のゲームを取得します。

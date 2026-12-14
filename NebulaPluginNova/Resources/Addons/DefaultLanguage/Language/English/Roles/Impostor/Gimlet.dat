@@ -36,6 +36,7 @@
 # Status
 
 "state.drill" : "Drill"
+"state.drill.detail" : "Hit by a %ROLE:GIMLET% transformed into a drill."
 
 # Stats
 

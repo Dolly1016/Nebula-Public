@@ -55,13 +55,19 @@
 "perk.emergencyButton.detail" : "どこからでも緊急ボタンを押せる。<br>このパークは緊急ボタンの使用回数制限を緩和させない。"
 
 "perk.teamLook.name" : "輝く水晶玉"
-"perk.teamLook.detail" : "緊急会議中、選択した生存者1人の陣営を知ることができる。"
+"perk.teamLook.detail" : "緊急会議中、選択した生存者1人の陣営を占える。"
 "perk.teamLook.ui.title" : "水晶玉 結果"
 "perk.teamLook.ui.team" : "%TEAM%陣営"
 
 "perk.ghostLook.name" : "刑事の薄汚れたレポート"
-"perk.ghostLook.detail" : "緊急会議中、選択した死者1人の死因を知ることができる。"
+"perk.ghostLook.detail" : "緊急会議中、選択した死者1人の死因を調べられる。"
 "perk.ghostLook.ui.title" : "レポート詳細"
+
+"perk.detectiveDocument.name" : "黒塗りのドキュメント"
+"perk.detectiveDocument.detail" : "獲得時、自身除くランダムな生存者1人の役職が判明する。<br>ただし、それが誰の役職かまでは明かされない。"
+"perk.detectiveDocument.ui.title" : "黒塗りのドキュメント"
+"perk.detectiveDocument.ui.found" : "%ROLE%がいるようだ..."
+"perk.detectiveDocument.ui.nothing" : "これ以上分かることはないようだ"
 
 "perk.invisible.name" : "並行宇宙の旅人"
 "perk.invisible.detail" : "%D%秒間、自身を透明化させる。<br>このパークは1度だけ発動できる。"
@@ -110,3 +116,4 @@
 # Status
 
 "state.meteor" : "隕石直撃"
+"state.meteor.detail" : "パーク「死のメテオストーム」の隕石が直撃した。"

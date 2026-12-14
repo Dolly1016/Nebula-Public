@@ -11,6 +11,7 @@
 "role.spectre.ability.title" : "固有能力 "妖の生きる道""
 "role.spectre.ability.main" : "他プレイヤーにバレないよう潜伏しながらお揚げを食べてまわります。<br>透明化能力もうまく活用しましょう。"
 "role.spectre.ability.fries" : "<title>お揚げ</title>マップ中に皿が出現します。お揚げが載っている皿にインタラクトすると<br>お揚げを食べるミニゲームが始まります。満腹度が尽きると餓死してしまいます。<br>勝利のためには、ゲーム終了時にある程度の満腹度を保っておく必要があります。"
+"role.spectre.mapObject.dish" : "お揚げの皿"
 "role.spectre.ability.vanish" : "<title>透明化</title>しばらくの間透明化します。透明化を発動すると満腹度を消費します。<br>満腹度を消費してもお揚げ1つ分の満腹度を保てるときのみ発動できます。"
 
 # Options
@@ -53,6 +54,7 @@
 # Status
 
 "state.starved" : "餓死"
+"state.starved.detail" : "%ROLE:SPECTRE%がお揚げを食べられず、餓死した。"
 
 # Stats
 

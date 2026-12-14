@@ -44,6 +44,7 @@
 # Status
 
 "state.bubbled" : "バブル"
+"state.bubbled.detail" : "%ROLE:BUBBLEGUN%のバブルに捕らえられた。"
 
 # Stats
 

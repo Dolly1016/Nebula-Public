@@ -39,6 +39,7 @@
 # Status
 
 "state.misfired" : "誤射"
+"state.misfired.detail" : "%ROLE:SHERIFF%が、クルーメイト陣営のプレイヤーをキルしようとして自滅した。"
 
 # Stats
 

@@ -51,6 +51,7 @@
 # Status
 
 "state.sniped" : "狙撃"
+"state.sniped.detail" : "%ROLE:SNIPER%に狙撃された。"
 
 # Stats
 

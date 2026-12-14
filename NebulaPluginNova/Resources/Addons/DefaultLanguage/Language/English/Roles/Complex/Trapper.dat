@@ -26,6 +26,7 @@
 # Status
 
 "state.trapped" : "Trapped"
+"state.trapped.detail" : "Caught in an %ROLE:EVILTRAPPER%'s kill trap."
 
 "stats.niceTrapper.placeAccel" : "Num of Placing Accel Traps"
 "stats.niceTrapper.placeDecel" : "Num of Placing Decel Traps"

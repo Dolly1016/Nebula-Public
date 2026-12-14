@@ -96,8 +96,18 @@ internal class MeetingOverlayHolder : AbstractModule<Virial.Game.Game>, OverlayH
         collider.size = new(0.4f, 0.4f);
 
         var button = renderer.gameObject.SetUpButton(false, [renderer], color);
-        button.OnMouseOver.AddListener(() => { VanillaAsset.PlayHoverSE(); NebulaManager.Instance.SetHelpWidget(button, overlay.Invoke()); notification.gameObject.SetActive(false); UpdateIsNew(); });
+        void ShowOverlay()
+        {
+            NebulaManager.Instance.SetHelpWidget(button, overlay.Invoke());
+            notification.gameObject.SetActive(false);
+            UpdateIsNew();
+        }
+#if ANDROID
+        button.OnClick.AddListener(ShowOverlay);
+#else
+        button.OnMouseOver.AddListener(() => { VanillaAsset.PlayHoverSE(); ShowOverlay(); });
         button.OnMouseOut.AddListener(() => NebulaManager.Instance.HideHelpWidgetIf(button));
+#endif
     }
 
     int shownWidgets = 0;

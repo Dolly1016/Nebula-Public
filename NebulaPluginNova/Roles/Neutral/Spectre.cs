@@ -57,6 +57,7 @@ internal class Spectre : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             };
         })
     {
+        NebulaAPI.KnowledgeBase.RegisterMapObject("spectreDish", NebulaAPI.GUI.LocalizedTextComponent("role.spectre.mapObject.dish"), Dish.DishSprite.AsLoader(1), Dish.SpawnType);
         ConfigurationHolder?.AddTags(ConfigurationTags.TagDifficult);
         ConfigurationHolder?.ScheduleAddRelated(() => [SpectreFollower.MyRole.ConfigurationHolder!, SpectreImmoralist.MyRole.ConfigurationHolder!]);
         ConfigurationHolder!.Illustration = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Configurations/Spectre.png");
@@ -135,6 +136,7 @@ internal class Spectre : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         }
 
         public const string MyTag = "SpectreDish";
+        internal const MapObjectType SpawnType = MapObjectType.SmallOrTabletopOutOfSight;
         public int DishId { get; internal set; } = -1;
 
         private Nebula.Game.Statistics.MapObjectTracker? tracker;
@@ -203,7 +205,7 @@ internal class Spectre : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                 using (RPCRouter.CreateSection("SpawnDish"))
                 {
                     var spawner = NebulaAPI.CurrentGame?.GetModule<IMapObjectSpawner>();
-                    spawner?.Spawn(NumOfDishesOption, 7.5f, "dish", Dish.MyTag, MapObjectType.SmallOrTabletopOutOfSight);
+                    spawner?.Spawn(NumOfDishesOption, 7.5f, "dish", Dish.MyTag, Dish.SpawnType);
                 }
             }
         }

@@ -35,6 +35,7 @@
 # Status
 
 "state.pseudocide" : "Pseudocide"
+"state.pseudocide.detail" : "A %ROLE:BUSKER% is performing, or died after failing to come back to life."
 
 # Stats
 

@@ -14,18 +14,19 @@ namespace Nebula.Game;
 
 public class CriteriaManager
 {
-    private record TriggeredGameEnd(Virial.Game.GameEnd gameEnd, Virial.Game.GameEndReason reason, EditableBitMask<Virial.Game.Player>? additionalWinners, CommunicableTextTag? preWinnerReason);
+    private record TriggeredGameEnd(Virial.Game.GameEnd gameEnd, Virial.Game.GameEndReason reason, EditableBitMask<Virial.Game.Player>? additionalWinners, CommunicableTextTag? preWinnerReason, float transitionDelay);
     private List<TriggeredGameEnd> triggeredGameEnds = [];
     
-    public void Trigger(Virial.Game.GameEnd gameEnd, Virial.Game.GameEndReason reason, EditableBitMask<Virial.Game.Player>? additionalWinners, CommunicableTextTag? preWinnerReason = null)
+    public void Trigger(Virial.Game.GameEnd gameEnd, Virial.Game.GameEndReason reason, EditableBitMask<Virial.Game.Player>? additionalWinners, CommunicableTextTag? preWinnerReason = null, float transitionDelay = 0f)
     {
         if (additionalWinners != null && reason == GameEndReason.Special && triggeredGameEnds.Find(end => end.gameEnd == gameEnd && end.reason == reason && end.additionalWinners != null, out var end))
         {
             GamePlayer.AllPlayers.Where(additionalWinners.Test).Do(p => end.additionalWinners!.Add(p));
+            if (transitionDelay > end.transitionDelay) triggeredGameEnds[triggeredGameEnds.IndexOf(end)] = end with { transitionDelay = transitionDelay };
         }
         else
         {
-            triggeredGameEnds.Add(new(gameEnd, reason, additionalWinners, preWinnerReason));
+            triggeredGameEnds.Add(new(gameEnd, reason, additionalWinners, preWinnerReason, transitionDelay));
         }
     }
 
@@ -62,6 +63,7 @@ public class CriteriaManager
         
         NebulaGameManager.Instance?.InvokeEndGame(basicEnd.gameEnd, basicEnd.reason,
             NebulaGameManager.Instance.AllPlayerInfo.Aggregate(0, (v, p) => ends.Any(e => e.additionalWinners?.Test(p) ?? false) ? (v | (1 << p.PlayerId)) : v),
-            ends.Select(e => e.preWinnerReason).FirstOrDefault(r => r != null));
+            ends.Select(e => e.preWinnerReason).FirstOrDefault(r => r != null),
+            ends.Max(e => e.transitionDelay));
     }
 }

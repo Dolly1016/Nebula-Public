@@ -64,7 +64,7 @@ public static class MapBehaviourExtension
             poolableBehavior.OwnerPool.Reclaim(poolableBehavior);
         }
 
-        var counterAreaTransform = counterArea.ModGameObject();
+        var counterAreaTransform = counterArea.transform;
         var xOffset = counterArea.XOffset;
         var yOffset = counterArea.YOffset;
         for (int i = 0; i < myIcons.Count; i++)
@@ -72,7 +72,7 @@ public static class MapBehaviourExtension
             int num = i % counterArea.MaxColumns;
             int num2 = i / counterArea.MaxColumns;
             float num3 = (float)(Mathn.Min(cnt - num2 * counterArea.MaxColumns, counterArea.MaxColumns) - 1) * xOffset / -2f;
-            myIcons[i].ModGameObject().Position = counterAreaTransform.Position + new VVector3(num3 + (float)num * xOffset, (float)num2 * yOffset, -1f);
+            myIcons[i].transform.position = counterAreaTransform.position + new Vector3(num3 + (float)num * xOffset, (float)num2 * yOffset, -1f);
 
             if (impostors > 0)
             {

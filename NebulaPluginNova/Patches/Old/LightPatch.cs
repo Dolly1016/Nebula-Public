@@ -96,7 +96,7 @@ public static class LightSourceGpuRendererPatch
         var viewDistance3 = lightSource.ViewDistance * 3f;
         lightSource.LightChild.transform.localScale = new Vector3(viewDistance3, viewDistance3, 1f);
         Camera main = Camera.main;
-        VVector2 vector = main.ModGameObject(false).Position - lightSource.ModGameObject(false).Position;
+        VVector2 vector = main.transform.position - lightSource.transform.position;
         float mainOrthographicSize = main.orthographicSize;
         VVector2 vector2 = new(mainOrthographicSize * main.aspect, mainOrthographicSize);
         float num = vector2.Magnitude + vector.Magnitude;
@@ -116,7 +116,7 @@ public static class LightSourceGpuRendererPatch
             OneWayShadows oneWayShadows;
             if (!collider2D.isTrigger && (!LightSource.NoShadows.TryGetValue(collider2D.gameObject, out noShadowBehaviour2) || !(noShadowBehaviour2.hitOverride.EqualsFast(collider2D))) && (!LightSource.OneWayShadows.TryGetValue(collider2D.gameObject, out oneWayShadows) || !oneWayShadows.IsIgnored(lightSource)))
             {
-                var colliderTransform = collider2D.ModGameObject();
+                var colliderTransform = collider2D.transform;
 
                 EdgeCollider2D? edgeCollider2D = collider2D.TryCast<EdgeCollider2D>();
                 if (edgeCollider2D.AsBoolFast())

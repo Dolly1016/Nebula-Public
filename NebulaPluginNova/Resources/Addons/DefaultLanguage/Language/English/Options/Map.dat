@@ -27,6 +27,7 @@
 "options.map.canOpenMapWhileUsingUtility.detail" : "When turned on, the map can be opened even while using ladders, elevators, or hiding in vents."
 "options.map.numOfTeleporter" : "# Of Teleporter Pairs"
 "options.map.numOfTeleporter.detail" : "Pairs of gems that teleport players appear on the map.<br>Players can teleport to the corresponding gem by polishing it."
+"options.map.mapObject.teleporter" : "Teleporter"
 "options.map.nonCrewmateCanUseTeleporterImmediately" : "Non-crewmate Can Use Teleporter Immediately"
 "options.map.nonCrewmateCanUseTeleporterImmediately.detail" : "When turned on, impostors and third factions can teleport without the gem polishing minigame."
 "options.map.ladderCoolDown" : "Ladder Cooldown"

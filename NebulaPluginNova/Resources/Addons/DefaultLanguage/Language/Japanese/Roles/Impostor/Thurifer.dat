@@ -11,6 +11,7 @@
 "role.thurifer.ability.main" : "マップ上の香炉で香を焚き、プレイヤーを"禍の薫陶"で侵します。<br>プレイヤーの"禍の薫陶"が進行しているほど、サリファーによるキルの遅延が長くなります。"
 "role.thurifer.ability.curse" : "<title>活性化</title>香炉を活性化させ、煙を発生させます。<br>活性化した香炉はサリファーを突き止めるための推理材料になります。<br>活性化した香炉は、しばらく時間がたつと再び活性を失います。"
 "role.thurifer.ability.impute" : "<title>転移</title>自身の"禍の薫陶"が50%以上進行すると、一度だけ非活性の香炉に転移させて進行度をリセットできます。<br>クルーメイトによる<b>転移</b>は香炉を永続的に活性化させます。<br>サリファーは自身の進行度を<b>転移できません。</b>"
+"role.thurifer.mapObject.thuribulum" : "香炉"
 
 # Options
 
@@ -46,6 +47,7 @@
 # Status
 
 "state.gassed" : "中毒"
+"state.gassed.detail" : "%ROLE:THURIFER%の香炉の煙を吸い、遅延キルによって死亡した。"
 
 # Stats
 

@@ -120,6 +120,22 @@ public class FloatModulator : AttributeModulator
     public override PlayerAttributeValence ActualValence => ResolveValence(Attribute.Valence, Num);
 }
 
+public class ColorModulator : AttributeModulator
+{
+    public float R;
+    public float G;
+    public float B;
+    public bool Smooth;
+
+    public ColorModulator(float r, float g, float b, float timer, bool canPassMeeting, int priority, string? duplicateTag = null, bool canBeAware = true, bool smooth = true) : base(smooth ? PlayerAttributes.ColorMultiplier : PlayerAttributes.ColorMultiplierImmediately, timer, canPassMeeting, priority, duplicateTag, canBeAware)
+    {
+        R = r;
+        G = g;
+        B = b;
+        Smooth = smooth;
+    }
+}
+
 public class SpeedModulator : TimeLimitedModulator
 {
     internal class MatrixModifier

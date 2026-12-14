@@ -19,4 +19,6 @@
 # Status
 
 "state.guessed" : "Guessed"
+"state.guessed.detail" : "Had their role guessed by a %ROLE:GUESSER%, %ROLE:NEMESIS%, etc."
 "state.misguessed" : "Misguessed"
+"state.misguessed.detail" : "Failed to guess a role."

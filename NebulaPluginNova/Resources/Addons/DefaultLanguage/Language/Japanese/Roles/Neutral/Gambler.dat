@@ -46,6 +46,7 @@
 # Status
 
 "state.lost" : "惨敗"
+"state.lost.detail" : "%ROLE:GAMBLER%がチップをすべて失った。"
 
 # Stats
 

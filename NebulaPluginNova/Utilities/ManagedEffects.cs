@@ -196,6 +196,41 @@ public static class ManagedEffects
         return CoPlayEffect(layer, "Smoke", smokeSprite, parent, pos, velocity, angVel, scale, Color.white, 0.4f, 0f, 0.35f);
     }
 
+    public static IEnumerator CoFireEffect(CosmeticsLayer cosmetics, float duration, FungleExileController? exile = null)
+    {
+        const float FireScaleY = 1.4f;
+        float firePosY = 1.75f * FireScaleY - 0.0357f;
+
+        exile ??= VanillaAsset.MapAsset[5].ExileCutscenePrefab.CastFast<FungleExileController>();
+        var fire = GameObject.Instantiate(exile.fire, cosmetics.transform.parent);
+        int layer = LayerExpansion.GetObjectsLayer();
+        foreach (var t in fire.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+        fire.AddComponent<Nebula.Behavior.SortingGroupOrderFixer>().Initialize(fire.GetComponent<Renderer>(), 1500);
+        fire.SetActive(true);
+
+        var cosmeticsTransform = cosmetics.transform;
+        var cosmeticsPos = cosmeticsTransform.localPosition;
+        var cosmeticsRot = cosmeticsTransform.localRotation;
+        var cosmeticsScale = cosmeticsTransform.localScale;
+
+        float p = 0f;
+        bool lastFlipX = false;
+        while (p < duration && fire.AsBoolFast() && cosmetics.AsBoolFast())
+        {
+            bool flipX = cosmetics.FlipX;
+            if (!(p > 0f) || flipX != lastFlipX)
+            {
+                fire.transform.localPosition = cosmeticsPos + cosmeticsRot * Vector3.Scale(cosmeticsScale, new(flipX ? -0.1429f : 0.1429f, firePosY, -0.1f));
+                fire.transform.localScale = Vector3.Scale(cosmeticsScale, new(flipX ? 1f : -1f, FireScaleY, 1f));
+                lastFlipX = flipX;
+            }
+            p += Time.deltaTime;
+            yield return null;
+        }
+
+        if (fire.AsBoolFast()) GameObject.Destroy(fire);
+    }
+
     public static IEnumerator CoDisappearEffect(int layer, Transform? parent, VVector3 pos, float scale = 1f)
     {
         var obj = new GameObject("DisappearEffect");

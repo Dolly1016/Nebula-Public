@@ -361,6 +361,38 @@ public interface GUI
     GUIWidget VerticalMargin(float margin) => Margin(new(null, margin));
 
     /// <summary>
+    /// ウィジェットを囲み枠で囲みます。
+    /// </summary>
+    /// <param name="alignment">ウィジェットのアラインメント</param>
+    /// <param name="inner">囲まれるウィジェット</param>
+    /// <param name="color">囲み枠の色</param>
+    /// <param name="margin">囲み枠と内側のウィジェットとの間の余白</param>
+    /// <param name="masked">マスクの内側でのみ囲み枠を表示する場合はtrue</param>
+    /// <returns>生成されたウィジェット定義</returns>
+    GUIWidget BorderFrame(GUIAlignment alignment, GUIWidget inner, Virial.Color? color = null, float margin = 0.12f, bool masked = true);
+
+    /// <summary>
+    /// 役職へのリンクを含められるテキストです。
+    /// 文中の%ROLE:内部名%は役職名に置き換えられ、カーソルを合わせると役職の概要が、クリックすると役職の詳細が表示されます。
+    /// 文中の%END:ゲーム終了の識別子%は勝利名に置き換えられ、カーソルを合わせるとその勝利の条件が表示されます。
+    /// </summary>
+    /// <param name="alignment">ウィジェットのアラインメント</param>
+    /// <param name="attribute">テキストの属性</param>
+    /// <param name="rawText">表示するテキスト</param>
+    /// <returns>生成されたウィジェット定義</returns>
+    GUIWidget LinkedText(GUIAlignment alignment, TextAttribute attribute, string rawText);
+
+    /// <summary>
+    /// マップの画像です。マップ上の指定の位置にウィジェットを配置できます。
+    /// </summary>
+    /// <param name="alignment">ウィジェットのアラインメント</param>
+    /// <param name="mapId">マップのID</param>
+    /// <param name="width">マップの画像の幅</param>
+    /// <param name="contents">配置するウィジェットと、そのマップ上の位置</param>
+    /// <returns>生成されたウィジェット定義</returns>
+    GUIWidget MapImage(GUIAlignment alignment, byte mapId, float width, IEnumerable<(GUIWidget widget, Virial.Compat.Vector2 position)> contents);
+
+    /// <summary>
     /// 余白を表すウィジェットです。
     /// Marginの呼び出しを簡素化するための冗長なメソッドです。
     /// </summary>

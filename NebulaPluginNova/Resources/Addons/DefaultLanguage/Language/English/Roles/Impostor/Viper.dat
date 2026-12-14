@@ -26,6 +26,7 @@
 # Status
 
 "state.dissolved" : "Dissolved"
+"state.dissolved.detail" : "Killed by a %ROLE:VIPER%, whose poison dissolved the body."
 
 # Stats
 

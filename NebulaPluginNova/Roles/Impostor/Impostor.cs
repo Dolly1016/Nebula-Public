@@ -13,7 +13,7 @@ using Virial.Text;
 
 namespace Nebula.Roles.Impostor;
 
-public class Impostor : DefinedRoleTemplate, DefinedRole
+public class Impostor : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 {
     static readonly public RoleTeam MyTeam = NebulaAPI.Preprocessor!.CreateTeam("teams.impostor", VColor.ImpostorColor.ToUnityColor(), TeamRevealType.Teams);
     
@@ -27,6 +27,7 @@ public class Impostor : DefinedRoleTemplate, DefinedRole
 
     static public Impostor MyRole = new Impostor();
     bool ISpawnable.IsSpawnable => true;
+    bool IAssignableDocument.HasTips => true;
     public class Instance : RuntimeAssignableTemplate, RuntimeRole
     {
         DefinedRole RuntimeRole.Role => MyRole;

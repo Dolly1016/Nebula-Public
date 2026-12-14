@@ -37,6 +37,7 @@
 # Status
 
 "state.beaten" : "Beaten"
+"state.beaten.detail" : "Hit by a %ROLE:RAIDER%'s axe."
 
 # Stats
 

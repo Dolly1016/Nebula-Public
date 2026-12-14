@@ -20,9 +20,12 @@
 
 "state.alive" : "Alive"
 "state.dead" : "Dead"
+"state.dead.detail" : "Killed."
 "state.disconnected" : "Disconnected"
 "state.exiled" : "Exiled"
+"state.exiled.detail" : "Voted out in a meeting."
 "state.suicide" : "Suicide"
+"state.suicide.detail" : "Died by the effect of a role or modifier, such as a %ROLE:LOVER% following their partner."
 
 # Stats
 

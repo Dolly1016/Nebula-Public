@@ -330,10 +330,10 @@ public class WideCamera : ICustomWideCamera
             var playerPos = localPlayer.Position;
             if (ship.AllVents.Count > 0)
             {
-                var vent = ship.AllVents.GetFastEnumerator().MinBy(v => v.ModGameObject(false).Position.Distance(playerPos));
+                var vent = ship.AllVents.GetFastEnumerator().MinBy(v => ((VVector2)v.transform.position).Distance(playerPos));
                 if (vent)
                 {
-                    var myVentPos = NebulaGameManager.Instance!.WideCamera.ConvertToWideCameraPos(vent!.ModGameObject(false).Position);
+                    var myVentPos = NebulaGameManager.Instance!.WideCamera.ConvertToWideCameraPos(vent!.transform.position);
 
                     int length = vent!.NearbyVents.Length;
                     for (int i = 0; i < length; i++)
@@ -341,15 +341,15 @@ public class WideCamera : ICustomWideCamera
                         var targetVent = vent.NearbyVents[i];
                         if (targetVent)
                         {
-                            var targetVentPos = NebulaGameManager.Instance!.WideCamera.ConvertToWideCameraPos(targetVent.ModGameObject(false).Position);
+                            var targetVentPos = NebulaGameManager.Instance!.WideCamera.ConvertToWideCameraPos(targetVent.transform.position);
 
                             var diff = (targetVentPos - myVentPos).AsVector2().Normalized;
                             diff *= 0.7f + vent.spreadShift;
                             var pos = (myVentPos + diff.AsVector3());
                             pos.z = -10f;
-                            var transform = vent.Buttons[i].ModGameObject(false);
-                            transform.Position = pos;
-                            transform.LocalEulerAngles = new(0f, 0f, Mathn.Atan2(diff.y, diff.x) / Mathn.PI * 180f);
+                            var transform = vent.Buttons[i].transform;
+                            transform.position = pos;
+                            transform.localEulerAngles = new(0f, 0f, Mathn.Atan2(diff.y, diff.x) / Mathn.PI * 180f);
                         }
                     }
                 }
@@ -395,7 +395,7 @@ public class WideCamera : ICustomWideCamera
                 attentionRate = 0f;
             else {
                 attentionRate += ((hasAttention ? 1f : 0f) - attentionRate).Delta(hasAttention ? 12f : 6f, 0.05f);
-                myCameraObj.LocalPosition = (attentionCache.center.AsVector3() - myHolder.ModGameObject(false).Position) * attentionRate;
+                myCameraObj.LocalPosition = (attentionCache.center.AsVector3() - (VVector3)myHolder.transform.position) * attentionRate;
                 myCameraObj.LocalEulerAngles = new(0f, 0f, attentionCache.eulerAngle * attentionRate);
             }
 

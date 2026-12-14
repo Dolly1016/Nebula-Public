@@ -7,6 +7,7 @@
 # Document
 
 "role.impostor.doc" : "A normal impostor with no special abilities."
+"role.impostor.tips" : "・In a sabotage win, survivors do not die.<br>　The game is treated as having ended with them still alive."
 
 # Options
 

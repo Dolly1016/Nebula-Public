@@ -11,11 +11,12 @@
 "role.arsonist.ability.title" : "固有能力 "あぶない放火魔""
 "role.arsonist.ability.main" : ""
 "role.arsonist.ability.douse" : "<title>塗る</title>プレイヤーに油を塗ります。油を塗るのには少しの時間を要します。<br><b>油塗り</b>中にプレイヤーから離れてしまうと油塗りアクションは中断されます。<br>油を塗り切るとこのボタンは点火ボタンに変化します。"
+"role.arsonist.tips" : "・勝利時、火を点けられた生存者は死亡せず、生存したままゲームが終了したものとして扱われます。"
 "role.arsonist.ability.ignite" : "<title>点火</title>生存者全員に油を塗り終わると発動できます。生存者に火をつけ、勝利します。"
 
 # Options
 
-"options.role.arsonist.detail" : "生存者全員に油を塗り、発火させれば勝利します。<br>忍び寄るプレイヤーに気を付けましょう。"
+"options.role.arsonist.detail" : "生存者全員に油を塗り、点火させれば勝利します。<br>忍び寄るプレイヤーに気を付けましょう。"
 "options.role.arsonist.douseCoolDown" : "油塗りクールダウン"
 "options.role.arsonist.douseDuration" : "油塗りの所要時間"
 

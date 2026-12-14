@@ -297,8 +297,8 @@ public static class NavVerticesHelpers
             var outer = door.transform.FindChild("OuterConsole");
             if (inner && outer)
             {
-                var innerDistance = inner.ModGameObject(false).Position.Distance(player.Position);
-                var outerDistance = outer.ModGameObject(false).Position.Distance(player.Position);
+                var innerDistance = ((VVector2)inner.transform.position).Distance(player.Position);
+                var outerDistance = ((VVector2)outer.transform.position).Distance(player.Position);
                 var decon = (innerDistance < outerDistance ? inner : outer).GetComponent<DeconControl>();
                 if (decon)
                 {
@@ -472,7 +472,7 @@ public static class NavVerticesHelpers
             foreach (var door in manualDoors)
             {
                 if (door.Opening) continue;
-                var doorPos = door.ModGameObject(false).Position;
+                VVector3 doorPos = door.transform.position;
                 var distance = doorPos.Distance(currentPos);
                 if (distance > (dispMagnitude < 0.01f ? 1.1f : 0.6f)) continue;
                 var dir = (VVector2)doorPos - player.TruePosition;
@@ -489,7 +489,7 @@ public static class NavVerticesHelpers
             foreach (var door in ship.AllDoors)
             {
                 if (door.IsOpen) continue;
-                var doorPos = door.ModGameObject(false).Position;
+                VVector3 doorPos = door.transform.position;
                 var distance = doorPos.Distance(currentPos);
                 if (distance > (dispMagnitude < 0.01f ? 1.1f : 0.6f)) continue;
                 var dir = (VVector2)doorPos - player.TruePosition;
@@ -503,14 +503,14 @@ public static class NavVerticesHelpers
 
             foreach (var ladder in ship.Ladders)
             {
-                var ladderPos = ladder.ModGameObject(false).Position;
+                VVector3 ladderPos = ladder.transform.position;
                 var distance = ladderPos.Distance(currentPos);
 
                 if (distance > 0.8f) continue;
-                VVector2 dir = (VVector2)ladder.Destination.ModGameObject(false).Position - player.TruePosition;
+                VVector2 dir = (VVector2)ladder.Destination.transform.position - player.TruePosition;
 
                 //次のノードと梯子の行先はある程度近づける必要がある。
-                if (ladder.Destination.ModGameObject(false).Position.Distance(currentGoal) > 1.2f) continue;
+                if (((VVector2)ladder.Destination.transform.position).Distance(currentGoal) > 1.2f) continue;
 
                 if (VVector2.Dot(dir, velocity.Normalized) > 0.6f || (dispMagnitude < 0.01f && distance < 0.4f))
                 {
@@ -522,16 +522,16 @@ public static class NavVerticesHelpers
 
             foreach (var zipline in ziplineConsoles)
             {
-                var ziplinePos = zipline.ModGameObject(false).Position;
+                VVector3 ziplinePos = zipline.transform.position;
                 var distance = ziplinePos.Distance(currentPos);
 
                 if (distance > 3f) continue;
 
-                var topDistance = zipline.zipline.dropPositionTop.ModGameObject(false).Position.Distance(currentPos);
-                var bottomDistance = zipline.zipline.dropPositionBottom.ModGameObject(false).Position.Distance(currentPos);
+                var topDistance = ((VVector2)zipline.zipline.dropPositionTop.transform.position).Distance(currentPos);
+                var bottomDistance = ((VVector2)zipline.zipline.dropPositionBottom.transform.position).Distance(currentPos);
                 var targetTransform = topDistance > bottomDistance ? zipline.zipline.landingPositionTop : zipline.zipline.landingPositionBottom;
                 //次のノードとジップラインの行先はある程度近づける必要がある。
-                if (currentGoal.Distance(targetTransform.ModGameObject(false).Position) > 3f) continue;
+                if (currentGoal.Distance((VVector2)targetTransform.transform.position) > 3f) continue;
 
                 player.Body.velocity = VVector2.Zero;
                 yield return player.UseZipline(zipline);
@@ -544,7 +544,7 @@ public static class NavVerticesHelpers
                 else
                 {
                     var mpDir = movingPlatform.IsLeft ? VVector2.Right : VVector2.Left;
-                    if (VVector2.Dot(mpDir, velocity.Normalized) > 0.9f && movingPlatform.ModGameObject(false).Position.Distance(currentPos) < 1f)
+                    if (VVector2.Dot(mpDir, velocity.Normalized) > 0.9f && ((VVector2)movingPlatform.transform.position).Distance(currentPos) < 1f)
                     {
                         Variable<bool> done = new();
                         yield return player.UseMovingPlatform(movingPlatform, done);

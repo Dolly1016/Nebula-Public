@@ -38,6 +38,7 @@
 # Status
 
 "state.cursed" : "呪殺"
+"state.cursed.detail" : "%ROLE:DAMNED%をキルしようとして、%ROLE:DAMNED%の呪いで死亡した。"
 
 # Stats
 

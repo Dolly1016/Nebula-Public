@@ -473,6 +473,7 @@ public class BalloonConsole : NebulaSyncStandardObject{
     public int LeftStone = 5;
 
     static internal Image ConsoleSprite = SpriteLoader.FromResource("Nebula.Resources.Balloon.Console.png", 100f);
+    internal const MapObjectType SpawnType = MapObjectType.SmallOrTabletopOutOfSight;
     static internal Image ArrowSprite = SpriteLoader.FromResource("Nebula.Resources.Balloon.Arrow.png", 120f);
     public BalloonConsole(Vector2 pos) : base(pos, ZOption.Back, true, ConsoleSprite.GetSprite(), VColor.White)
     {
@@ -550,7 +551,7 @@ public class BalloonManager : AbstractModule<Virial.Game.Game>, IGameOperator
             using (RPCRouter.CreateSection("SpawnBalloonConsole"))
             {
                 var spawner = NebulaAPI.CurrentGame?.GetModule<IMapObjectSpawner>();
-                spawner?.Spawn(Whammy.NumOfMaxMinigameConsolesOption, 9f, "balloonConsole", BalloonConsole.MyTag, MapObjectType.SmallOrTabletopOutOfSight);
+                spawner?.Spawn(Whammy.NumOfMaxMinigameConsolesOption, 9f, "balloonConsole", BalloonConsole.MyTag, BalloonConsole.SpawnType);
             }
         }
     }
@@ -1247,6 +1248,7 @@ public class Whammy : DefinedSingleAbilityRoleTemplate<Whammy.Ability>, DefinedR
         new GroupConfiguration("options.role.whammy.group.balloon", [TimeLimitOption, NumOfMaxMinigameConsolesOption, NumOfMaxMinigameToBreakBalloonOption, StoneAssignmentOption], GroupConfigurationColor.ImpostorRed),
          ])
     {
+        NebulaAPI.KnowledgeBase.RegisterMapObject("balloonConsole", NebulaAPI.GUI.LocalizedTextComponent("role.whammy.mapObject.slingshot"), BalloonConsole.ConsoleSprite, BalloonConsole.SpawnType);
         //ConfigurationHolder!.Illustration = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Configurations/Effacer.png");
 
         GameActionTypes.WhammyPlacementAction = new("whammy.placement", this, isPlacementAction: true);

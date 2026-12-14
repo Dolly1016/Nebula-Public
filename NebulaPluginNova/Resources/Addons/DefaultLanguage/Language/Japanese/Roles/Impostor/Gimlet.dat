@@ -36,6 +36,7 @@
 # Status
 
 "state.drill" : "掘削"
+"state.drill.detail" : "ドリルに変身した%ROLE:GIMLET%に当たった。"
 
 # Stats
 

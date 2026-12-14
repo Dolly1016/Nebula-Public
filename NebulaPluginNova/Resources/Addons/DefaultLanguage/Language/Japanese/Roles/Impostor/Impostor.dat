@@ -7,6 +7,7 @@
 # Document
 
 "role.impostor.doc" : "特殊な能力を持たない普通のインポスターです。"
+"role.impostor.tips" : "・サボタージュ勝利の場合、生存者は死亡しません。生存したままゲームが終了したものとして扱われます。"
 
 # Options
 

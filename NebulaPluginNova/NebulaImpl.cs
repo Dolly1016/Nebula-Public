@@ -92,6 +92,7 @@ public class NebulaImpl : INebula
     Virial.Utilities.IHasher INebula.Hasher => NebulaHasher.API;
     Virial.Assignable.Assignables INebula.Assignables => Nebula.Roles.Roles.API;
     Virial.Logging.Logging INebula.Logging => LoggingImpl.API;
+    Virial.Media.KnowledgeBase INebula.KnowledgeBase => KnowledgeBaseImpl.Instance;
 
     IModuleFactory INebula.Modules => factory;
 

@@ -40,6 +40,7 @@
 # Status
 
 "state.deranged" : "幻惑死"
+"state.deranged.detail" : "%ROLE:STIRRER%の偽の緊急サボタージュを時間内に復旧できなかった。"
 
 # Stats
 

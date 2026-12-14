@@ -65,6 +65,7 @@ internal class Plague : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         }
 
         public const string MyTag = "PoisonPod";
+        internal const MapObjectType SpawnType = MapObjectType.SmallInCorner;
 
         private Nebula.Game.Statistics.MapObjectTracker? tracker;
         private GameObject consoleObject;
@@ -177,7 +178,7 @@ internal class Plague : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             if (AmongUsLLImpl.AmongUsClientInstance.AmHost)
             {
                 var spawner = NebulaAPI.CurrentGame?.GetModule<IMapObjectSpawner>();
-                spawner?.Spawn(NumOfPodsOption, 7.5f, "plaguePod", PoisonPod.MyTag, MapObjectType.SmallInCorner);
+                spawner?.Spawn(NumOfPodsOption, 7.5f, "plaguePod", PoisonPod.MyTag, PoisonPod.SpawnType);
             }
         }
 
@@ -199,6 +200,7 @@ internal class Plague : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
     private Plague() : base("plague", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [NumOfBottlesOption, BottleCapacityOption, NumOfPodsOption, VisualPodsOption, VentConfiguration, InfectDurationOption, InfectDistanceOption])
     {
+        NebulaAPI.KnowledgeBase.RegisterMapObject("plaguePod", NebulaAPI.GUI.LocalizedTextComponent("role.plague.mapObject.poisonPod"), PoisonPod.GetPlantImage, PoisonPod.SpawnType);
     }
 
 

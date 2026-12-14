@@ -11,6 +11,7 @@
 "role.arsonist.ability.title" : "Inherent Ability [Dangerous Arsonist]"
 "role.arsonist.ability.main" : ""
 "role.arsonist.ability.douse" : "<title>Douse</title>Spread oil on players. It takes a little time to spread the oil.<br>If you move away from the player <b>while spreading oil</b>, the oil spreading action is interrupted.<br>Once you finish spreading oil, this button changes to the ignite button."
+"role.arsonist.tips" : "・Upon winning, ignited survivors do not die;<br>　the game is treated as having ended with them still alive."
 "role.arsonist.ability.ignite" : "<title>Ignite</title>Can be activated after spreading oil on all survivors. Set survivors on fire and win."
 
 # Options

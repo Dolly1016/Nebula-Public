@@ -144,7 +144,10 @@ public class Dancer : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     static private IVentConfiguration VentConfiguration = NebulaAPI.Configurations.NeutralVentConfiguration("role.dancer.vent", true);
 
 
+    internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.DancerPhase;
+
     private Dancer() : base("dancer", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [NumOfSuccessfulForecastToWinOption, DanceCoolDownOption, DanceDurationOption, DanceRangeOption, ForecastDurationOption, FinalDanceOption, ShowDeahNotificationOption, ForecastedFollowingSuicideOption, VentConfiguration]/*, optionHolderPredicate: () => false*/) {
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
         ConfigurationHolder?.AddTags(ConfigurationTags.TagFunny);
     }
     
@@ -507,7 +510,7 @@ public class Dancer : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
         void ExtraWinning(PlayerCheckExtraWinEvent ev)
         {
-            if (ev.Phase != ExtraWinCheckPhase.DancerPhase) return;
+            if (ev.Phase != ExtraWinPhase) return;
 
             //タイムラグで拾い漏れがあるので、少し緩めに取る(有効な預言をうけ且つ死亡している and ダンサーの狂乱で死亡)
             if (ev.SetWinIf(ev.GameEnd == NebulaGameEnd.DancerWin && (completedDanceLooked.Contains(ev.Player) || (activeDanceLooked.Contains(ev.Player) && ev.Player.IsDead) || (ev.WinnersMask.Test(ev.Player.MyKiller) && ev.Player.PlayerState == PlayerState.Frenzied)))) ev.Recorder.AddReason(ev.Player.PlayerId, DancerDetails.Extra);

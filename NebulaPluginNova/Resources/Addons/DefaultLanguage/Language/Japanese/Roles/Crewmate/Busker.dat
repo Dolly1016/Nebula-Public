@@ -35,6 +35,7 @@
 # Status
 
 "state.pseudocide" : "偽装死"
+"state.pseudocide.detail" : "%ROLE:BUSKER%が大道芸を行っている最中か、その後復活できずに死亡した。"
 
 # Stats
 

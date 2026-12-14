@@ -63,6 +63,12 @@
 "perk.ghostLook.detail" : "During an emergency meeting,<br>you can learn the cause of death of one selected deceased."
 "perk.ghostLook.ui.title" : "Detective Report"
 
+"perk.detectiveDocument.name" : "Great Detective's Casebook"
+"perk.detectiveDocument.detail" : "Upon acquisition, you learn the role of one survivor other than yourself, chosen at random.<br>However, you do not learn whose role it is."
+"perk.detectiveDocument.ui.title" : "Great Detective's Casebook"
+"perk.detectiveDocument.ui.found" : "There seems to be a %ROLE%..."
+"perk.detectiveDocument.ui.nothing" : "There seems to be nothing more to learn."
+
 "perk.invisible.name" : "Transcendent"
 "perk.invisible.detail" : "When activated, it makes itself invisible for %D% seconds.<br>This perk can only be activated once."
 
@@ -107,3 +113,4 @@
 # Status
 
 "state.meteor" : "Meteor"
+"state.meteor.detail" : "Hit by a meteor from the perk 'Meteor Storm'."

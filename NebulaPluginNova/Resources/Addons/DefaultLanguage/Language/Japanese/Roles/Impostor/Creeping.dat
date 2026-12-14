@@ -15,6 +15,7 @@
 "role.creeping.ability.sec.shorter" : "より短い"
 "role.creeping.ability.sec.just" : "と同じ"
 "role.creeping.ability.depoison" : "<title>救急箱</title>毒を仕掛けられたプレイヤーは救急箱を使用して<b>解毒</b>できます。<br>救急箱はマップ中に1つだけ出現します。"
+"role.creeping.mapObject.firstAidKit" : "救急箱"
 "role.creeping.tips" : "・緊急会議中にも毒はプレイヤーを蝕みます。毒が回りきれば、会議中でも死亡します。<br>・救急箱の出現位置<br>　-Skeld: 医務室<br>　-MIRA HQ: 発射台 or 保管庫奥<br>　-Polus: 研究室奥 or 酸素ルーム(ボンベの部屋奥)<br>　-Airship: メインホール(左上のベッド) or 電気室左下<br>　-Fungle: スプラッシュゾーン部屋内 or 研究室左下"
 
 # Options
@@ -40,6 +41,7 @@
 # Status
 
 "state.poisoned" : "毒死"
+"state.poisoned.detail" : "%ROLE:CREEPING%が仕掛けた遅効性の毒で死亡した。"
 
 # Stats
 

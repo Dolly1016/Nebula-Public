@@ -165,6 +165,8 @@ public class PlayerAttributeImpl : IPlayerAttribute
         PlayerAttributes.VisibleThroughWall = new PlayerAttributeImpl(2, "$visibleThroughWall") { Cognizable = _ => false, Valence = PlayerAttributeValence.Negative };
         PlayerAttributes.HiddenName = new PlayerAttributeImpl(2, "$hiddenName") { Cognizable = _ => false, Valence = PlayerAttributeValence.Positive };
         PlayerAttributes.Suppressed = new PlayerAttributeImpl(13, "suppressed", "suppressed") { Valence = PlayerAttributeValence.Negative };
+        PlayerAttributes.ColorMultiplier = new PlayerAttributeImpl(2, "$colorMultiplier") { Cognizable = _ => false, Valence = PlayerAttributeValence.Neutral };
+        PlayerAttributes.ColorMultiplierImmediately = new PlayerAttributeImpl(2, "$colorMultiplierImmediately") { Cognizable = _ => false, IdenticalAttribute = PlayerAttributes.ColorMultiplier, Valence = PlayerAttributeValence.Neutral };
     }
 }
 
@@ -792,12 +794,12 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         deadBody.Reported = inVent;
         foreach (var r in deadBody.bodyRenderers.GetFastEnumerator()) r.enabled = !inVent;
 
-        var deadBodyModObj = HoldingDeadBody.ModObject;
+        var deadBodyModObj = HoldingDeadBody.VanillaDeadBody.transform;
 
         var myPos = MyControlObj.Position;
 
         VVector3 targetPosition = myPos + new VVector3(-0.1f, -0.1f);
-        VVector3 lastPosition = deadBodyModObj.Position;
+        VVector3 lastPosition = deadBodyModObj.position;
         VVector3 deadBodyPos = lastPosition;
 
         if (myPos.Distance(deadBodyPos) < 1.8f)
@@ -805,7 +807,7 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         else
             deadBodyPos = targetPosition;
         
-        deadBodyModObj.Position = deadBodyPos;
+        deadBodyModObj.position = deadBodyPos;
 
         {
             var diffSingle = deadBodyPos.Distance(lastPosition);
@@ -828,7 +830,7 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
             if (d < 0f) d = 0f;
 
             var newPos = playerPos + diff.Normalized * d;
-            deadBodyModObj.LocalPosition = newPos.AsVector3(newPos.y / 1000f);
+            deadBodyModObj.localPosition = newPos.AsVector3(newPos.y / 1000f);
         }
 
     }
@@ -984,6 +986,8 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
 
         //Size Modulator
         CalcSize(deltaTime);
+
+        CalcColorMultiplier(deltaTime);
     }
 
     public IEnumerable<(IPlayerAttribute attribute, float percentage)> GetValidAttributes()
@@ -1169,6 +1173,40 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         cachedSize = smoothPlayerSize * nonSmoothSize;
 
         PlayerScaler.transform.localScale = (smoothPlayerSize * nonSmoothSize).AsVector3(1f);
+    }
+
+    private const float ColorTransitionSpeed = 1f;
+    private Color smoothColorMultiplier = Color.white;
+    private Color colorMultiplier = Color.white;
+    private void CalcColorMultiplier(float deltaTime)
+    {
+        Color target = Color.white;
+        Color immediate = Color.white;
+        foreach (var m in timeLimitedModulators)
+        {
+            if (m is ColorModulator cm)
+            {
+                if (cm.Smooth)
+                {
+                    target.r *= cm.R;
+                    target.g *= cm.G;
+                    target.b *= cm.B;
+                }
+                else
+                {
+                    immediate.r *= cm.R;
+                    immediate.g *= cm.G;
+                    immediate.b *= cm.B;
+                }
+            }
+        }
+
+        float maxDelta = ColorTransitionSpeed * deltaTime;
+        smoothColorMultiplier.r = Mathf.MoveTowards(smoothColorMultiplier.r, target.r, maxDelta);
+        smoothColorMultiplier.g = Mathf.MoveTowards(smoothColorMultiplier.g, target.g, maxDelta);
+        smoothColorMultiplier.b = Mathf.MoveTowards(smoothColorMultiplier.b, target.b, maxDelta);
+
+        colorMultiplier = new(smoothColorMultiplier.r * immediate.r, smoothColorMultiplier.g * immediate.g, smoothColorMultiplier.b * immediate.b, 1f);
     }
 
     public float CalcAttributeVal(IPlayerAttribute attribute, bool isMultiplier = true)
@@ -1408,7 +1446,7 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
             float immadiateAlpha = immediateVisibilityCache switch { 2 => 0f, 1 => 0.25f, _ => 1f };
             alpha = Mathn.Min(immadiateAlpha, shadowHidesPlayer ? 0f : VisibilityAlpha);
             alphaIgnoresWall = VisibilityAlpha;
-            var color = new Color(1f, 1f, 1f, alpha);
+            var color = new Color(colorMultiplier.r, colorMultiplier.g, colorMultiplier.b, alpha);
 
             if (myCosmetics.currentBodySprite.BodySprite.AsBoolFast(out var bodySprite)) bodySprite.color = color;
 
@@ -1607,6 +1645,10 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
     void GamePlayer.GainSizeAttribute(Virial.Compat.Vector2 size, float duration, bool canPassMeeting, int priority, string? duplicateTag)
     {
         RpcAttrModulator.Invoke(new(PlayerId, new SizeModulator(size, duration, canPassMeeting, priority, duplicateTag), false));
+    }
+    void GamePlayer.GainColorAttribute(Virial.Color color, float duration, bool canPassMeeting, int priority, string? duplicateTag, bool immediately)
+    {
+        RpcAttrModulator.Invoke(new(PlayerId, new ColorModulator(color.R, color.G, color.B, duration, canPassMeeting, priority, duplicateTag, smooth: !immediately), false));
     }
     void GamePlayer.GainSpeedAttribute(float speedRate, float duration, bool canPassMeeting, int priority, string? duplicateTag) => RpcAttrModulator.Invoke(new(PlayerId, new SpeedModulator(speedRate, VVector2.One, true, duration, canPassMeeting, priority, duplicateTag ?? ""), false));
 
