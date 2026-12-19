@@ -518,4 +518,6 @@ public class SimpleRoleFilterConfiguration : IConfiguration, IExclusiveAssignmen
             }
         }
     }
+
+    string IConfiguration.UpdateNotification(params IEnumerable<IConfigurationHolder> holders) => "";
 }

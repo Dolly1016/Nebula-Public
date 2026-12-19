@@ -17,6 +17,7 @@ namespace Nebula.Configuration;
 public class ConfigurationsAPI : Virial.Configuration.Configurations
 {
     static public ConfigurationsAPI API { get; private set; } = new();
+    static public IConfiguration[] AllConfigurations => [.. ConfigurationHolder.AllHolders.Select(h => h.Configurations).Smooth().Distinct()];
     private Action? updateAction = null;
     internal void SetUpdateAction(Action? updateAction) => this.updateAction = updateAction;
 

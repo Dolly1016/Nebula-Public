@@ -8,10 +8,7 @@ using Virial.Media;
 using Virial.Text;
 using Virial;
 using Nebula.Modules.GUIWidget;
-using Epic.OnlineServices.Platform;
-using static Il2CppMono.Security.X509.X520;
-using Virial.Game;
-using Nebula.Dev;
+using Nebula.Roles;
 
 namespace Nebula.Configuration;
 
@@ -69,6 +66,29 @@ static internal class ConfigurationAssets
             }
         };
     }
+
+    public static void SendConfigurationNotification(IConfiguration configuration)
+    {
+        int index = Array.IndexOf(ConfigurationsAPI.AllConfigurations, configuration);
+        if (index == -1) return;
+
+        RpcConfigurationNotification.Invoke(index);
+    }
+
+    static RemoteProcess<int> RpcConfigurationNotification = new("ConfigurationNotification",
+        (message, isCalledByMe) =>
+        {
+            var configuration = ConfigurationsAPI.AllConfigurations.ElementAtOrDefault(message);
+            if (configuration == null) return;
+
+            var holders = ConfigurationHolder.AllHolders.Where(h => h.Configurations.Contains(configuration));
+            string text = configuration.UpdateNotification(holders);
+
+            if (string.IsNullOrEmpty(text)) return;
+
+            var notifier = AmongUsLLImpl.HudManagerInstance.Notifier;
+            AmongUsUtil.AddLobbyNotification(message.ToString(), text, notifier.settingsChangeColor, notifier.settingsChangeSprite);
+        });
 }
 
 internal class BoolConfigurationImpl : Virial.Configuration.BoolConfiguration
@@ -92,6 +112,11 @@ internal class BoolConfigurationImpl : Virial.Configuration.BoolConfiguration
     internal static string GetDisplayValue(bool val) => Language.Translate(val ? "options.switch.on" : "options.switch.off").Color(VColor.Lerp(VColor.White, val ? VColor.Cyan : VColor.Red, 0.65f));
     private string ValueAsDisplayString => GetDisplayValue(val.CurrentValue);
     internal override string? GetDisplayText() => Title.GetString() + ": " + ValueAsDisplayString;
+    public override string UpdateNotification(params IEnumerable<IConfigurationHolder> holders)
+    {
+        var parts = holders.Select(h => (h.RelatedAssignable?.GetRoleIconTag() ?? "") + h.Title.GetString());
+        return $"{string.Join(",", parts)}: {Title.GetString()}{Language.Translate("options.notification.set")}{ValueAsDisplayString}";
+    }
 
     internal Func<bool>? Predicate = null;
     internal override bool IsShown => Predicate?.Invoke() ?? true;
@@ -101,7 +126,11 @@ internal class BoolConfigurationImpl : Virial.Configuration.BoolConfiguration
 
     internal override bool GetValue() => val.CurrentValue;
 
-    internal override void UpdateValue(bool value) => val.CurrentValue = value;
+    internal override void UpdateValue(bool value)
+    {
+        val.CurrentValue = value;
+        ConfigurationAssets.SendConfigurationNotification(this);
+    }
     internal override void ChangeValue(bool increase, bool loopAtTerminal = true) => val.CurrentValue = !val.CurrentValue;
 }
 
@@ -120,7 +149,7 @@ internal class IntegerConfigurationImpl : Virial.Configuration.IntegerConfigurat
             ConfigurationAssets.Semicolon,
             new NoSGUIMargin(GUIAlignment.Center, new(0.1f, 0f)),
             new NoSGUIText(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsValue), new LazyTextComponent(() => ValueAsDisplayString)),
-            new GUISpinButton(GUIAlignment.Center, v => { val.ChangeValue(v, true); NebulaAPI.Configurations.RequireUpdateSettingScreen(); })
+            new GUISpinButton(GUIAlignment.Center, v => { val.ChangeValue(v, true); ConfigurationAssets.SendConfigurationNotification(this); NebulaAPI.Configurations.RequireUpdateSettingScreen(); })
             );
     }
 
@@ -132,6 +161,11 @@ internal class IntegerConfigurationImpl : Virial.Configuration.IntegerConfigurat
 
     protected virtual string ValueAsDisplayString { get => Decorator?.Invoke(val.CurrentValue) ?? val.CurrentValue.ToString(); }
     internal override string? GetDisplayText() => Title.GetString() + ": " + ValueAsDisplayString;
+    public override string UpdateNotification(params IEnumerable<IConfigurationHolder> holders)
+    {
+        var parts = holders.Select(h => (h.RelatedAssignable?.GetRoleIconTag() ?? "") + h.Title.GetString());
+        return $"{string.Join(",", parts)}: {Title.GetString()}{Language.Translate("options.notification.set")}{ValueAsDisplayString}";
+    }
     internal Func<int, string>? Decorator = null;
 
     internal Func<bool>? Predicate = null;
@@ -162,7 +196,7 @@ internal class FloatConfigurationImpl : Virial.Configuration.FloatConfiguration
             ConfigurationAssets.Semicolon,
             new NoSGUIMargin(GUIAlignment.Center, new(0.1f, 0f)),
             new NoSGUIText(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsValue), new LazyTextComponent(() => ValueAsDisplayString)),
-            new GUISpinButton(GUIAlignment.Center, v => { val.ChangeValue(v, true); NebulaAPI.Configurations.RequireUpdateSettingScreen(); })
+            new GUISpinButton(GUIAlignment.Center, v => { val.ChangeValue(v, true); ConfigurationAssets.SendConfigurationNotification(this); NebulaAPI.Configurations.RequireUpdateSettingScreen(); })
             );
     }
 
@@ -199,6 +233,11 @@ internal class FloatConfigurationImpl : Virial.Configuration.FloatConfiguration
     internal FloatConfigurationImpl SetPredicate(Func<bool>? predicate) { Predicate = predicate; return this; }
 
     internal override GUIWidgetSupplier GetEditor() => editor;
+    public override string UpdateNotification(params IEnumerable<IConfigurationHolder> holders)
+    {
+        var parts = holders.Select(h => (h.RelatedAssignable?.GetRoleIconTag() ?? "") + h.Title.GetString());
+        return $"{string.Join(",", parts)}: {Title.GetString()}{Language.Translate("options.notification.set")}{ValueAsDisplayString}";
+    }
 
     internal override float GetValue() => val.CurrentValue;
 
@@ -235,9 +274,9 @@ internal class StringConfigurationImpl : Virial.Configuration.ValueConfiguration
                 ConfigurationAssets.GetOptionTitle(Title, id),
                 new NoSGUIText(GUIAlignment.Center, GUI.API.GetAttribute(Virial.Text.AttributeAsset.OptionsFlexible), new RawTextComponent(":")),
                 new NoSGUIMargin(GUIAlignment.Center, new(0.1f, 0f)),
-                new GUIButton(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsButton), ConfigurationAssets.LeftArrow) { OnClick = _ => { val.ChangeValue(false, true); NebulaAPI.Configurations.RequireUpdateSettingScreen(); } },
+                new GUIButton(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsButton), ConfigurationAssets.LeftArrow) { OnClick = _ => { val.ChangeValue(false, true); ConfigurationAssets.SendConfigurationNotification(this); NebulaAPI.Configurations.RequireUpdateSettingScreen(); } },
                 new NoSGUIText(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsValue), new LazyTextComponent(() => ValueAsDisplayString)),
-                new GUIButton(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsButton), ConfigurationAssets.RightArrow) { OnClick = _ => { val.ChangeValue(true, true); NebulaAPI.Configurations.RequireUpdateSettingScreen(); } }
+                new GUIButton(GUIAlignment.Center, GUI.API.GetAttribute(AttributeAsset.OptionsButton), ConfigurationAssets.RightArrow) { OnClick = _ => { val.ChangeValue(true, true); ConfigurationAssets.SendConfigurationNotification(this); NebulaAPI.Configurations.RequireUpdateSettingScreen(); } }
                 );
         }
     }
@@ -289,6 +328,11 @@ internal class StringConfigurationImpl : Virial.Configuration.ValueConfiguration
     string? IConfiguration.GetDisplayText() => Title.GetString() + ": " + ValueAsDisplayString;
 
     GUIWidgetSupplier IConfiguration.GetEditor() => editor;
+    string IConfiguration.UpdateNotification(params IEnumerable<IConfigurationHolder> holders)
+    {
+        var parts = holders.Select(h => (h.RelatedAssignable?.GetRoleIconTag() ?? "") + h.Title.GetString());
+        return $"{string.Join(",", parts)}: {Title.GetString()}{Language.Translate("options.notification.set")}{ValueAsDisplayString}";
+    }
 
     int ValueConfiguration<int>.GetValue() => val.CurrentValue;
 
@@ -327,6 +371,8 @@ public class EditorConfiguration : IConfiguration
     string? IConfiguration.GetDisplayText() => shower.Invoke();
 
     GUIWidgetSupplier IConfiguration.GetEditor() => editor;
+
+    string IConfiguration.UpdateNotification(params IEnumerable<IConfigurationHolder> holders) => "";
 }
 
 public static class GroupConfigurationColor
@@ -335,6 +381,7 @@ public static class GroupConfigurationColor
     readonly static public VColor Gray = VColor.Gray.RGBMultiplied(0.76f);
     static public VColor ToDarkenColor(VColor color) => color.RGBMultiplied(0.65f);
 }
+
 public class GroupConfiguration : IConfiguration
 {
     private Func<bool> predicate;
@@ -365,4 +412,5 @@ public class GroupConfiguration : IConfiguration
         var inner = innerConfigurations.Where(c => c.IsShown).Select(c => c.GetEditor().Invoke()).ToArray();
         return inner.Length > 0 ? new NoSGUIFramedConfiguration(Title, GUI.API.VerticalHolder(GUIAlignment.Left, inner), color) : GUI.API.EmptyWidget;
     };
+    string IConfiguration.UpdateNotification(params IEnumerable<IConfigurationHolder> holders) => "";
 }
