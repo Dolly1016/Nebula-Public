@@ -12,6 +12,7 @@ using Nebula.Roles;
 
 namespace Nebula.Configuration;
 
+[NebulaRPCHolder]
 static internal class ConfigurationAssets
 {
     static internal TextComponent LeftArrow = new RawTextComponent("<<");
