@@ -1,4 +1,5 @@
 ﻿using Nebula.Modules.GUIWidget;
+using Nebula.Roles;
 using System;
 using Virial;
 using Virial.Configuration;
@@ -45,7 +46,6 @@ internal class KillCoolDownConfiguration : IRelativeCooldownConfiguration
         _ => immediateEntry.Value
     };
 
-
     bool IConfiguration.IsShown => predicate?.Invoke() ?? true;
 
     string? IConfiguration.GetDisplayText() => title.GetString() + ": " + CurrentCoolDownStr +( " (" + (this as IRelativeCooldownConfiguration).Cooldown + Language.Translate("options.sec") + ")").Color(VColor.Gray);
@@ -55,10 +55,16 @@ internal class KillCoolDownConfiguration : IRelativeCooldownConfiguration
         GUI.API.Text(GUIAlignment.Center, GUI.API.GetAttribute(Virial.Text.AttributeAsset.OptionsTitleHalf), title),
         GUI.API.RawText(GUIAlignment.Center, GUI.API.GetAttribute(Virial.Text.AttributeAsset.OptionsFlexible), ":"),
         GUI.API.HorizontalMargin(0.1f),
-        GUI.API.LocalizedButton(GUIAlignment.Center, GUI.API.GetAttribute(Virial.Text.AttributeAsset.OptionsButtonLonger), typeTranslateKeys[coolDownTypeEntry.Value], _ => { coolDownTypeEntry.ChangeValue(true, true); NebulaAPI.Configurations.RequireUpdateSettingScreen(); }),
+        GUI.API.LocalizedButton(GUIAlignment.Center, GUI.API.GetAttribute(Virial.Text.AttributeAsset.OptionsButtonLonger), typeTranslateKeys[coolDownTypeEntry.Value], _ => { coolDownTypeEntry.ChangeValue(true, true); ConfigurationAssets.SendConfigurationNotification(this); NebulaAPI.Configurations.RequireUpdateSettingScreen(); }),
         GUI.API.HorizontalMargin(0.2f),
         GUI.API.RawText(GUIAlignment.Center, GUI.API.GetAttribute(Virial.Text.AttributeAsset.OptionsValueShorter), CurrentCoolDownStr),
-        GUI.API.SpinButton(GUIAlignment.Center, v => { CurrentEntry.ChangeValue(v, true); NebulaAPI.Configurations.RequireUpdateSettingScreen(); })
+        GUI.API.SpinButton(GUIAlignment.Center, v => { CurrentEntry.ChangeValue(v, true); ConfigurationAssets.SendConfigurationNotification(this); NebulaAPI.Configurations.RequireUpdateSettingScreen(); })
     );
     
+    string IConfiguration.UpdateNotification(params IEnumerable<IConfigurationHolder> holders)
+    {
+        var parts = holders.Select(h => (h.RelatedAssignable?.GetRoleIconTag() ?? "") + h.Title.GetString());
+        string value = (this as IRelativeCooldownConfiguration).Cooldown.ToString() + CurrentCoolDownStr + $" ( {typeTranslateKeys[coolDownTypeEntry.Value]})";
+        return $"{string.Join(",", parts)}: {title.GetString()}{Language.Translate("options.notification.set")}{value}";
+    }
 }

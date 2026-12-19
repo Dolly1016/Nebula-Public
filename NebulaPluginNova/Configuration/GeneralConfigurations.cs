@@ -52,7 +52,7 @@ public static class GeneralConfigurations
     }
 
     static private GroupConfiguration Group(string id, params IEnumerable<IConfiguration> configurations) => new GroupConfiguration(id, configurations, GroupConfigurationColor.Gray);
-    
+
 
     static public GameModeDefinition CurrentGameMode => GameModes.GetGameMode(GameModeOption.GetValue());
     static public IntegerConfiguration GameModeOption = NebulaAPI.Configurations.Configuration("options.gamemode", Helpers.Sequential(GameModes.AllGameModes.Count()), 0);

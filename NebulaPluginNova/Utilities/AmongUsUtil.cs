@@ -10,6 +10,7 @@ using Nebula.Patches;
 using Virial;
 using Virial.Game;
 using Virial.Text;
+using static Rewired.Platforms.Custom.CustomPlatformUnifiedKeyboardSource.KeyPropertyMap;
 
 namespace Nebula.Utilities;
 
@@ -656,16 +657,22 @@ public static class AmongUsUtil
         AmongUsLLImpl.ShipStatusInstance.EmergencyCooldown = coolDown;
     }
 
-    public static void AddLobbyNotification(string message,UnityEngine.Color? color, Sprite? sprite = null,bool playSound = true)
+    private static string lastMessageKey = "";
+    public static void AddLobbyNotification(string key, string message,UnityEngine.Color? color, Sprite? sprite = null, bool playSound = true)
     {
-        var notifier = HudManager.Instance.Notifier;
+        var notifier = AmongUsLLImpl.HudManagerInstance.Notifier;
 
-        LobbyNotificationMessage newMessage = GameObject.Instantiate<LobbyNotificationMessage>(notifier.notificationMessageOrigin, Vector3.zero, Quaternion.identity, notifier.transform);
-        newMessage.transform.localPosition = new Vector3(0f, 0f, -2f);
-        newMessage.SetUp(message, sprite ?? notifier.settingsChangeSprite, color ?? notifier.settingsChangeColor, (Il2CppSystem.Action)(()=> notifier.OnMessageDestroy(newMessage)));
-        notifier.ShiftMessages();
-        notifier.AddMessageToQueue(newMessage);
-
+        if (lastMessageKey == key && notifier.activeMessages.Count > 0)
+            notifier.activeMessages[^1].UpdateMessage(message);
+        else 
+        {
+            lastMessageKey = key;
+            LobbyNotificationMessage newMessage = UnityEngine.Object.Instantiate(notifier.notificationMessageOrigin, Vector3.zero, Quaternion.identity, notifier.transform);
+            newMessage.transform.localPosition = new Vector3(0f, 0f, -2f);
+            newMessage.SetUp(message, sprite ?? notifier.settingsChangeSprite, color ?? notifier.settingsChangeColor, (Il2CppSystem.Action)(() => notifier.OnMessageDestroy(newMessage)));
+            notifier.ShiftMessages();
+            notifier.AddMessageToQueue(newMessage);
+        }
 
         if (playSound) AmongUsLLImpl.SoundManagerInstance.PlaySoundImmediate(notifier.settingsChangeSound, false, 1f, 1f, null);
     }
@@ -882,10 +889,10 @@ public static class AmongUsUtil
         }
     }
 
-    public static RemoteProcess<string> RpcLobbyNotification = new("LobbyGearNotification", (message, _) =>
+    public static RemoteProcess<(string, string)> RpcLobbyNotification = new("LobbyGearNotification", (message, _) =>
     {
         var notifier = HudManager.Instance.Notifier;
-        AmongUsUtil.AddLobbyNotification(message, notifier.settingsChangeColor, notifier.settingsChangeSprite);
+        AmongUsUtil.AddLobbyNotification(message.Item1, message.Item2, notifier.settingsChangeColor, notifier.settingsChangeSprite);
     });
 }
 
