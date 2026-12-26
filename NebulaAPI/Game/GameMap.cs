@@ -57,12 +57,12 @@ public interface GameMap : ILifespan
     Virial.Compat.Vector2 EmergencyButtonPosition { get; }
 
     /// <summary>
-    /// 現在のマップでの視野の最小広さを返します。
+    /// 現在のマップでの視界の最小の広さを返します。
     /// </summary>
     float ShipMinLightRadius { get; }
 
     /// <summary>
-    /// 現在のマップでの視野の最大広さを返します。
+    /// 現在のマップでの視界の最大の広さを返します。
     /// </summary>
     float ShipMaxLightRadius { get; }
 

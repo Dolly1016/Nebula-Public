@@ -155,7 +155,17 @@ static internal class AirshipModification
 
         if (GeneralConfigurations.AirshipSecurityDeckDoorOption.Value) additionalDoors.Add(GenerateExtraDoor(false, new(7.09f, -13.8182f, -0.005f), Vector3.one, SystemTypes.Security, 21)); //セキュ展望
         if (GeneralConfigurations.AirshipSecurityKitchenDoorOption.Value) additionalDoors.Add(GenerateExtraDoor(true, new(4.4975f, -12.0855f, 1f), Vector3.one, SystemTypes.Security, 22)); //セキュ左
+        if (GeneralConfigurations.AirshipSecurityElecDoorOption.Value)
+        {
+            additionalDoors.Add(GenerateExtraDoor(true, new(9.4955f, -10.1808f, 1f), Vector3.one, SystemTypes.Security, 36)); //セキュ右
+            ExtendSecurityRightWall();
+        }
         if (GeneralConfigurations.AirshipMeetingDoorOption.Value) additionalDoors.Add(GenerateExtraDoor(true, new(14.595f, 15.302f, 0.2f), Vector3.one, SystemTypes.MeetingRoom, 23)); //ミーティング右
+        if (GeneralConfigurations.AirshipMeetingLeftDoorOption.Value)
+        {
+            additionalDoors.Add(GenerateExtraDoor(true, new(7.6195f, 15.008f, 0.2f), Vector3.one, SystemTypes.MeetingRoom, 35)); //ミーティング左
+            ExtendMeetingLeftWall();
+        }
         if (GeneralConfigurations.AirshipLoungeDoorOption.Value) additionalDoors.Add(GenerateExtraDoor(true, new(27.79f, 5.572f, 0.2f), new(1.04f, 1f, 1f), SystemTypes.Lounge, 24)); //ラウンジ中
         if (GeneralConfigurations.AirshipLoungeStorageDoorOption.Value) additionalDoors.Add(GenerateExtraDoor(false, new(33.8289f, 4.1328f, 0.09f), Vector3.one, SystemTypes.Lounge, 25)); //ラウンジ下
         if (GeneralConfigurations.AirshipVentilationDoorOption.Value)
@@ -179,8 +189,8 @@ static internal class AirshipModification
             if (GeneralConfigurations.AirshipShowerDoorOption.Value) mapRooms.Add(AddDoorSabotageButton("Showers", SystemTypes.Showers, new(1.87f, 0.43f, -1f)));
             if (GeneralConfigurations.AirshipLoungeStorageDoorOption.Value || GeneralConfigurations.AirshipLoungeDoorOption.Value) mapRooms.Add(AddDoorSabotageButton("Lounge", SystemTypes.Lounge, new(2.7f, 0.6f, -1f)));
             if (GeneralConfigurations.AirshipVentilationDoorOption.Value) mapRooms.Add(AddDoorSabotageButton("Ventilation", SystemTypes.Ventilation, new(2.5f, 0f, -1f)));
-            if (GeneralConfigurations.AirshipMeetingDoorOption.Value) mapRooms.Add(AddDoorSabotageButton("MeetingRoom", SystemTypes.MeetingRoom, new(1f, 1.8f, -1f)));
-            if (GeneralConfigurations.AirshipSecurityDeckDoorOption.Value || GeneralConfigurations.AirshipSecurityKitchenDoorOption.Value) mapRooms.Add(AddDoorSabotageButton("Security", SystemTypes.Security, new(0f, -1.6f, -1f)));
+            if (GeneralConfigurations.AirshipMeetingDoorOption.Value || GeneralConfigurations.AirshipMeetingLeftDoorOption.Value) mapRooms.Add(AddDoorSabotageButton("MeetingRoom", SystemTypes.MeetingRoom, new(1f, 1.8f, -1f)));
+            if (GeneralConfigurations.AirshipSecurityDeckDoorOption.Value || GeneralConfigurations.AirshipSecurityKitchenDoorOption.Value || GeneralConfigurations.AirshipSecurityElecDoorOption.Value) mapRooms.Add(AddDoorSabotageButton("Security", SystemTypes.Security, new(0f, -1.6f, -1f)));
             if (mapRooms.Count > 0) MapBehaviour.Instance.infectedOverlay.rooms = MapBehaviour.Instance.infectedOverlay.rooms.Concat(mapRooms).ToArray();
         }, NebulaAPI.CurrentGame!, 200);
 
@@ -240,6 +250,35 @@ static internal class AirshipModification
     {
         if (doors.Count == 0) return;
         ShipStatus.Instance.AllDoors = new(ShipStatus.Instance.AllDoors.ToArray().Concat(doors).ToArray());
+    }
+
+    static private SpriteLoader meetingDoorWallSprite = SpriteLoader.FromResource("Nebula.Resources.AirshipMeetingDoorWall.png", 100f);
+    static private SpriteLoader securityDoorWallSprite = SpriteLoader.FromResource("Nebula.Resources.AirshipSecurityDoorWall.png", 100f);
+
+    //ドアより手前に重ねる
+    static private void AddDoorWall(SpriteLoader sprite, Vector3 position)
+    {
+        var renderer = UnityHelper.CreateObject<SpriteRenderer>("DoorWall", ShipModification.ReverseScaler, position, LayerExpansion.GetShipLayer());
+        renderer.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
+        renderer.sprite = sprite.GetSprite();
+    }
+
+    static private void ExtendSecurityRightWall()
+    {
+        AddDoorWall(securityDoorWallSprite, new(9.506f, -10.1423f, 0.99f));
+
+        ShipModification.AddModWall([new(9.62f, -10.032f), new(9.72f, -10.032f), new(9.72f, -7.82f)]);
+        ShipModification.AddModWall([new(9.34f, -10.935f), new(9.27f, -10.935f), new(9.27f, -13.108f), new(9.34f, -13.108f)]);
+        ShipModification.AddModShadow([new(9.325f, -9.176f), new(9.325f, -9.39f), new(9.665f, -9.39f), new(9.665f, -7.139f)]);
+        ShipModification.AddModShadow([new(9.388f, -10.952f), new(9.317f, -10.952f), new(9.317f, -13.13f), new(9.388f, -13.13f)]);
+    }
+
+    static private void ExtendMeetingLeftWall()
+    {
+        AddDoorWall(meetingDoorWallSprite, new(7.623f, 15.5435f, 0.19f));
+
+        ShipModification.AddModWall([new(7.39f, 15.66f), new(7.39f, 15.195f), new(7.85f, 15.195f), new(7.85f, 15.66f)]);
+        ShipModification.AddModShadow([new(7.4525f, 16.99f), new(7.4525f, 15.837f), new(7.8f, 15.837f), new(7.8f, 16.99f)]);
     }
 
     static private SpriteLoader customMeetingSideSprite = SpriteLoader.FromResource("Nebula.Resources.AirshipCustomMeeting.png", 100f);

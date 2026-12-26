@@ -80,12 +80,12 @@ public interface Game : IModuleContainer, ILifespan, IArchivedGame
     Virial.Utilities.TimeMoment CurrentTime { get; }
 
     /// <summary>
-    /// 画面の現在の拡大率を取得します。
+    /// 表示範囲の現在の倍率を取得します。
     /// </summary>
     float ScreenRate { get; }
 
     /// <summary>
-    /// 画面の現在の目標拡大率を取得します。
+    /// 表示範囲の現在の目標倍率を取得します。
     /// </summary>
     float ScreenGoalRate { get; }
 }

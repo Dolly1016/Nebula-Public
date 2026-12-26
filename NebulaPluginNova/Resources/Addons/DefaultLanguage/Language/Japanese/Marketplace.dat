@@ -10,6 +10,8 @@
 "marketplace.ui.marketplace.activated.cosmetics" : "コスチュームの読み込みを開始します。"
 "marketplace.ui.marketplace.inactivated" : "コンテンツは再起動時に削除されます。"
 "marketplace.ui.marketplace.autoUpdate" : "自動更新"
+"marketplace.ui.marketplace.skipLoading" : "この構成で読込スキップ"
+"marketplace.ui.marketplace.skipLoading.skipped" : "次回の起動時から読み込みをスキップします。"
 "marketplace.ui.edit.fetch" : "お待ちください..."
 "marketplace.ui.edit.fetch.error" : "情報の取得に失敗しました。"
 "marketplace.ui.edit.wait" : "情報を更新しています..."

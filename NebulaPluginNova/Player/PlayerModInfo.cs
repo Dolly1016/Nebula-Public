@@ -453,8 +453,8 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
             MyControl.RawSetColor(newOutfit.ColorId);
             //MyControl.RawSetName(newOutfit.PlayerName);
             MyControl.RawSetHat(newOutfit.HatId, newOutfit.ColorId);
-            MyControl.RawSetSkin(newOutfit.SkinId, newOutfit.ColorId);
             MyControl.RawSetVisor(newOutfit.VisorId, newOutfit.ColorId);
+            MyLayer.SetSkinWithAnimation(MyPhysics.Animations, newOutfit.SkinId, newOutfit.ColorId, () => MyControl.inMovingPlat);
             MyControl.RawSetPet(newOutfit.PetId, newOutfit.ColorId);
             MyControl.RawSetColor(newOutfit.ColorId);
 
@@ -542,10 +542,14 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         return DefaultOutfit;
     }
 
+    internal string VisibleOutfitName => GetVisibleOutfitName(CurrentOutfit);
+    private string GetVisibleOutfitName(OutfitCandidate outfit) =>
+        outfit.Outfit.CanSeeNameForKiller && (GamePlayer.LocalPlayer?.IsKiller ?? false) ? GetVisibleOutfitName(GetOutfit(outfit.Priority - 1)) : outfit.Outfit.outfit.PlayerName;
+
     public void UpdateNameText(TextMeshProHandler nameText, bool onMeeting = false, bool showDefaultName = false)
     {
         var currentOutfit = CurrentOutfit;
-        var outfitName = currentOutfit.Outfit.outfit.PlayerName;
+        var outfitName = GetVisibleOutfitName(currentOutfit);
         var text = onMeeting ? DefaultName : outfitName;
 
         var canSeeAllInfo = NebulaGameManager.Instance?.CanSeeAllInfo ?? false;
@@ -1499,8 +1503,16 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         if (MyPhysics.FlipX != flipX)
         {
             MyPhysics.FlipX = flipX;
-            if (MyAnimations.Animations.IsPlayingRunAnimation()) MyAnimations.Animations.PlayRunAnimation();
-            else if (MyAnimations.Animator.GetCurrentAnimation() == MyAnimations.Group.IdleAnim) MyAnimations.Animations.PlayIdleAnimation();
+            if (MyAnimations.Animations.IsPlayingRunAnimation())
+            {
+                MyAnimations.Animations.PlayRunAnimation();
+                MyLayer.AnimateSkinRun();
+            }
+            else if (MyAnimations.Animator.GetCurrentAnimation() == MyAnimations.Group.IdleAnim)
+            {
+                MyAnimations.Animations.PlayIdleAnimation();
+                MyLayer.AnimateSkinIdle();
+            }
         }
     }
 

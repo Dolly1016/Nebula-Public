@@ -1,0 +1,16 @@
+{
+	"Contents" : [
+		{
+			"TranslationKey" : "options.map.silentOnlyObstructedDoors.detail",
+			"IsVariable" : True
+		},
+		{
+			"Image" : "Images.SilentOnlyObstructedDoor.png",
+			"Width" : 2.0
+		},
+		{
+			"TranslationKey" : "options.map.silentOnlyObstructedDoors.detail.example",
+			"IsVariable" : True
+		}
+	]
+}

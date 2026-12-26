@@ -257,7 +257,7 @@ public class Marionette : DefinedSingleAbilityRoleTemplate<Marionette.Ability>, 
                 swapButton = NebulaAPI.Modules.AbilityButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.SecondaryAbility, "marionette.swap",
                     SwapCoolDownOption, "swap", swapButtonSprite,
                     null, _ => (this as IDecoyController).DecoyIsActive).BindSubKey(Virial.Compat.VirtualKeyInput.AidAction, "marionette.switch").SetAsUsurpableButton(this);
-                swapButton.Availability = (button) => (MyPlayer.CanMove || HudManager.Instance.PlayerCam.Target == (this as IDecoyController).CamBehaviour) && (!MyPlayer.VanillaPlayer.inVent && !MyPlayer.VanillaPlayer.onLadder && !MyPlayer.VanillaPlayer.inMovingPlat && !MyPlayer.IsBlown);
+                swapButton.Availability = (button) => MyPlayer.VanillaPlayer.moveable && !MyPlayer.IsDived && (MyPlayer.CanMove || HudManager.Instance.PlayerCam.Target == (this as IDecoyController).CamBehaviour);
                 swapButton.OnClick = (button) =>
                 {
                     StatsSwapDistance.Progress(((Vector2)MyPlayer.VanillaPlayer.transform.localPosition).Distance((this as IDecoyController).DecoyPosition));
@@ -331,6 +331,9 @@ public class Marionette : DefinedSingleAbilityRoleTemplate<Marionette.Ability>, 
         [Local]
         void OnDead(PlayerDieEvent ev)
         {
+            var decoyCam = (this as IDecoyController).CamBehaviour;
+            if (decoyCam.AsBoolFast() && AmongUsUtil.CurrentCamTarget == decoyCam) AmongUsUtil.SetCamTarget();
+
             if (acTokenAnother != null && (MyPlayer.PlayerState == PlayerState.Guessed || MyPlayer.PlayerState == PlayerState.Exiled)) acTokenAnother.Value.isCleared |= acTokenAnother.Value.triggered;
         }
 

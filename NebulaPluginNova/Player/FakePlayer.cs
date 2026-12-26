@@ -617,27 +617,13 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
 
         //PlayerControl.SetOutfit
         //cosmetics.SetName(outfit.PlayerName);
-        cosmetics.nameText.text = outfit.PlayerName; //SetNameメソッドは空白の場合に別のテキストが入ってしまうため使えない
+        cosmetics.nameText.text = outfitDef.CanSeeNameForKiller ? visualPlayer.Unbox().VisibleOutfitName : outfit.PlayerName; //SetNameメソッドは空白の場合に別のテキストが入ってしまうため使えない
         cosmetics.SetNameMask(true);
         cosmetics.SetColor(outfit.ColorId);
         cosmetics.SetHat(outfit.HatId, outfit.ColorId);
         cosmetics.SetNamePosition(new Vector3(0f, string.IsNullOrEmpty(outfit.HatId) ? 0.8f : 1f, -0.5f));
-        cosmetics.SetSkin(outfit.SkinId, outfit.ColorId, (Il2CppSystem.Action)(() =>
-        {
-            if (animations.IsPlayingSpawnAnimation()) cosmetics.AnimateSkinSpawn(animations.Time);
-            ShipStatus instance = AmongUsLLImpl.ShipStatusInstance;
-            if (instance.AsBoolFast() && instance.Type == ShipStatus.MapType.Fungle)
-            {
-                if (vanilla_inMovingPlat) cosmetics.AnimateSkinJump();
-                if (animations.IsPlayingClimbAnimation())
-                {
-                    bool flag = body.velocity.y <= 0f;
-                    animations.PlayClimbAnimation(flag);
-                    cosmetics.AnimateClimb(flag);
-                }
-            }
-        }));
         cosmetics.SetVisor(outfit.VisorId, outfit.ColorId);
+        cosmetics.SetSkinWithAnimation(animations, outfit.SkinId, outfit.ColorId, () => vanilla_inMovingPlat);
 
         foreach (var r in additionalRenderers) if (r.AsBoolFast()) r.material = cosmetics.currentBodySprite.BodySprite.sharedMaterial;
 

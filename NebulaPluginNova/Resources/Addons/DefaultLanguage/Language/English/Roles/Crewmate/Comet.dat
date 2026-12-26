@@ -19,7 +19,8 @@
 "options.role.comet.blazeSpeed" : "Blaze Speed"
 "options.role.comet.blazeDuration" : "Blaze Duration"
 "options.role.comet.blazeVisionRate" : "Blaze Vision Rate"
-"options.role.comet.blazeScreenRate" : "Blaze Screen Rate"
+"options.role.comet.blazeScreenRate" : "Blaze Display Range Rate"
+"options.role.comet.affectedByBlackout" : "Vision Reduced by Blackouts"
 
 # Game
 

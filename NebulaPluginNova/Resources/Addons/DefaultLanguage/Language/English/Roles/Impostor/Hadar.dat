@@ -9,7 +9,7 @@
 
 "role.hadar.doc" : "An impostor who can move by diving underground."
 "role.hadar.ability.title" : "Inherent Ability [The Gophers Are Here!]"
-"role.hadar.ability.main" : "Dive underground and move freely. While underground, your field of view is very narrow and faint.<br>While moving underground, the location of nearby players is notified periodically."
+"role.hadar.ability.main" : "Dive underground and move freely. While underground, your vision is very narrow and faint.<br>While moving underground, the location of nearby players is notified periodically."
 "role.hadar.ability.dive" : "<title>Dive</title>Dive underground."
 "role.hadar.ability.gush" : "<title>Gush</title>Escape to the ground."
 "role.hadar.ability.gush.vent" : "<title>Gush</title><var>Escape to the ground from a nearby vent.</var>"

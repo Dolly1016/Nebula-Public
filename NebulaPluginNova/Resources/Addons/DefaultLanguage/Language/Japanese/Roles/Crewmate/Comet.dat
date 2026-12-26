@@ -19,8 +19,8 @@
 "options.role.comet.blazeSpeed" : "透明化中の移動速度"
 "options.role.comet.blazeDuration" : "透明化効果時間"
 "options.role.comet.blazeVisionRate" : "透明化中の視界倍率"
-"options.role.comet.blazeScreenRate" : "透明化中の画面倍率"
-"options.role.comet.affectedByBlackout" : "停電による視野縮小"
+"options.role.comet.blazeScreenRate" : "透明化中の表示範囲倍率"
+"options.role.comet.affectedByBlackout" : "停電による視界縮小"
 
 # Game
 

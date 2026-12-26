@@ -159,6 +159,15 @@ file static class GameStartNotification
 [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
 public class GameStartManagerBeginGame
 {
+    static internal bool SpawnDummies()
+    {
+        if (GeneralConfigurations.CurrentGameMode != GameModes.FreePlay || PlayerControl.AllPlayerControls.Count != 1) return false;
+
+        int num = GeneralConfigurations.NumOfDummiesOption;
+        for (int n = 0; n < num; n++) AmongUsUtil.SpawnDummy();
+        return num > 0;
+    }
+
     public static bool Prefix(GameStartManager __instance)
     {
         if (!GameStartManagerUpdatePatch.LastChecked) return false;
@@ -166,15 +175,7 @@ public class GameStartManagerBeginGame
         if (AmongUsLLImpl.AmongUsClientInstance.AmHost)
         {
 
-            if (GeneralConfigurations.CurrentGameMode == GameModes.FreePlay && PlayerControl.AllPlayerControls.Count == 1)
-            {
-                if (PlayerControl.AllPlayerControls.Count == 1)
-                {
-                    int num = GeneralConfigurations.NumOfDummiesOption;
-
-                    for (int n = 0; n < num; n++) AmongUsUtil.SpawnDummy();
-                }
-            }
+            SpawnDummies();
 
             Certification.RequireHandshake();
             GameOperatorManager.Instance?.Run<LobbyCountdownStartHostEvent>(new(NebulaGameManager.Instance!.GameParameter));
@@ -628,6 +629,7 @@ public class GlobalCosMismatchShowerPatch
             }
         }
         __instance.StartCoroutine(CoUpdate().WrapToIl2Cpp());
+        __instance.StartCoroutine(MoreCosmic.CoShareMyCostumes().WrapToIl2Cpp());
 
         //ロビーで見せたいピックアップチュートリアル
         Tutorial.ShowTutorial(

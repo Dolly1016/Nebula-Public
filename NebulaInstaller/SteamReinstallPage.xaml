@@ -1,0 +1,18 @@
+﻿<Page x:Class="NebulaInstaller.SteamReinstallPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:NebulaInstaller"
+      mc:Ignorable="d" 
+      d:DesignHeight="320" d:DesignWidth="620"
+      Title="SteamReinstallPage">
+
+    <Grid>
+        <TextBlock HorizontalAlignment="Left" Margin="20,20,20,0" TextWrapping="Wrap" VerticalAlignment="Top" Text="SteamでAmong Usをダウンロードしています。終わると自動で次に進みます。&#10;&#10;※ Steamで何も始まらない場合は、ライブラリのAmong Usを右クリックし、[プロパティ]→[インストール済みファイル]→[ゲームファイルの整合性を確認]を押してください。"/>
+        <TextBlock x:Name="MovedPathText" Margin="20,0,20,85" TextWrapping="Wrap" VerticalAlignment="Bottom" Foreground="#606060"/>
+        <ProgressBar Margin="20,0,20,60" Height="12" VerticalAlignment="Bottom" IsIndeterminate="True"/>
+        <Button Content="Steamをもう一度呼び出す" Margin="0,0,20,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="150" Click="ClickCallSteam"/>
+        <Button Content="中止して元に戻す" Margin="0,0,180,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="110" Click="ClickCancel"/>
+    </Grid>
+</Page>

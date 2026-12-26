@@ -17,6 +17,7 @@
 
 "ui.update.waitFinishing" : "バージョン変更中です..."
 "ui.update.finishUpdate" : "処理が完了しました！<br>ゲームを再起動してください。"
+"ui.update.failed" : "ダウンロードに失敗しました。<br>時間をおいてもう一度お試しください。"
 "ui.update.autoUpdate" : "自動更新が有効になりました。"
 "ui.version.copied" : "バージョンテキストをコピーしました。"
 "ui.migration.title" : "データ引継"
@@ -74,6 +75,7 @@
 "installationStatus.nos" : "NoS"
 "installationStatus.notInstalled" : "未導入"
 "installationStatus.scriptNotLoaded" : "スクリプト未読込"
+"installationStatus.update" : "アップデート"
 
 # Versions
 

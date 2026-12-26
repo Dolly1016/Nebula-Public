@@ -48,6 +48,7 @@ public class LightPatch
         var info = GamePlayer.LocalPlayer;
         var modinfo = info?.Unbox();
         bool crewmateVision = Nebula.Roles.Impostor.ImpostorVisionSwitcher.UsingCrewmateVision;
+        if (player.Role.AsBoolFast()) player.Role.AffectedByLightAffectors = crewmateVision || !player.Role.IsImpostor;
         bool hasImpostorVision = !crewmateVision && (modinfo?.Role.HasImpostorVision ?? false);
         bool ignoreBlackOut = (!crewmateVision && (modinfo?.Role.IgnoreBlackout ?? true)) || (info?.AllAbilities.Any(a => a.IgnoreBlackout) ?? false);
 

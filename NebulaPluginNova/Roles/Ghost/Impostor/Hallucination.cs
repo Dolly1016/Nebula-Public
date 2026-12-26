@@ -69,7 +69,7 @@ public class Hallucination : DefinedGhostRoleTemplate, DefinedGhostRole
             display.UpdateFromPlayerOutfit(outfit, false, true);
             display.Cosmetics.nameText.gameObject.SetActive(true);
             display.Cosmetics.nameText.transform.parent.localPosition = new(0f, 1f, -0.5f);
-            display.Cosmetics.nameText.text = outfit.PlayerName;
+            display.Cosmetics.nameText.text = originalPlayer.Unbox().VisibleOutfitName;
         }
 
         void OnOutfitChanged(PlayerOutfitChangeEvent ev)
@@ -140,7 +140,7 @@ public class Hallucination : DefinedGhostRoleTemplate, DefinedGhostRole
 
                 if (movement.Magnitude > 0f)
                 {
-                    if (!display.Animations.IsPlayingRunAnimation() || lastFlipX != display.Cosmetics.FlipX)
+                    if (!display.Animations.IsPlayingRunAnimation() || lastFlipX != display.Cosmetics.FlipX || !display.Cosmetics.IsSkinPlayingRunAnim())
                     {
                         display.Animations.PlayRunAnimation();
                         display.Cosmetics.AnimateSkinRun();

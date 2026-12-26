@@ -175,12 +175,12 @@ public static class PlayerAttributes
     static public IPlayerAttribute FlipXY { get; internal set; }
 
     /// <summary>
-    /// 画面拡大/縮小効果を表します。
+    /// 表示範囲拡大/縮小効果を表します。
     /// </summary>
     static public IPlayerAttribute ScreenSize { get; internal set; }
 
     /// <summary>
-    /// 視野拡大/縮小効果を表します。
+    /// 視界拡大/縮小効果を表します。
     /// </summary>
     static public IPlayerAttribute Eyesight { get; internal set; }
 
@@ -288,6 +288,7 @@ public static class OutfitPriority
     public const int Morph = 50;
     public const int FakeSpecialOutfit = 70;
     public const int TransformedThrethold = 75;
+    public const int MushroomMixup = 90;
     public const int Camouflage = 100;
 }
 public record OutfitTag {
@@ -323,6 +324,10 @@ public class OutfitDefinition
     internal NetworkedPlayerInfo.PlayerOutfit outfit { get; private init; }
     public string? HatArgument { get; internal set; } = null;
     public string? VisorArgument { get; internal set; } = null;
+    /// <summary>
+    /// trueの場合、キラーにはこの見た目の名前の代わりに、1つ下の優先度の見た目の名前が見えます。
+    /// </summary>
+    public bool CanSeeNameForKiller { get; init; } = false;
 
     internal OutfitDefinition(OutfitId id, NetworkedPlayerInfo.PlayerOutfit outfit, OutfitTag[] outfitTags)
     {
@@ -348,6 +353,7 @@ public class OutfitDefinition
         outfit.ColorId = overriddenColor ?? original.outfit.ColorId;
         outfit.NamePlateId = overriddenNameplate ?? original.outfit.NamePlateId;
         OutfitTags = [];
+        CanSeeNameForKiller = original.CanSeeNameForKiller;
         Id = keepOutfitId ? original.Id : new(-1, -1);
     }
 }

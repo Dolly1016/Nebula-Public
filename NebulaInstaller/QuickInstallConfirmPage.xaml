@@ -20,7 +20,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="コピー元" Margin="0,0,20,8"/>
+            <TextBlock Grid.Row="0" Grid.Column="0" x:Name="VanillaLabel" Text="コピー元" Margin="0,0,20,8"/>
             <TextBlock Grid.Row="0" Grid.Column="1" x:Name="VanillaPathText" TextWrapping="Wrap" Margin="0,0,0,8"/>
             <TextBlock Grid.Row="1" Grid.Column="0" Text="インストール先" Margin="0,0,20,8"/>
             <TextBlock Grid.Row="1" Grid.Column="1" x:Name="InstallToPathText" TextWrapping="Wrap" Margin="0,0,0,8"/>

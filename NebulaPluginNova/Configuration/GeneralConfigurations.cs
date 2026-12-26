@@ -54,7 +54,7 @@ public static class GeneralConfigurations
     static private GroupConfiguration Group(string id, params IEnumerable<IConfiguration> configurations) => new GroupConfiguration(id, configurations, GroupConfigurationColor.Gray);
     
 
-    static public GameModeDefinition CurrentGameMode => GameModes.GetGameMode(GameModeOption.GetValue());
+    static public GameModeDefinition CurrentGameMode => Patches.TitleFreePlay.IsActive ? GameModes.FreePlay : GameModes.GetGameMode(GameModeOption.GetValue());
     static public IntegerConfiguration GameModeOption = NebulaAPI.Configurations.Configuration("options.gamemode", Helpers.Sequential(GameModes.AllGameModes.Count()), 0);
 
     private const string OptionValueNonCrew = "options.switch.nonCrewmate";
@@ -116,6 +116,8 @@ public static class GeneralConfigurations
     static internal IConfiguration SpawnCandidateFilterOption = NebulaAPI.Configurations.Configuration(() => null, () => NebulaAPI.GUI.LocalizedButton(Virial.Media.GUIAlignment.Center, NebulaAPI.GUI.GetAttribute(Virial.Text.AttributeAsset.OptionsTitleHalf), "options.map.spawnCandidatesFilter", _ => OpenCandidatesFilter(null)),() => SpawnMethodOption.GetValue() > 0);
     static internal BoolConfiguration SilentVentOption = NebulaAPI.Configurations.Configuration("options.map.silentVents", false);
     static internal BoolConfiguration SilentDoorOption = NebulaAPI.Configurations.Configuration("options.map.silentDoors", false);
+    static internal ValueConfiguration<int> SilentDoorAppearanceOption = NebulaAPI.Configurations.Configuration("options.map.silentDoorAppearance", ["options.map.silentDoorAppearance.closed", "options.map.silentDoorAppearance.mist"], 1, () => SilentDoorOption);
+    static internal BoolConfiguration SilentOnlyObstructedDoorOption = NebulaAPI.Configurations.Configuration("options.map.silentOnlyObstructedDoors", true, () => SilentDoorOption && SilentDoorAppearanceOption.GetValue() == 1);
     static internal ValueConfiguration<int> CanOpenMapWhileUsingUtilityOption = NebulaAPI.Configurations.Configuration("options.map.canOpenMapWhileUsingUtility", ["options.switch.off", "options.switch.nonCrewmateOnly", "options.switch.on"], 0);
     static internal IntegerConfiguration NumOfTeleportationPortalOption = NebulaAPI.Configurations.Configuration("options.map.numOfTeleporter", (0, TeleportationSystem.MaxTeleporterKind), 0);
     static internal BoolConfiguration NonCrewmateCanUseTeleporterImmediatelyOption = NebulaAPI.Configurations.Configuration("options.map.nonCrewmateCanUseTeleporterImmediately", true, () => NumOfTeleportationPortalOption > 0);
@@ -180,7 +182,8 @@ public static class GeneralConfigurations
 
     static internal IConfigurationHolder MapOptions = NebulaAPI.Configurations.Holder("options.map", [ConfigurationTab.Settings], [GameModes.FreePlay, GameModes.Standard]).AppendConfigurations([
         Group("options.map.group.spawning",SpawnMethodOption, SpawnCandidatesOption, SpawnCandidateFilterOption),
-        Group("options.map.group.utilities", SilentVentOption, SilentDoorOption, CanOpenMapWhileUsingUtilityOption, LadderCoolDownOption, ZiplineCoolDownOption, PlatformCooldownOption),
+        Group("options.map.group.utilities", CanOpenMapWhileUsingUtilityOption, LadderCoolDownOption, ZiplineCoolDownOption, PlatformCooldownOption),
+        Group("options.map.group.outOfSight", SilentVentOption, SilentDoorOption, SilentDoorAppearanceOption, SilentOnlyObstructedDoorOption),
         SelectiveBlackoutOption,
         Group("options.map.group.randomMap", [RandomMapOption, ..RandomMapEntries.Select(e => e.Configuration)]),
         Group("options.map.group.footstep", CanHearOthersFootstepOption, OthersFootstepRangeOption),
@@ -231,7 +234,9 @@ public static class GeneralConfigurations
     static internal ISharableVariable<bool> AirshipMedicalDoorOption = MapCustomization(4, MapOptionType.Door, new(26.57f, -10f), NebulaAPI.Configurations.SharableVariable("options.map.customization.airship.medicalDoor", false));
     static internal ISharableVariable<bool> AirshipSecurityKitchenDoorOption = MapCustomization(4, MapOptionType.Door, new(2.4975f, -12.0855f), NebulaAPI.Configurations.SharableVariable("options.map.customization.airship.securityKitchenDoor", false));
     static internal ISharableVariable<bool> AirshipSecurityDeckDoorOption = MapCustomization(4, MapOptionType.Door, new(9.09f, -13.8182f), NebulaAPI.Configurations.SharableVariable("options.map.customization.airship.securityDeckDoor", false));
+    static internal ISharableVariable<bool> AirshipSecurityElecDoorOption = MapCustomization(4, MapOptionType.Door, new(11.4955f, -10.1808f), NebulaAPI.Configurations.SharableVariable("options.map.customization.airship.securityElecDoor", false));
     static internal ISharableVariable<bool> AirshipMeetingDoorOption = MapCustomization(4, MapOptionType.Door, new(14.595f, 17f), NebulaAPI.Configurations.SharableVariable("options.map.customization.airship.meetingDoor", false));
+    static internal ISharableVariable<bool> AirshipMeetingLeftDoorOption = MapCustomization(4, MapOptionType.Door, new(7.62f, 17f), NebulaAPI.Configurations.SharableVariable("options.map.customization.airship.meetingLeftDoor", false));
 
     // Fungle InMapId 0: normal, 1: normal + labo, 2: classic, 3: classic + labo, 4: midnight, 5: midnight + labo, 6: poisoned, 7: poisoned + labo
     static internal ISharableVariable<bool> FungleSimpleLaboratoryOption = MapCustomization(5, MapOptionType.Blueprint, new(-3.2f, -11f), NebulaAPI.Configurations.SharableVariable("options.map.customization.fungle.simpleLaboratory", false), requiresReopening: true);
@@ -276,6 +281,7 @@ public static class GeneralConfigurations
     static public ISharableVariable<float> AirshipHeliDurationOption = MapCustomization(4, MapOptionType.Float, new(1.7f, 6.2f), NebulaAPI.Configurations.SharableVariable("options.map.customization.airship.heliDuration", SabotageCoolDown, 60f));
     static public ISharableVariable<float> FungleReactorDurationOption = MapCustomization(5, MapOptionType.Float, new(22.4f, -6.8f), NebulaAPI.Configurations.SharableVariable("options.map.customization.fungle.reactorDuration", SabotageCoolDown, 60f), inMapMask: 0xCF);
     static public ISharableVariable<float> FungleMovedReactorDurationOption = MapCustomization(5, MapOptionType.Float, new(4.4f, -10.0f), FungleReactorDurationOption, inMapMask: 0x30);
+    static public ISharableVariable<float> FungleMushroomMixupDurationOption = MapCustomization(5, MapOptionType.Float, new(8.5f, -14f), NebulaAPI.Configurations.SharableVariable("options.map.customization.fungle.mushroomMixupDuration", (float[])[5f, 10f, 15f, 20f, 25f, 30f], 10f));
 
     static internal BoolConfiguration RandomizedWiringOption = NebulaAPI.Configurations.Configuration("options.map.randomizedWiring", false);
     static internal IntegerConfiguration StepsOfWiringGameOption = NebulaAPI.Configurations.Configuration("options.map.stepsOfWiringGame", (1, 12), 3);

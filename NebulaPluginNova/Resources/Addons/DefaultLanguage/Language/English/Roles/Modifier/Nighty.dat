@@ -12,7 +12,7 @@
 
 # Options
 
-"options.role.nighty.detail" : "The Nighty can place bombs that narrow the player's field of vision."
+"options.role.nighty.detail" : "The Nighty can place bombs that reduce players' vision."
 "options.role.nighty.placeCooldown" : "Bomb Place Cooldown"
 "options.role.nighty.mineDuration" : "Bomb Duration"
 "options.role.nighty.mineSize" : "Bomb Size"

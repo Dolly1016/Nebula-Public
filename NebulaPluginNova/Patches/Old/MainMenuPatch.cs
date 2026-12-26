@@ -28,6 +28,8 @@ public static class MainMenuSetUpPatch
     }
     static void Postfix(MainMenuManager __instance)
     {
+        TitleFreePlay.End();
+
         VanillaAsset.LoadOnMainMenu(__instance);
 
         //オンライン関連の初期化
@@ -550,7 +552,13 @@ public static class MainMenuSetUpPatch
 
         foreach (var obj in GameObject.FindObjectsOfType<GameObject>(true))
         {
-            if (obj.name is "FreePlayButton" or "HowToPlayButton") GameObject.Destroy(obj);
+            if (obj.name is "HowToPlayButton") GameObject.Destroy(obj);
+        }
+
+        {
+            var freePlayTransform = __instance.freePlayButton.transform;
+            var position = freePlayTransform.localPosition;
+            freePlayTransform.localPosition = new(0.15f, position.y, position.z);
         }
     }
 }

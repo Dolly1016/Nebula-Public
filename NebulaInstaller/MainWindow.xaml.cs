@@ -24,7 +24,12 @@ namespace NebulaInstaller
 
             Instance = this;
 
-            InnerFrame.Navigate(new StartPage());
+            InnerFrame.Navigate(SteamReinstall.FindPending() switch
+            {
+                null => new StartPage(),
+                { Restoring: true } pending => new SteamRestorePage(pending, () => new StartPage()),
+                var pending => new SteamReinstallPage(pending),
+            });
         }
 
         public void OpenPage(Page page)

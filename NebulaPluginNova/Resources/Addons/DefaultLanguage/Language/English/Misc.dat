@@ -17,6 +17,7 @@
 
 "ui.update.waitFinishing" : "Wait for updating..."
 "ui.update.finishUpdate" : "Update finished!<br>Please restart the game."
+"ui.update.failed" : "Failed to download the update.<br>Please try again later."
 "ui.update.autoUpdate" : "Automatic updates have been enabled."
 "ui.version.copied" : "Copied the current version!"
 "ui.migration.title" : "Data Migration"
@@ -74,6 +75,7 @@
 "installationStatus.nos" : "NoS"
 "installationStatus.notInstalled" : "Not installed"
 "installationStatus.scriptNotLoaded" : "Scripts not loaded"
+"installationStatus.update" : "Update"
 
 # Versions
 

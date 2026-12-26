@@ -80,7 +80,7 @@ public class JailerAbility : IGameOperator, ILifespan
         MapBehaviourExtension.InitializeModOption();
         countOverlay.gameObject.SetActive(true);
         if (inMeeting)
-            countOverlay.SetModOption(canIdentifyImpostors && (GamePlayer.LocalPlayer?.IsImpostor ?? false), canIdentifyDeadBodies, false, false);
+            countOverlay.SetModOption(canIdentifyImpostors && (GamePlayer.LocalPlayer?.IsImpostor ?? false), canIdentifyDeadBodies, false, false, mapColor: new Color(0.05f, 0.2f, 1f, 1f));
         else
             countOverlay.SetModOption(canIdentifyImpostors && (GamePlayer.LocalPlayer?.IsImpostor ?? false), canIdentifyDeadBodies, false, false, true, Palette.ImpostorRed);
         countOverlay.SetOptions(true, true);
@@ -241,7 +241,7 @@ public class JailerAbility : IGameOperator, ILifespan
         countOverlay.transform.GetChild(5).localPosition += new Vector3(0.06f, -0.25f, 0f);
         countOverlay.transform.GetChild(6).localPosition += new Vector3(0f, -0.28f, 0f);
         if (GeneralConfigurations.AirshipLoungeDoorOption.Value || GeneralConfigurations.AirshipLoungeStorageDoorOption.Value) countOverlay.transform.GetChild(7).localPosition += new Vector3(0f, 0.55f, 0f);
-        if (GeneralConfigurations.AirshipSecurityDeckDoorOption.Value || GeneralConfigurations.AirshipSecurityKitchenDoorOption.Value) countOverlay.transform.GetChild(15).localPosition += new Vector3(0f, -0.47f, 0f);
+        if (GeneralConfigurations.AirshipSecurityDeckDoorOption.Value || GeneralConfigurations.AirshipSecurityKitchenDoorOption.Value || GeneralConfigurations.AirshipSecurityElecDoorOption.Value) countOverlay.transform.GetChild(15).localPosition += new Vector3(0f, -0.47f, 0f);
         countOverlay.transform.GetChild(16).localPosition += new Vector3(0.15f, -0.3f, 0f);
         countOverlay.transform.GetChild(17).localPosition += new Vector3(-0.1f, -0.5f, 0f);
         if (GeneralConfigurations.AirshipVentilationDoorOption.Value) countOverlay.transform.GetChild(18).localPosition += new Vector3(0f, -0.18f, 0f);

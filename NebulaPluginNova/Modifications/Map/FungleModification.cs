@@ -46,8 +46,7 @@ static internal class FungleModification
     
     public static void Modify(ShipStatus ship)
     {
-        // しばらくの措置として見た目チェンジサボ廃止
-        ship.MapPrefab.infectedOverlay.transform.GetChild(6).GetChild(0).gameObject.SetActive(false);
+        FungleOutfitSabotage.SetUp(ship);
 
         int fungleVariation = GeneralConfigurations.FungleVariation;
 

@@ -8,7 +8,7 @@
 
 "role.nightmare.doc" : "視界を極端に制限する<b>夜の領域</b>を作り出せるインポスターです。"
 "role.nightmare.ability.title" : "固有能力 "夜闇の解放""
-"role.nightmare.ability.main" : "夜の領域を作り出す<b>夜のランタン</b>を使ってプレイヤーの視野を妨害できます。"
+"role.nightmare.ability.main" : "夜の領域を作り出す<b>夜のランタン</b>を使ってプレイヤーの視界を妨害できます。"
 "role.nightmare.ability.place" : "<title>設置</title>その場に<b>夜のランタン</b>を設置します。<br>設置されたランタンは、闇夜を発動するまで他プレイヤーからは見えません。"
 "role.nightmare.ability.nightmare" : "<title>闇夜</title>夜のランタンが夜の領域を展開します。夜の領域内では、視界が極端に制限されます。%DESTROY%"
 "role.nightmare.ability.nightmare.destroy" : "<br><var>夜の領域を展開したランタンは消滅します。</var>"

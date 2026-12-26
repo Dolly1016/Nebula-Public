@@ -10,21 +10,20 @@ public partial class SelectVanillaPage : Page
         InitializeComponent();
 
         var found = AUInstalling.FindAmongUs().ToArray();
-        var candidates = found.Where(c => AUInstalling.IsVanillaAmongUsDirectory(c.path)).ToArray();
-        var modded = found.Where(c => !AUInstalling.IsVanillaAmongUsDirectory(c.path)).Select(c => c.platform == GamePlatform.Steam ? "Steam" : "Epic Games").ToArray();
-        if (modded.Length > 0)
+        var candidates = found.Where(c => c.platform == GamePlatform.Steam || AUInstalling.IsVanillaAmongUsDirectory(c.path)).ToArray();
+        if (candidates.Length < found.Length)
         {
-            ModdedNoteText.Text = $"※ {string.Join("と", modded)}のゲームディレクトリで、他のModが導入されたAmong Usが見つかりました。";
+            ModdedNoteText.Text = "※ Epic Gamesのゲームディレクトリで、他のModが導入されたAmong Usが見つかりました。";
             ModdedNoteText.Visibility = Visibility.Visible;
         }
         if (candidates.Length > 0)
         {
-            GuideText.Text = "Nebula on the Ship導入のコピー元とするAmong Usを選択してください。";
+            GuideText.Text = "Nebula on the Shipの導入に使用するAmong Usを選択してください。";
             foreach (var (path, platform) in candidates)
             {
                 var button = new Button
                 {
-                    Content = $"[{platform}]  {path}",
+                    Content = $"[{platform}]  {path}" + (AUInstalling.IsVanillaAmongUsDirectory(path) ? "" : "（一時退避）"),
                     HorizontalAlignment = HorizontalAlignment.Left,
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Height = 30,

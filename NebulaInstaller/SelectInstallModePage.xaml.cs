@@ -19,7 +19,7 @@ public partial class SelectInstallModePage : Page
     static public Page Create()
     {
         var steam = SteamHelper.FindAmongUsDirectory();
-        if (steam != null && AUInstalling.IsVanillaAmongUsDirectory(steam))
+        if (steam != null && (AUInstalling.IsVanillaAmongUsDirectory(steam) || AUInstalling.FindEpicAmongUsDirectory() is not { } epic || !AUInstalling.IsVanillaAmongUsDirectory(epic)))
         {
             var installTo = AUInstalling.GetModDirectoryPathFromVanilla(steam);
             if (installTo != null) return new SelectInstallModePage(steam, installTo);

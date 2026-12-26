@@ -26,6 +26,12 @@ public partial class SelectInstallToPage : Page
             RecommendedButton.Visibility = Visibility.Collapsed;
         }
 
+        if (SteamReinstall.IsRequired(vanillaDirectoryPath))
+        {
+            EvacuateText.Text = $"一時退避: {vanillaDirectoryPath}\n※SteamでAmong Usを再ダウンロードし、インストール後に元に戻します。";
+            EvacuateText.Visibility = Visibility.Visible;
+        }
+
         if (platform == GamePlatform.Steam && SteamHelper.GetMostRecentLocalConfigPath() != null) SteamLaunchPanel.Visibility = Visibility.Visible;
     }
 
@@ -39,13 +45,7 @@ public partial class SelectInstallToPage : Page
             return;
         }
 
-        bool setSteamLaunch = SetSteamLaunch;
-        if (setSteamLaunch && SteamHelper.IsSteamRunning())
-            MainWindow.Instance.OpenPage(new SteamShutdownPage(
-                () => new InstallingPage(vanillaDirectoryPath, installTo, platform, true, true),
-                () => new SelectInstallToPage(vanillaDirectoryPath, platform)));
-        else
-            MainWindow.Instance.OpenPage(new InstallingPage(vanillaDirectoryPath, installTo, platform, setSteamLaunch, false));
+        InstallingPage.Start(vanillaDirectoryPath, installTo, platform, SetSteamLaunch, () => new SelectInstallToPage(vanillaDirectoryPath, platform));
     }
 
     private void ClickInstall(object sender, RoutedEventArgs e) => StartInstall(recommendedPath);

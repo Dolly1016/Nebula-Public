@@ -13,7 +13,7 @@ internal static class RandomMapSelector
 
     static private bool IsRandomMapActive =>
         (GeneralConfigurations.CurrentGameMode == GameModes.Standard || GeneralConfigurations.CurrentGameMode == GameModes.FreePlay) &&
-        GeneralConfigurations.RandomMapOption;
+        GeneralConfigurations.RandomMapOption && !Patches.TitleFreePlay.IsActive;
 
     static public void DecideMap(bool withEffect)
     {

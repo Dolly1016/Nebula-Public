@@ -25,6 +25,9 @@
 "end.browser" : "Check the detailed results in the web browser"
 "end.browser.steam" : "Check the detailed results in the web browser<br><b>Left Shift + Click</b> to open it from the in-game browser."
 
+"ui.modCurrency.pods" : "<b>Mod Pods</b><br>An in-game currency that can only be used while playing with NoS.<br>Used to unlock costumes in your activated Cosmicube."
+"ui.modCurrency.beans" : "<b>Mod Beans</b><br>An in-game currency that can only be used while playing with NoS.<br>Earned at the end of each game, and used to buy items priced in Beans in the store."
+
 # No Team Statictics
 
 "statistics.events.startGame" : "Game Start"

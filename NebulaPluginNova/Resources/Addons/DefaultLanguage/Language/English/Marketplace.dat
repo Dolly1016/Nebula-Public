@@ -9,6 +9,8 @@
 "marketplace.ui.marketplace.activated.cosmetics" : "Start loading the costume!"
 "marketplace.ui.marketplace.inactivated" : "The add-on will be deleted on next startup."
 "marketplace.ui.marketplace.autoUpdate" : "Auto-Update"
+"marketplace.ui.marketplace.skipLoading" : "Skip in this installation"
+"marketplace.ui.marketplace.skipLoading.skipped" : "This add-on will be skipped from the next startup."
 "marketplace.ui.edit.fetch" : "Please wait..."
 "marketplace.ui.edit.fetch.error" : "It is failed to fetch the content."
 "marketplace.ui.edit.wait" : "Please wait..."

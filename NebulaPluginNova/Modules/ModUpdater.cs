@@ -90,11 +90,13 @@ public class ModUpdater
                 BuildNum = -1;
         }
 
-        private async Task UpdateAsync()
+        static private string? lastInstalledTag = null;
+
+        private async Task<bool> UpdateAsync()
         {
             string url = Helpers.ConvertUrl($"https://github.com/Dolly1016/Nebula/releases/download/{rawTag}/Nebula.dll");
             var response = await NebulaPlugin.HttpClient.GetAsync(url);
-            if (response.StatusCode != HttpStatusCode.OK) return;
+            if (response.StatusCode != HttpStatusCode.OK) return false;
             var dllStream = await response.Content.ReadAsStreamAsync();
 
             try
@@ -104,24 +106,36 @@ public class ModUpdater
                 using var fileStream = File.Create(path);
                 dllStream.CopyTo(fileStream);
                 fileStream.Flush();
+                return true;
             }catch(Exception ex)
             {
                 NebulaLogger.Instance.Error(ex.GetType().Name + ex.Message + ex.StackTrace);
+                return false;
             }
         }
 
-        public IEnumerator CoUpdateAndShowDialog()
+        public IEnumerator CoUpdateAndShowDialog(Transform? parent = null)
         {
-            NebulaPlugin.GetLoaderConfig<bool>(nameof(NebulaLoader.NebulaLoader.AutoUpdate))?.Value = false;
-            NebulaPlugin.GetLoaderConfig<bool>(nameof(NebulaLoader.NebulaLoader.UseSnapshot))?.Value = false;
+            bool succeeded = lastInstalledTag == rawTag;
+            if (!succeeded)
+            {
+                var preWindow = MetaScreen.GenerateWindow(new Vector2(3f, 1.2f), parent, new Vector3(0, 0, 0), true, true);
+                preWindow.SetWidget(new MetaWidgetOld.Text(new(TextAttributeOld.NormalAttr) { Size = new(3f, 1.2f) }) { TranslationKey = "ui.update.waitFinishing" });
+                var task = UpdateAsync();
+                yield return task.WaitAsCoroutine();
+                succeeded = task.IsCompletedSuccessfully && task.Result;
+                if (preWindow) preWindow.CloseScreen();
+            }
 
-            var preWindow = MetaScreen.GenerateWindow(new Vector2(3f, 1.2f), null, new Vector3(0, 0, 0), true, true);
-            preWindow.SetWidget(new MetaWidgetOld.Text(new(TextAttributeOld.NormalAttr) { Size = new(3f, 1.2f) }) { TranslationKey = "ui.update.waitFinishing" });
-            yield return UpdateAsync().WaitAsCoroutine();
-            preWindow.CloseScreen();
+            if (succeeded)
+            {
+                lastInstalledTag = rawTag;
+                NebulaPlugin.GetLoaderConfig<bool>(nameof(NebulaLoader.NebulaLoader.AutoUpdate))?.Value = false;
+                NebulaPlugin.GetLoaderConfig<bool>(nameof(NebulaLoader.NebulaLoader.UseSnapshot))?.Value = false;
+            }
 
-            var postWindow = MetaScreen.GenerateWindow(new Vector2(3f, 1.2f), null, new Vector3(0, 0, 0), true, true);
-            postWindow.SetWidget(new MetaWidgetOld.Text(new(TextAttributeOld.NormalAttr) { Size = new(3f, 1.2f) }) { TranslationKey = "ui.update.finishUpdate" });
+            var postWindow = MetaScreen.GenerateWindow(new Vector2(3f, 1.2f), parent, new Vector3(0, 0, 0), true, true);
+            postWindow.SetWidget(new MetaWidgetOld.Text(new(TextAttributeOld.NormalAttr) { Size = new(3f, 1.2f) }) { TranslationKey = succeeded ? "ui.update.finishUpdate" : "ui.update.failed" });
         }
     }
 

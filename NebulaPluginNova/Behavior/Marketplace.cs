@@ -209,6 +209,9 @@ public class Marketplace : MonoBehaviour
                         if (owning)
                         {
                             owningItems.RemoveAll(item => item.EntryId == entryId);
+#if PC && !FIXED_VERSION
+                            if (isAddon) NebulaAddon.SetSkippedEntry(entryId, false);
+#endif
                             MetaUI.ShowConfirmDialog(parent, new TranslateTextComponent("marketplace.ui.marketplace.inactivated"));
                         }
                         else if(canObtain)
@@ -217,7 +220,7 @@ public class Marketplace : MonoBehaviour
                             owningItems.Add(item);
                             if (!isAddon)
                             {
-                                var _ = MoreCosmic.LoadOnlineExtra(item, item.ToCostumeUrl);
+                                MoreCosmic.LoadOnlineExtra(item, item.ToCostumeUrl).StartOnProcess();
                             }
 
                             MetaUI.ShowConfirmDialog(parent, new TranslateTextComponent("marketplace.ui.marketplace.activated" + (isAddon ? ".addons" : ".cosmetics")));
@@ -230,6 +233,20 @@ public class Marketplace : MonoBehaviour
                     }, color: color),
                     new NoSGUIMargin(GUIAlignment.Center, new(0.25f,0f)),
                     (isAddon && owning) ? new HorizontalWidgetsHolder(GUIAlignment.Center, new NoSGUICheckbox(GUIAlignment.Left, localItem!.AutoUpdate) { OnValueChanged = val => { localItem.AutoUpdate = val; MarketplaceData.Save(); } }, GUI.API.HorizontalMargin(0.1f),  GUI.API.LocalizedText(GUIAlignment.Left, GUI.API.GetAttribute(AttributeAsset.DocumentBold), "marketplace.ui.marketplace.autoUpdate")) : GUIEmptyWidget.Default
+#if PC && !FIXED_VERSION
+                    , (isAddon && owning) ? new HorizontalWidgetsHolder(GUIAlignment.Center,
+                        GUI.API.HorizontalMargin(0.2f),
+                        new NoSGUICheckbox(GUIAlignment.Left, NebulaAddon.IsSkippedEntry(entryId))
+                        {
+                            OnValueChanged = val =>
+                            {
+                                NebulaAddon.SetSkippedEntry(entryId, val);
+                                if (val) DebugScreen.Push(Language.Translate("marketplace.ui.marketplace.skipLoading.skipped"), 3f);
+                            }
+                        },
+                        GUI.API.HorizontalMargin(0.1f),
+                        GUI.API.LocalizedText(GUIAlignment.Left, GUI.API.GetAttribute(AttributeAsset.DocumentBold), "marketplace.ui.marketplace.skipLoading")) : GUIEmptyWidget.Default
+#endif
                 ),
                 GUI.API.RawText(GUIAlignment.Left, GUI.API.GetAttribute(AttributeAsset.DocumentStandard), detail.Replace("\r","<br>"))
                 )), out _);

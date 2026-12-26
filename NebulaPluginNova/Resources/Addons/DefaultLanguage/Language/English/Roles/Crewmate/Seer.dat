@@ -13,7 +13,7 @@
 "options.role.seer.detail" : "The Seer can see the ghosts to find out where victims died."
 "options.role.seer.ghostDuration" : "Ghost Duration"
 "options.role.seer.canSeeGhostsInShadow" : "Can See Ghosts In Shadow"
-"options.role.seer.canSeeGhostsInShadow.detail" : "When turned on, ghosts outside the field of view (shadowed areas) become visible."
+"options.role.seer.canSeeGhostsInShadow.detail" : "When turned on, ghosts outside your vision (shadowed areas) become visible."
 
 # Game
 

@@ -1,0 +1,22 @@
+<Project>
+	<Target Name="EmbedReleaseTag" BeforeTargets="GetAssemblyAttributes">
+		<!-- NebulaBuilderのGetTagVersionと同じ規則 -->
+		<PropertyGroup>
+			<_NebulaSource>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)Nebula.cs'))</_NebulaSource>
+			<_NebulaVisualVersion>$([System.Text.RegularExpressions.Regex]::Match($(_NebulaSource), '(?m)^\s*public const string VisualVersion = "([^"]*)"').Groups[1].Value)</_NebulaVisualVersion>
+			<_NebulaEpoch>$([System.Text.RegularExpressions.Regex]::Match($(_NebulaSource), '(?m)^\s*public const string PluginEpochStr = "([^"]*)"').Groups[1].Value)</_NebulaEpoch>
+			<_NebulaBuildNum>$([System.Text.RegularExpressions.Regex]::Match($(_NebulaSource), '(?m)^\s*public const string PluginBuildNumStr = "([^"]*)"').Groups[1].Value)</_NebulaBuildNum>
+			<_NebulaTagPrefix>c</_NebulaTagPrefix>
+			<_NebulaTagPrefix Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(_NebulaVisualVersion)', '^Snapshot'))">s</_NebulaTagPrefix>
+			<_NebulaTagPrefix Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(_NebulaVisualVersion)', '^v[0-9]'))">v</_NebulaTagPrefix>
+			<NebulaReleaseTag>$(_NebulaTagPrefix),$(_NebulaVisualVersion.Replace(' ', '_')),$(_NebulaEpoch),$(_NebulaBuildNum)</NebulaReleaseTag>
+		</PropertyGroup>
+		<Error Condition="'$(_NebulaVisualVersion)' == '' or '$(_NebulaEpoch)' == '' or '$(_NebulaBuildNum)' == ''" Text="Failed to read the version of NoS from Nebula.cs." />
+		<ItemGroup>
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>ReleaseTag</_Parameter1>
+				<_Parameter2>$(NebulaReleaseTag)</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
+</Project>

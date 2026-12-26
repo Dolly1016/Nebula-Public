@@ -107,6 +107,49 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
     }
 
     static private string AddonsDirectoryPath => PathHelpers.GameRootPath + Path.DirectorySeparatorChar + "Addons";
+
+#if PC && !FIXED_VERSION
+    private class SkipAddonsStructure
+    {
+        [JsonSerializableField]
+        public List<int> SkipAddons = [];
+    }
+
+    static private string SkipAddonsPath => AddonsDirectoryPath + Path.DirectorySeparatorChar + "SkipAddons.json";
+
+    static private HashSet<int> LoadSkippedEntries()
+    {
+        try
+        {
+            if (!File.Exists(SkipAddonsPath)) return [];
+            return JsonStructure.Deserialize<SkipAddonsStructure>(File.ReadAllText(SkipAddonsPath))?.SkipAddons?.ToHashSet() ?? [];
+        }
+        catch (Exception e)
+        {
+            NebulaLogger.Instance.Error("Failed to load SkipAddons.json.\n" + e.ToString());
+            return [];
+        }
+    }
+
+    static internal bool IsSkippedEntry(int entryId) => LoadSkippedEntries().Contains(entryId);
+
+    static internal void SetSkippedEntry(int entryId, bool skip)
+    {
+        var entries = LoadSkippedEntries();
+        if (!(skip ? entries.Add(entryId) : entries.Remove(entryId))) return;
+
+        try
+        {
+            Directory.CreateDirectory(AddonsDirectoryPath);
+            DataSaver.WriteAllTextSafely(SkipAddonsPath, JsonStructure.Serialize(new SkipAddonsStructure() { SkipAddons = entries.OrderBy(id => id).ToList() }));
+        }
+        catch (Exception e)
+        {
+            NebulaLogger.Instance.Error("Failed to save SkipAddons.json.\n" + e.ToString());
+        }
+    }
+#endif
+
     static private IEnumerable<string> ExternalAddons()
     {
         foreach (var file in Directory.GetFiles(AddonsDirectoryPath))
@@ -191,7 +234,25 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
             if (File.Exists(filePath)) File.Move(filePath, addonsPath + Path.DirectorySeparatorChar + id + ".zip", true);
         }
 
+#if ANDROID
+        const float SkipHoldTime = 3f;
+        float holdStart = Time.realtimeSinceStartup;
+        float held = 0f;
+        while (held < SkipHoldTime && Input.GetMouseButton(0))
+        {
+            Patches.LoadPatch.LoadingText = "Fetching Addons\nKeep touching the screen for " + Mathn.CeilToInt(SkipHoldTime - held) + "s to skip loading addons";
+            yield return null;
+            held = Time.realtimeSinceStartup - holdStart;
+        }
+        bool skipLoadExternalAddons = held >= SkipHoldTime && Input.GetMouseButton(0);
+        if (!skipLoadExternalAddons) yield return preprocessor.SetLoadingText("Fetching Addons");
+#else
         bool skipLoadExternalAddons = Input.GetKey(KeyCode.LeftShift) && Input.GetKey(KeyCode.S);
+#endif
+
+#if PC && !FIXED_VERSION
+        var skippedEntries = LoadSkippedEntries();
+#endif
 
         if (!skipLoadExternalAddons)
         {
@@ -216,6 +277,9 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
                     //削除済みのEntryIdのアドオンは削除する
                     File.Delete(path);
                 }
+#if PC && !FIXED_VERSION
+                else if (skippedEntries.Contains(meta.Id)) { }
+#endif
                 else if (marketplaceData.AutoUpdate)
                 {
                     //自動アップデートが必要な場合
@@ -227,6 +291,9 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
 
             foreach (var addon in MarketplaceData.Data!.OwningAddons.Where(a => !existingEntry.Contains(a.EntryId)))
             {
+#if PC && !FIXED_VERSION
+                if (skippedEntries.Contains(addon.EntryId)) continue;
+#endif
                 yield return FetchAndDownloadAddon(addon.ToAddonUrl, null, addon.EntryId, preprocessor.SetLoadingText("Download Addon - " + addon.Title).Do);
             }
         }
@@ -277,10 +344,23 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
 
                 try
                 {
+                    var marketplaceMeta = zip.GetEntry(".marketplace");
+#if PC && !FIXED_VERSION
+                    if (marketplaceMeta != null && skippedEntries.Count > 0)
+                    {
+                        using var skipStream = marketplaceMeta.Open();
+                        if (JsonStructure.Deserialize<MarketplaceAddonMeta>(skipStream) is { } skipMeta && skippedEntries.Contains(skipMeta.Id))
+                        {
+                            zip.Dispose();
+                            NebulaLogger.Instance.Message("Skipped addon \"" + Path.GetFileName(file) + "\".");
+                            continue;
+                        }
+                    }
+#endif
+
                     var addon = new NebulaAddon(zip, file);
                     allAddons.Add(addon.Id, addon);
 
-                    var marketplaceMeta = zip.GetEntry(".marketplace");
                     if (marketplaceMeta == null)
                         addon.HandshakeHash = System.BitConverter.ToString(md5.ComputeHash(File.OpenRead(file))).ComputeConstantHash();
                     else

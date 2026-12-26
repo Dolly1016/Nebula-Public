@@ -92,4 +92,6 @@
 		<Copy SourceFiles="$(TargetPath)" DestinationFiles="$(AmongUsRelease)\NebulaWindows.dll" />
 	</Target>
 
+
+	<Import Project="..\NebulaPluginNova\ReleaseTag.targets" />
 </Project>

@@ -1289,16 +1289,12 @@ public static class MoreCosmic
         if (allRepos.Any(r => r.url == url)) yield break;
         allRepos.Add((onlineItem, url));
 
-        try
-        {
-            Virial.Compat.Wrapping<CustomItemBundle> result = new(null!);
-            CustomItemBundle.CoLoadOnline(onlineItem, url, result);
-            if(result.Value != null) loadedBundles.Add(result.Value);
-        }
-        catch (Exception e)
-        {
-            MoreCosmic.Log.Error("Error is occurred while loading costumes.\n" + e.ToString());
-        }
+        Virial.Compat.Wrapping<CustomItemBundle> result = new(null!);
+        yield return CustomItemBundle.CoLoadOnline(onlineItem, url, result);
+        if (result.Value != null)
+            loadedBundles.Add(result.Value);
+        else
+            allRepos.RemoveAll(r => r.url == url);
     }
 
 
@@ -1402,6 +1398,38 @@ public static class MoreCosmic
         //同じIDのコスチュームを保持していない
         if (!MarketplaceData.Data.OwningCostumes.Any(c => c.EntryId == message.id) && !UnacquiredItems.Any(item => item.id == message.id)) UnacquiredItems.Add((message.id, message.title));
     });
+
+    //着替えたときと、誰かが入室したときに送る
+    public static IEnumerator CoShareMyCostumes()
+    {
+        HashSet<int> knownClients = [];
+        LocalMarketplaceItem? lastHat = null, lastVisor = null;
+        float? shareAt = null;
+
+        while (true)
+        {
+            if (PlayerControl.LocalPlayer.AsBoolFast(out var localPlayer) && localPlayer.Data.AsBoolFast(out var data))
+            {
+                var outfit = data.DefaultOutfit;
+                var hat = AllHats.TryGetValue(outfit.HatId ?? "", out var modHat) ? modHat.RelatedMarketplaceItem : null;
+                var visor = AllVisors.TryGetValue(outfit.VisorId ?? "", out var modVisor) ? modVisor.RelatedMarketplaceItem : null;
+
+                bool shouldShare = hat != lastHat || visor != lastVisor;
+                foreach (var p in PlayerControl.AllPlayerControls) shouldShare |= knownClients.Add(p.OwnerId);
+                lastHat = hat;
+                lastVisor = visor;
+
+                if (shouldShare) shareAt = Time.time + 2f;
+                if (shareAt < Time.time)
+                {
+                    shareAt = null;
+                    if (hat != null) RpcShareMarketplaceItem.Invoke((hat.EntryId, hat.Title));
+                    if (visor != null && visor != hat) RpcShareMarketplaceItem.Invoke((visor.EntryId, visor.Title));
+                }
+            }
+            yield return new WaitForSeconds(0.5f);
+        }
+    }
 
     private readonly static RemoteProcess<(int ownerId, int outfitId, byte kind, string val)> RpcUpdateCostumeArgument = new(
        "UpdateCostumeArgument", (message, _) =>
@@ -2384,8 +2412,6 @@ public class NebulaCosmeticsLayer : MonoBehaviour
             CurrentHat = hatData;
             MoreCosmic.AllHats.TryGetValue(CurrentHat.ProductId, out CurrentModHat);
             HatFrontIndex = HatBackIndex = 0;
-
-            if (IsGamePlayer && !IsFakePlayer && CurrentModHat?.RelatedMarketplaceItem != null) MoreCosmic.RpcShareMarketplaceItem.Invoke((CurrentModHat!.RelatedMarketplaceItem!.EntryId, CurrentModHat!.RelatedMarketplaceItem!.Title));
         }
 
         bool visorIsActive = origVisor.AsBoolFast(out var visor);
@@ -2394,8 +2420,6 @@ public class NebulaCosmeticsLayer : MonoBehaviour
             CurrentVisor = visorData;
             MoreCosmic.AllVisors.TryGetValue(visor.visorData.ProductId, out CurrentModVisor);
             VisorIndex = VisorBackIndex = 0;
-
-            if (IsGamePlayer && !IsFakePlayer && CurrentModVisor?.RelatedMarketplaceItem != null) MoreCosmic.RpcShareMarketplaceItem.Invoke((CurrentModVisor!.RelatedMarketplaceItem!.EntryId, CurrentModVisor!.RelatedMarketplaceItem!.Title));
         }
 
         //現在のアニメーションを取得する。
@@ -3086,6 +3110,7 @@ public static class TabEnablePatch
                     colorChip.Tag = vanillaItem;
                     colorChip.SelectionHighlight.gameObject.SetActive(false);
                     __instance.ColorChips.Add(colorChip);
+                    if (modItem == null) ModCurrencyBadge.AttachToOwned(colorChip, vanillaItem.ProductId, vanillaItem.BundleId);
                 }
 
                 colorChipButton.ClickMask = __instance.scroller.Hitbox;

@@ -1,4 +1,5 @@
-﻿using Nebula.Behavior;
+﻿using Nebula.Modules.Cosmetics;
+using Nebula.Behavior;
 using Nebula.Game.Statistics;
 using Nebula.Modules.Logging;
 using Nebula.Roles.Modifier;
@@ -527,6 +528,8 @@ public class EndGameManagerSetUpPatch
         if ((NebulaGameManager.Instance?.GameMode?.CanGetTitle ?? false) && endCondition != NebulaGameEnd.NoGame && !GeneralConfigurations.AssignOpToHostOption)
         {
             NebulaManager.Instance.StartCoroutine(NebulaAchievementManager.CoShowAchievements(NebulaManager.Instance, NebulaAchievementManager.UniteAll()).WrapToIl2Cpp());
+
+            ModCurrency.GrantAndShow(__instance);
         }
     }
 }

@@ -9,7 +9,7 @@
 "role.investigator.doc" : "A crewmate who gets information by investigating footprints left at crime scenes."
 "role.investigator.ability.title" : "Inherent Ability [Seeker of Truth]"
 "role.investigator.ability.main" : ""
-"role.investigator.ability.investigate" : "<title>Investigate</title>Start investigating on the spot. During investigation, your field of view changes, and footprints become visible.<br>Approaching a footprint starts the investigation of that footprint."
+"role.investigator.ability.investigate" : "<title>Investigate</title>Start investigating on the spot. During investigation, your vision changes, and footprints become visible.<br>Approaching a footprint starts the investigation of that footprint."
 
 # Options
 
@@ -18,8 +18,8 @@
 "options.role.investigator.investigateDuration" : "Investigate Duration"
 "options.role.investigator.investigateSpeed" : "Investigate Speed"
 "options.role.investigator.investigateSpeed.detail" : "It takes a little time to examine the details of footprints.<br>The larger the value, the faster the investigation will be."
-"options.role.investigator.investigateEyesight" : "Investigate Eyesight"
-"options.role.investigator.investigateEyesight.detail" : "The narrower your field of view during investigation,<br>the more difficult it is to investigate footprints."
+"options.role.investigator.investigateEyesight" : "Vision During Investigation"
+"options.role.investigator.investigateEyesight.detail" : "The narrower your vision during investigation,<br>the more difficult it is to investigate footprints."
 "options.role.investigator.footprintDuration" : "Footprint Duration"
 "options.role.investigator.footprintDuration.detail" : "Set how many seconds the killer will continue to leave footprints after a kill."
 

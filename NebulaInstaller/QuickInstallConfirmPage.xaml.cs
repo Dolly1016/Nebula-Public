@@ -19,6 +19,11 @@ public partial class QuickInstallConfirmPage : Page
 
         VanillaPathText.Text = vanillaDirectoryPath;
         InstallToPathText.Text = installToDirectoryPath;
+        if (SteamReinstall.IsRequired(vanillaDirectoryPath))
+        {
+            VanillaLabel.Text = "一時退避";
+            VanillaPathText.Text += "\n※SteamでAmong Usを再ダウンロードし、インストール後に元に戻します。";
+        }
 
         setSteamLaunch = SteamHelper.GetMostRecentLocalConfigPath() != null;
         if (!setSteamLaunch)
@@ -30,12 +35,7 @@ public partial class QuickInstallConfirmPage : Page
 
     private void ClickInstall(object sender, RoutedEventArgs e)
     {
-        if (setSteamLaunch && SteamHelper.IsSteamRunning())
-            MainWindow.Instance.OpenPage(new SteamShutdownPage(
-                () => new InstallingPage(vanillaDirectoryPath, installToDirectoryPath, GamePlatform.Steam, true, true),
-                () => this));
-        else
-            MainWindow.Instance.OpenPage(new InstallingPage(vanillaDirectoryPath, installToDirectoryPath, GamePlatform.Steam, setSteamLaunch, false));
+        InstallingPage.Start(vanillaDirectoryPath, installToDirectoryPath, GamePlatform.Steam, setSteamLaunch, () => this);
     }
 
     private void ClickPrev(object sender, RoutedEventArgs e)

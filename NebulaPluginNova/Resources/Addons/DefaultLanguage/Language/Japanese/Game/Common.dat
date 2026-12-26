@@ -25,6 +25,9 @@
 "end.browser" : "ウェブブラウザで詳細な結果を確認"
 "end.browser.steam" : "ウェブブラウザで詳細な結果を確認<br><b>左シフト押下 + クリック</b>でゲーム内ブラウザから開けます。"
 
+"ui.modCurrency.pods" : "<b>Mod Pods</b><br>NoS導入中にのみ使用できるゲーム内通貨です。<br>有効化済みのコズミキューブのコスチュームを解放できます。"
+"ui.modCurrency.beans" : "<b>Mod Beans</b><br>NoS導入中にのみ使用できるゲーム内通貨です。<br>ゲーム終了時に手に入り、ストアでBeansの商品を購入できます。"
+
 # No Team Statictics
 
 "statistics.events.startGame" : "ゲーム開始"

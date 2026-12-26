@@ -81,4 +81,6 @@
 			</AssemblyAttribute>
 		</ItemGroup>
 	</Target>
+
+	<Import Project="..\NebulaPluginNova\ReleaseTag.targets" />
 </Project>

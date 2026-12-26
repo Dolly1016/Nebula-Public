@@ -14,9 +14,10 @@
             <TextBlock x:Name="RecommendedLabel" Text="推奨されるインストール先" Margin="0,0,0,4"/>
             <Button x:Name="RecommendedButton" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Height="30" Padding="10,0" Margin="0,0,0,6" Click="ClickInstall"/>
             <Button Content="他の場所を選択する" HorizontalAlignment="Left" Height="30" Padding="10,0" Click="ClickCustom"/>
+            <TextBlock x:Name="EvacuateText" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
         </StackPanel>
         <Button Content="戻る" Margin="20,0,0,20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="80"  Click="ClickPrev"/>
-        <StackPanel x:Name="SteamLaunchPanel" Margin="40,190,20,0" VerticalAlignment="Top" Visibility="Collapsed">
+        <StackPanel x:Name="SteamLaunchPanel" Margin="40,200,20,0" VerticalAlignment="Top" Visibility="Collapsed">
             <CheckBox x:Name="SteamLaunchCheckBox" Content="SteamからNoSを直接起動できるよう、設定を変更する" IsChecked="True"/>
             <TextBlock Text="※Steamの再起動が必要です。" Margin="20,4,0,0"/>
         </StackPanel>

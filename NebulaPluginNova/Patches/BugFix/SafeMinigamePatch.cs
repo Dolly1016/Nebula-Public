@@ -43,8 +43,36 @@ internal class SafeMinigameAngleNearPatch
 [HarmonyPatch(typeof(SafeMinigame), nameof(SafeMinigame.CheckTumblr))]
 internal class SafeMinigameCheckTumblrPatch
 {
-    static void Prefix(SafeMinigame __instance, [HarmonyArgument(1)] ref float tumRotZ)
+    static private float trackedDir = 0f;
+    static private float previousAngle = 0f;
+    static private float farthestAngle = 0f;
+    static private float retreat = 0f;
+
+    static void Prefix(SafeMinigame __instance, [HarmonyArgument(0)] float delta, [HarmonyArgument(1)] ref float tumRotZ, [HarmonyArgument(3)] int expected)
     {
         if (tumRotZ > 360f) tumRotZ -= 360f;
+
+        float angle = tumRotZ;
+        float dir = __instance.lastTumDir;
+        if (dir != trackedDir)
+        {
+            trackedDir = dir;
+            farthestAngle = previousAngle;
+            retreat = 0f;
+        }
+        previousAngle = angle;
+        if (dir == 0f) return;
+
+        //角度は境目で飛ぶためdeltaで測る
+        retreat += delta * dir;
+        if (retreat <= 0f)
+        {
+            retreat = 0f;
+            farthestAngle = angle;
+        }
+
+        bool willReverse = delta * dir > 0f && Mathn.Abs(__instance.reversalBuffer + delta) > 0.15f;
+        if (willReverse && !__instance.AngleNear(angle + 45f, dir, expected, 7f) && __instance.AngleNear(farthestAngle + 45f, dir, expected, 7f))
+            tumRotZ = farthestAngle;
     }
 }

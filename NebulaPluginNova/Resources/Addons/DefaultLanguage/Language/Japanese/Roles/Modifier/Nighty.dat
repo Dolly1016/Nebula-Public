@@ -12,11 +12,11 @@
 
 # Options
 
-"options.role.nighty.detail" : "ナイティはプレイヤーの視野を奪うボムを設置できます。"
+"options.role.nighty.detail" : "ナイティはプレイヤーの視界を奪うボムを設置できます。"
 "options.role.nighty.placeCooldown" : "おやすみボムの設置クールダウン"
 "options.role.nighty.mineDuration" : "おやすみボムの有効時間"
 "options.role.nighty.mineSize" : "おやすみボムの当たり判定"
-"options.role.nighty.blindDuration" : "視野縮小の効果時間"
+"options.role.nighty.blindDuration" : "視界縮小の効果時間"
 
 # Game
 

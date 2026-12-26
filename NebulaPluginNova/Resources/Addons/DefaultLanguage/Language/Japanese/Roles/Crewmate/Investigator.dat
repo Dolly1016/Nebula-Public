@@ -18,8 +18,8 @@
 "options.role.investigator.investigateDuration" : "調査効果時間"
 "options.role.investigator.investigateSpeed" : "足跡の調査に要する時間"
 "options.role.investigator.investigateSpeed.detail" : "足跡の詳細を調べるには少し時間を要します。<br>値を大きく設定するほど調査はより早く済むようになります。"
-"options.role.investigator.investigateEyesight" : "調査中の視野"
-"options.role.investigator.investigateEyesight.detail" : "調査中の視野が狭くなるほど<br>足跡の調査はより困難になります。"
+"options.role.investigator.investigateEyesight" : "調査中の視界"
+"options.role.investigator.investigateEyesight.detail" : "調査中の視界が狭くなるほど<br>足跡の調査はより困難になります。"
 "options.role.investigator.footprintDuration" : "足跡を残す時間"
 "options.role.investigator.footprintDuration.detail" : "キラーがキルから何秒経つまで足跡を残し続けるか設定します。"
 
