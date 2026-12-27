@@ -16,6 +16,17 @@ public enum RoleAssignType
 public record AssignmentCandidate(int Id, byte PlayerId, DefinedRole Role);
 
 /// <summary>
+/// 役職の割り当てに使用する乱数です。
+/// </summary>
+public static class AssignmentRandom
+{
+    /// <summary>
+    /// 役職の割り当ての抽選で共有する乱数生成器です。メインスレッドから使用してください。
+    /// </summary>
+    static public System.Random Instance { get; } = new();
+}
+
+/// <summary>
 /// 役職の割り当て器です。
 /// ゲーム開始時に生成され、ゲーム終了まで同じ割り当て器が使用されます。
 /// </summary>

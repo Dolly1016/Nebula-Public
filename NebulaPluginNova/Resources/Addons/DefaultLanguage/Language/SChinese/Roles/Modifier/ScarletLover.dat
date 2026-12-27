@@ -6,6 +6,7 @@
 # Document
 
 "role.scarletLover.doc" : "魅魔的恋人只有被魅魔选中时出现。<br>你不知道你是其本命还是备胎。"
+"role.scarletLover.extraWin.tips" : "如果是本命，在以%END:scarlet%结束时，会获得追加胜利。"
 
 # Options
 

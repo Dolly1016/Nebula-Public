@@ -237,13 +237,19 @@ public static class MainMenuSetUpPatch
 #endif
         }
 
-        if (DebugTools.DebugMode)
+#if PC
+        SetUpButton("title.buttons.localFolder", () =>
         {
-            SetUpButton("title.buttons.rooms", () =>
+            try
             {
-                RoomViewer.Open(__instance);
-            });
-        }
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(PathHelpers.GameRootPath) { UseShellExecute = true })?.Dispose();
+            }
+            catch (Exception e)
+            {
+                Virial.NebulaAPI.Logging.DefaultLogger.Error("Failed to open the local folder.\n" + e.ToString());
+            }
+        });
+#endif
 
         foreach (var asset in NebulaScreen.GetComponentsInChildren<AspectScaledAsset>()) scalerList.objectsToScale.Add(asset);
 

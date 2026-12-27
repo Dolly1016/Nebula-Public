@@ -93,9 +93,9 @@ internal class Trilemma : DefinedModifierTemplate, DefinedAllocatableModifier, R
     void HasAssignmentRoutine.TryAssign(Virial.Assignable.IRoleTable roleTable)
     {
         Queue<(byte playerId, DefinedRole role)>[] queues = [
-            new(roleTable.GetPlayers(RoleCategory.ImpostorRole).Where(p => p.role.CanLoad(this)).Shuffle()),
-            new(roleTable.GetPlayers(RoleCategory.NeutralRole).Where(p => p.role.CanLoad(this)).Shuffle()),
-            new(roleTable.GetPlayers(RoleCategory.CrewmateRole).Where(p => p.role.CanLoad(this)).Shuffle())
+            new(roleTable.GetPlayers(RoleCategory.ImpostorRole).Where(p => p.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next())),
+            new(roleTable.GetPlayers(RoleCategory.NeutralRole).Where(p => p.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next())),
+            new(roleTable.GetPlayers(RoleCategory.CrewmateRole).Where(p => p.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next()))
         ];
 
         bool mustNotAssignToImp = ImpostorAssignmentOption.GetValue() == 0;
@@ -122,7 +122,7 @@ internal class Trilemma : DefinedModifierTemplate, DefinedAllocatableModifier, R
         {
             //確率による割り当てスキップ
             float chance = RoleChanceOption / 100f;
-            if ((float)System.Random.Shared.NextDouble() >= chance) continue;
+            if ((float)AssignmentRandom.Instance.NextDouble() >= chance) continue;
 
             for (int p = 0; p < players.Length; p++)
             {
@@ -132,7 +132,7 @@ internal class Trilemma : DefinedModifierTemplate, DefinedAllocatableModifier, R
 
                 if (cand == 0) return;//これ以上割り当てられないなら終了。
 
-                int selected = System.Random.Shared.Next(cand);
+                int selected = AssignmentRandom.Instance.Next(cand);
                 for(int c = 0; c < 3; c++)
                 {
                     if (!currentPattern[c]) continue;

@@ -306,7 +306,7 @@ public class ByCategoryAllocatorOptions : IAssignToCategorizedRole
             {
                 int num = 0;
                 float chanceF = Chance.Value / 100f;
-                for (int i = 0; i < RandomAssignment.Value; i++) if (!(chanceF < 1f) || (float)System.Random.Shared.NextDouble() < chanceF) num++;
+                for (int i = 0; i < RandomAssignment.Value; i++) if (!(chanceF < 1f) || (float)AssignmentRandom.Instance.NextDouble() < chanceF) num++;
                 return num;
             } }
 
@@ -469,7 +469,7 @@ public class DefinedAllocatableModifierTemplate : DefinedModifierTemplate, HasAs
             {
                 if (left <= 0) return 0;
 
-                int targetIndex = moreThanZeroIndex[System.Random.Shared.Next(moreThanZeroIndex.Count)];
+                int targetIndex = moreThanZeroIndex[AssignmentRandom.Instance.Next(moreThanZeroIndex.Count)];
                 num[targetIndex]--;
                 if (num[targetIndex] == 0) moreThanZeroIndex.Remove(targetIndex);
 
@@ -477,7 +477,7 @@ public class DefinedAllocatableModifierTemplate : DefinedModifierTemplate, HasAs
             }
         }
         RoleCategory[] categories = [RoleCategory.CrewmateRole, RoleCategory.ImpostorRole, RoleCategory.NeutralRole];
-        var players = categories.Select(c => roleTable.GetPlayers(c).Where(tuple => tuple.role.CanLoad(this)).OrderBy(_ => Guid.NewGuid()).ToArray()).ToArray();
+        var players = categories.Select(c => roleTable.GetPlayers(c).Where(tuple => tuple.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next()).ToArray()).ToArray();
         int[] assignables = players.Select(p => p.Count()).ToArray();
         int[] num = categories.Select(c => allocatorOptions.GetOptions(c)?.Assignment.Value ?? 0).ToArray();
         for (int i = 0; i < categories.Length; i++) if (num[i] > assignables[i]) num[i] = assignables[i];

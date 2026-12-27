@@ -11,7 +11,7 @@
 "role.gimlet.ability.title" : "固有能力【无畏突进】"
 "role.gimlet.ability.main" : ""
 "role.gimlet.ability.drill" : "<title>钻头</title>变身成钻头，向鼠标光标方向突进。<br>撞到墙壁后结束冲刺并恢复原状。"
-"role.gimlet.tips" : "・较小的角度触碰墙壁时，会沿着墙壁继续突进并且出现摩擦声。"
+"role.gimlet.tips" : "・较小的角度触碰墙壁时，会沿着墙壁继续突进并且出现摩擦声。<br>・触碰到钻头而死亡的玩家，其死因是<b>%STATE_DRILL%</b>。"
 
 # Options
 

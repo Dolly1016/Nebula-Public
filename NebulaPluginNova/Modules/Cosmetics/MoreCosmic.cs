@@ -1343,8 +1343,13 @@ public static class MoreCosmic
     private static IEnumerator CoLoadAll()
     {
 #if PC
-        if(Directory.Exists(PathHelpers.GameRootPath + Path.DirectorySeparatorChar + "MoreCosmic")){
-            Directory.Move(PathHelpers.GameRootPath + Path.DirectorySeparatorChar + "MoreCosmic", PathHelpers.BepInExRootPath + Path.DirectorySeparatorChar + "MoreCosmic");
+        string oldPath = PathHelpers.GameRootPath + Path.DirectorySeparatorChar + "MoreCosmic";
+        string newPath = PathHelpers.BepInExRootPath + Path.DirectorySeparatorChar + "MoreCosmic";
+        if (Directory.Exists(oldPath))
+        {
+            //既に移動先がある場合は、古いフォルダを削除するだけ
+            if (Directory.Exists(newPath)) Directory.Delete(oldPath, true);
+            else Directory.Move(oldPath, newPath);
         }
 #endif
 

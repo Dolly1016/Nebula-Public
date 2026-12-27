@@ -33,6 +33,12 @@
   --t-route-show: "表示";
   --t-route-show-alive: "生存者";
   --t-route-show-ghosts: "幽霊";
+  --t-route-show-corpses: "死体";
+  --t-route-corpse: "{0}の死体";
+  --t-route-corpse-viper: "ヴァイパー：{0}";
+  --t-route-corpse-stage-0: "溶け始め";
+  --t-route-corpse-stage-1: "溶解中";
+  --t-route-corpse-stage-2: "骨";
   --t-route-show-objects: "オブジェクト";
   --t-route-votes: "投票結果";
   --t-vote-title: "投票結果";

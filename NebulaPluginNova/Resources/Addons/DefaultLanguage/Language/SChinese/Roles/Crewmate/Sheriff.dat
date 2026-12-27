@@ -25,6 +25,7 @@
 "options.role.sheriff.sealAbilityUntilReportingDeadBodies" : "在没有发现尸体前不能使用技能"
 "options.role.sheriff.sealAbilityUntilReportingDeadBodies.detail" : "开启后，在出现玩家死亡的会议之前，击杀能力会被封印。"
 "options.role.sheriff.unsealOnReportButtonTurningOn" : "报告键亮起时解锁击杀能力"
+"role.sheriff.tips" : "・误杀船员而死亡时，此时的死因是<b>%STATE_MISFIRED%</b>。"
 
 # Game
 

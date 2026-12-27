@@ -10,6 +10,7 @@
 "role.agent.ability.title" : "固有能力【专业代理】"
 "role.agent.ability.main" : "完成更多的任务，带领船员获胜。"
 "role.agent.ability.agent" : "<title>代理</title>只能在当前自身任务全部完成时才能使用。<br>使用后即可获得<b>替代</b>其他玩家任务额度的<b>额外任务</b>。"
+"role.agent.tips" : "・如果其他玩家比自身先完成任务，代理人会死亡。此时的死因是<b>%STATE_LAYOFF%</b>。"
 
 # Options
 

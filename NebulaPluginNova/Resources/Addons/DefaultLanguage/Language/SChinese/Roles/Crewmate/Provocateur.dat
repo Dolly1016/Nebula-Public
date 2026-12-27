@@ -10,6 +10,7 @@
 "role.provocateur.ability.title" : "固有能力【以暴制暴】"
 "role.provocateur.ability.main" : "被击杀时，则会连带凶手一起死亡。<br>如果是被投票放逐出去的，则也会带走其中一个把<b>票</b>投给你的人。"
 "role.provocateur.ability.embroil" : "<title>挑衅</title>技能期间，被击杀时会连带凶手死亡。"
+"role.provocateur.tips" : "・被连带放逐或被挑衅而死亡的玩家，其死因是<b>%STATE_EMBROILED%</b>。"
 
 # Options
 

@@ -404,6 +404,11 @@ public interface GUI
     GUIWidget MapImage(GUIAlignment alignment, byte mapId, float width, IEnumerable<(GUIWidget widget, Virial.Compat.Vector2 position)> contents);
 
     /// <summary>
+    /// プレゼンテーションとその要素を生成するモジュールです。
+    /// </summary>
+    Virial.Media.Presentations.PresentationLibrary Presentation { get; }
+
+    /// <summary>
     /// プレゼンテーションを再生するウィジェットです。
     /// キャンバスは縦横比を保ったまま、指定の大きさの枠に収まるように拡大縮小されます。
     /// </summary>

@@ -7,6 +7,7 @@
 # Document
 
 "role.opportunist.doc" : "投机者需要活到最后并与胜利者共享胜利。"
+"role.opportunist.extraWin.tips" : "游戏结束时，若自身存活且完成自身所有任务，则会获得追加胜利。"
 
 # Options
 

@@ -8,7 +8,8 @@
  
 "role.nemesis.doc" : "末日赌怪需要在会议中成功猜测一定数量的职业来达成胜利。<br>猜错达到一定次数就会死亡。"
 "role.nemesis.winCond" : "成功猜测<var>%NUM%</var>次获胜。"
- 
+"role.nemesis.tips" : "・被成功猜测的玩家死因是<b>%STATE_GUESSED%</b>，猜测失败而死亡的死因是<b>%STATE_MISGUESSED%</b>。"
+
 # Options
  
 "options.role.nemesis.detail" : "末日赌怪需要在会议中成功猜测一定数量的职业来达成胜利。"

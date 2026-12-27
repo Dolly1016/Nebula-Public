@@ -14,9 +14,9 @@
 "options.map.stepsOfWiringGame" : "完成任务所需配线次数"
 "options.task.fakeScan" : "伪装扫描送出结果任务"
 "options.task.fakeScan.detail" : "让没有送出扫描结果任务的玩家也可以移动到扫描仪上伪装自己。"
-"options.task.fakeTask" : "伪装任务"
-"options.task.fakeTask.detail" : "没有任务的玩家也可以实际打开并完成伪装任务的小游戏。完成后不计入任务进度。"
-"ui.task.fakeTaskComplete" : "伪装任务完成"
+"options.task.fakeTask" : "假任务"
+"options.task.fakeTask.detail" : "没有任务的玩家也可以打开任务面板，并完成对应的小游戏。<br>即便完成，也不会计入船员任务进度。"
+"ui.task.fakeTaskComplete" : "假任务完成"
 
 "options.task.noGuide.wiring" : "无指引修复配线任务"
 "options.task.noGuide.wiring.detail" : "开启后，将无法得知后续配线任务位置（第二处及之后）。"

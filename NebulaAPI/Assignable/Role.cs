@@ -215,6 +215,12 @@ public interface DefinedAssignable : IRoleID
     (Color mainColor, Color? subColor)? IconColor => null;
 
     /// <summary>
+    /// 役職アイコンの色違いです。起動時に一度だけ読み取られ、タグ名を指定してテキストに埋め込めるようになります。
+    /// タグ名は役職ごとに重複しない英数字にしてください。
+    /// </summary>
+    IEnumerable<(string tag, Color mainColor, Color? subColor)> IconVariations => [];
+
+    /// <summary>
     /// 統計情報を収集する場合trueが返ります。
     /// </summary>
     bool WithStatistics => true;
@@ -581,6 +587,16 @@ public interface DefinedRole : DefinedSingleAssignable, RuntimeAssignableGenerat
     string GetDisplayName(IPlayerAbility ability) => DisplayName;
     string GetDisplayShort(IPlayerAbility ability) => DisplayShort;
 
+    /// <summary>
+    /// 役職引数から、割り当てられたときに予期される表示名と役職アイコンを取得します。
+    /// プレイヤーに割り当てられていなくても使用できます。
+    /// 別の役職の能力を持つ場合は、その役職の引数を渡して再帰的に呼び出してください。内側の役職の色はUncolorで取り除けます。
+    /// </summary>
+    /// <param name="arguments">割り当てのパラメータ。</param>
+    /// <param name="masked">表示名に役職アイコンを埋め込む場合、マスクされるアイコンを使用するかどうか。</param>
+    /// <returns>色付きの表示名と、アイコンに使用する役職およびその割り当て種別。種別がnullの場合、通常の色のアイコンを表します。</returns>
+    (string displayName, (DefinedAssignable assignable, AssignmentType? type) icon) GetExpectedDisplay(int[] arguments, bool masked = false) => (DisplayColoredName, (this, null));
+
     IEnumerable<DefinedRole> GetGuessableAbilityRoles() => this.IsSpawnable ? [this] : [];
 
     MultipleAssignmentType MultipleAssignment => MultipleAssignmentType.NotAllowed;
@@ -641,6 +657,14 @@ public interface DefinedModifier : DefinedAssignable, RuntimeAssignableGenerator
     /// マッドメイト系のモディファイアの場合はtrueを返します。
     /// </summary>
     bool IsMadmate => false;
+
+    /// <summary>
+    /// モディファイア引数から、割り当てられたときに予期される表示名とアイコンを取得します。
+    /// プレイヤーに割り当てられていなくても使用できます。
+    /// </summary>
+    /// <param name="arguments">割り当てのパラメータ。</param>
+    /// <returns>色付きの表示名と、<see cref="DefinedAssignable.IconVariations"/>のタグ名。タグ名がnullの場合、通常の色のアイコンを表します。</returns>
+    (string displayName, string? iconVariation) GetExpectedDisplay(int[] arguments) => (DisplayColoredName, null);
 }
 
 /// <summary>

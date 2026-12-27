@@ -14,10 +14,8 @@
 "role.jailer.ability.iconColor.both" : "<title>管理地图</title>尸体显示为<var>灰色</var>，伪装者显示为<var>红色</var>。"
 "role.jailer.ability.iconColor.deadBodyOnly" : "<title>管理地图</title>尸体显示为<var>灰色</var>。"
 "role.jailer.ability.iconColor.impostorOnly" : "<title>管理地图</title>伪装者显示为<var>红色</var>。"
-"role.jailer.ability.main.inherit" : "<br>此外，死亡时，此能力会<var>继承</var>给幸存的伪装者。"
+"role.jailer.ability.main.inherit" : "<br>此外，死亡时，此能力会<var>继承</var>给其他幸存的伪装者。"
 "role.jailer.tips" : "・无论游戏设置如何，狱卒都能记录尸体。"
-"button.label.switchMap" : "切换显示"
-"ui.action.jailer.switchMap" : "在管理地图和任务之间切换地图显示。"
 
 "role.jailerModifier.doc" : "狱卒可以远程查看管理地图。"
 "role.jailerModifier.ability.title" : "固有能力【管理地图】"
@@ -39,6 +37,8 @@
 
 # UI
 
+"button.label.switchMap" : "切换显示"
+"ui.action.jailer.switchMap" : "在管理地图与任务地图之间来回切换。"
 
 # Stats
 

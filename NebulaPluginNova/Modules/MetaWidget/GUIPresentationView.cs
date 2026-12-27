@@ -12,14 +12,18 @@ internal class PresentationPlayer : MonoBehaviour
 
     public Presentation Presentation = null!;
     public float Speed = 1f;
-    private PresentationElementInstance[] instances = [];
+    private (IPresentationElementView view, IPresentationElementView? anchor, ElementCorner corner)[] views = [];
+    private float duration = 0f;
     private float time = 0f;
 
-    public void SetUp(Presentation presentation, PresentationElementInstance[] instances, float speed)
+    public void SetUp(Presentation presentation, Transform canvas, bool isMasked, float speed)
     {
         Presentation = presentation;
-        this.instances = instances;
         Speed = speed;
+        duration = PresentationTimeline.Resolve(presentation);
+
+        var viewMap = presentation.Elements.ToDictionary(e => e, e => e.Instantiate(canvas, isMasked));
+        views = presentation.Elements.Select(e => (viewMap[e], e.Anchor.HasValue ? viewMap.GetValueOrDefault(e.Anchor.Value.target) : null, e.Anchor?.corner ?? ElementCorner.Center)).ToArray();
         ApplyAll();
     }
 
@@ -31,10 +35,10 @@ internal class PresentationPlayer : MonoBehaviour
 
     private void ApplyAll()
     {
-        float t = Mathn.Min(time, Presentation.ActualDuration);
+        float t = Mathn.Min(time, duration);
         //追従する要素は、追従先の位置が決まってから配置する。
-        for (int i = 0; i < instances.Length; i++) if (instances[i].AnchorInstance == null) instances[i].Apply(t, -0.01f * i);
-        for (int i = 0; i < instances.Length; i++) if (instances[i].AnchorInstance != null) instances[i].Apply(t, -0.01f * i);
+        for (int i = 0; i < views.Length; i++) if (views[i].anchor == null) views[i].view.Apply(t, -0.01f * i, VVector2.Zero);
+        for (int i = 0; i < views.Length; i++) if (views[i].anchor != null) views[i].view.Apply(t, -0.01f * i, views[i].anchor!.GetCorner(views[i].corner));
     }
 
     void Update()
@@ -44,7 +48,7 @@ internal class PresentationPlayer : MonoBehaviour
         time += Time.deltaTime * Speed;
         if (Presentation.Loop)
         {
-            float total = Presentation.ActualDuration + Presentation.LoopInterval;
+            float total = duration + Presentation.LoopInterval;
             if (total > 0f && time >= total) time %= total;
         }
         ApplyAll();
@@ -98,13 +102,8 @@ public class GUIPresentationView : AbstractGUIWidget
         float scale = Mathn.Min(Size.x / Presentation.CanvasSize.x, Size.y / Presentation.CanvasSize.y);
         canvas.transform.localScale = new(scale, scale, 1f);
 
-        Presentation.Resolve();
-        var instances = Presentation.Elements.Select(e => PresentationRenderer.Instantiate(e, canvas.transform, IsMasked)).ToArray();
-        var instanceMap = instances.ToDictionary(i => i.Element);
-        foreach (var instance in instances)
-            if (instance.Element.AnchorTarget != null && instanceMap.TryGetValue(instance.Element.AnchorTarget, out var target)) instance.AnchorInstance = target;
         var player = view.AddComponent<PresentationPlayer>();
-        player.SetUp(Presentation, instances, Speed);
+        player.SetUp(Presentation, canvas.transform, IsMasked, Speed);
 
         if (ClickToRestart)
         {

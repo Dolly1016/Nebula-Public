@@ -91,6 +91,7 @@ internal static class MapObjectContent
         Concealable = kind.Has<MapObjectTrait.Concealable>(),
         FollowsOwner = kind.Has<MapObjectTrait.FollowsOwner>(),
         WithinTurn = kind.Has<MapObjectTrait.WithinTurn>(),
+        Corpse = kind.Has<MapObjectTrait.Corpse>(),
         TurnsPerSecond = kind.Get<MapObjectTrait.Spinning>()?.TurnsPerSecond ?? 0f,
     };
 
@@ -129,6 +130,9 @@ internal static class MapObjectContent
 
         /// <summary>ターンを跨がないか。</summary>
         public bool WithinTurn { get; set; }
+
+        /// <summary>死体か。</summary>
+        public bool Corpse { get; set; }
 
         /// <summary>見せるとき回す速さ。0 なら回さない。</summary>
         public float TurnsPerSecond { get; set; }

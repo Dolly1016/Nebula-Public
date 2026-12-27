@@ -48,7 +48,7 @@ internal class Spectre : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             {
                 1 => [new((_, playerId) => (SpectreFollower.MyRole, [playerId]), RoleCategory.NeutralRole)],
                 2 => [new((_, playerId) => (SpectreImmoralist.MyRole, [playerId]), RoleCategory.NeutralRole)],
-                3 => [new((_, playerId) => (Mathn.Prob(SpectreFollowerChanceOption / 100f) ? SpectreFollower.MyRole : SpectreImmoralist.MyRole, [playerId]), RoleCategory.NeutralRole)],
+                3 => [new((_, playerId) => (AssignmentRandom.Instance.NextSingle() < SpectreFollowerChanceOption / 100f ? SpectreFollower.MyRole : SpectreImmoralist.MyRole, [playerId]), RoleCategory.NeutralRole)],
                 4 => [new((_, playerId) => {
                             alternateFlag = !alternateFlag;
                             return (alternateFlag ? SpectreImmoralist.MyRole : SpectreFollower.MyRole, [playerId]);

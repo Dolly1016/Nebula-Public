@@ -13,9 +13,8 @@
 
 "options.role.impostor.detail" : "伪装者没有任何特殊能力"
 "options.role.impostor.canKillHidingPlayer" : "可以击杀通风口内玩家"
-"options.role.impostor.canSwitchToCrewmateVision" : "可切换为船员视野"
-"options.role.impostor.canSwitchToCrewmateVision.detail" : "开启后所有内鬼都可以通过技能按钮将自己的视野切换为船员视野。使用船员视野时也会受到停电的影响。"
-
+"options.role.impostor.canSwitchToCrewmateVision" : "可以切换到船员视野"
+"options.role.impostor.canSwitchToCrewmateVision.detail" : "开启后，所有伪装者都可以将自己的视野切换到船员视野。<br>船员视野会受到电力破坏的影响。"
 # Game
 
 
@@ -23,9 +22,9 @@
 
 "button.label.kill" : "击杀"
 "button.label.switchVision" : "切换视野"
-"ui.action.impostor.switchVision" : "在船员视野和内鬼视野之间切换视野。"
+"ui.action.impostor.switchVision" : "在伪装者视野与船员视野之间来回切换。"
 "ui.visionSwitch.header" : "视野"
-"ui.visionSwitch.impostor" : "内鬼视野"
+"ui.visionSwitch.impostor" : "伪装者视野"
 "ui.visionSwitch.crewmate" : "船员视野"
 
 # Stats

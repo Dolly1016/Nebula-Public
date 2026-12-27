@@ -92,7 +92,7 @@ internal class Amalgam : DefinedRoleTemplate, DefinedRole, DefinedSingleAbilityR
                 {
                     if (cand.Count == 0) break;
 
-                    var selected = cand.Random();
+                    var selected = cand[AssignmentRandom.Instance.Next(cand.Count)];
                     selectedRoles.Add(selected);
                     args.Add(selected.Id);
                     args.Add(0); //サブ能力の引数長は0
@@ -114,6 +114,18 @@ internal class Amalgam : DefinedRoleTemplate, DefinedRole, DefinedSingleAbilityR
         return [];
     }
 
+
+    (string displayName, (DefinedAssignable assignable, AssignmentType? type) icon) DefinedRole.GetExpectedDisplay(int[] arguments, bool masked)
+    {
+        List<string> roles = [];
+        for (int i = 1; i + 1 < arguments.Length; i += 2 + arguments[i + 1])
+        {
+            var role = Roles.GetRole(arguments[i]);
+            if (role != null) roles.Add(LinkedTextHelper.ToRoleLink(role, role.GetRoleIconTag(masked) + role.DisplayColoredShort));
+        }
+        var name = (this as DefinedRole).DisplayColoredName;
+        return (roles.Count == 0 ? name : name + $" ({string.Join(", ", roles)})".Color(VColor.Gray), (this, null));
+    }
 
     static private readonly Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.AmalgamButton.png", 115f);
     public class Instance : RuntimeAssignableTemplate, RuntimeRole

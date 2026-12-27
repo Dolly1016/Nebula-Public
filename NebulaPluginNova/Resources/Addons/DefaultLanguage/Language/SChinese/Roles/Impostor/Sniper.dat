@@ -11,7 +11,7 @@
 "role.sniper.ability.main" : "狙击无法正常攻击，但可以使用狙击枪射击。<br>通过狙击枪还能穿墙击杀玩家。"
 "role.sniper.ability.equip" : "<title>掏出/藏匿</title>掏出或藏匿狙击枪。<br>掏出后，其他玩家可以看到的狙击枪。"
 "role.sniper.ability.kill" : "<title>狙击</title>当狙击枪被掏出且冷却结束，狙击按钮会亮起。狙击方向为鼠标朝向。<br>使用快捷键或鼠标左键触发。"
-"role.sniper.tips" : "・・玩家的碰撞箱位于最中心的位置。<br>・当枪声响起时，<var>%SOUND%</var>米以内的玩家都会有通知。<var>%AIMASSIST%</var>"
+"role.sniper.tips" : "・・玩家的碰撞箱位于最中心的位置。<br>・当枪声响起时，<var>%SOUND%</var>米以内的玩家都会有通知。<var>%AIMASSIST%</var><br>・被狙击而死亡的玩家，其死因是<b>%STATE_SNIPED%</b>。"
 "role.sniper.tips.aimAssist" : "<br>・掏出狙击枪<b>%DELAY%</b>秒后会出现<b>辅助瞄准线</b>。<br>  沿着辅助瞄准线开枪更容易杀死敌人。"
 
 # Options

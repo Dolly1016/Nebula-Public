@@ -13,6 +13,9 @@
 "role.vanity.ability.title" : "固有能力【正义使者？】"
 "role.vanity.ability.main" : "虚荣者在开始时与警长相同，但不会因为走火而死。"
 "role.vanity.ability.kill" : "可以击杀所有人。"
+"role.vanity.extraWin.tips.crewmate" : "如果从未击杀过船员玩家，当以%END:crewmate%结束时，会获得追加胜利。"
+"role.vanity.extraWin.tips.killed" : "如果击杀过船员玩家，除%END:crewmate%<var>以外</var>的胜利结束时，会获得追加胜利。"
+"role.vanity.extraWin.tips.survive" : "要想获得追加胜利，必须<var>存活</var>。"
 
 # Options
 

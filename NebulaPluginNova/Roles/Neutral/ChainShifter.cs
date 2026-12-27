@@ -62,14 +62,15 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssi
             _ => "caption.success"
         };
 
-        var p = new Presentation(new(5.55f, 2.3f)) { LoopInterval = 0.5f };
+        var library = NebulaAPI.GUI.Presentation;
+        var p = library.Create(new(5.55f, 2.3f), loopInterval: 0.5f);
 
         //全場面で共通の表示
-        p.Rectangle(new(MeetingStartX, -0.05f), new(0.03f, 1.6f), new(1f, 1f, 1f, 0.25f));
-        p.Rectangle(new(MeetingEndX, -0.05f), new(0.03f, 1.6f), new(1f, 1f, 1f, 0.25f));
-        var meetingStartCaption = p.Text(Translate("meetingStart"), new(MeetingStartX, CaptionBottomY), 1.3f, captionColor);
-        var meetingEndCaption = p.Text(Translate("meetingEnd"), new(MeetingEndX, CaptionBottomY), 1.3f, captionColor);
-        var topCaption = p.WrappedText(Translate(CaptionKey(scenarios[0])), new(0f, CaptionTopY), 4.8f, 1.2f);
+        p.Add(library.Rectangle(new(MeetingStartX, -0.05f), new(0.03f, 1.6f), new(1f, 1f, 1f, 0.25f)));
+        p.Add(library.Rectangle(new(MeetingEndX, -0.05f), new(0.03f, 1.6f), new(1f, 1f, 1f, 0.25f)));
+        var meetingStartCaption = p.Add(library.Text(Translate("meetingStart"), new(MeetingStartX, CaptionBottomY), 1.3f, captionColor));
+        var meetingEndCaption = p.Add(library.Text(Translate("meetingEnd"), new(MeetingEndX, CaptionBottomY), 1.3f, captionColor));
+        var topCaption = p.Add(library.WrappedText(Translate(CaptionKey(scenarios[0])), new(0f, CaptionTopY), 4.8f, 1.2f));
 
         for (int index = 0; index < scenarios.Length; index++)
         {
@@ -95,8 +96,8 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssi
             //クルーと役職名を同じ経路で動かす。dieAtStageの区間の途中で死亡する。
             void Row(int colorId, float y, string label, int? dieAtStage, Virial.Compat.Vector2 swappedLabelPosition)
             {
-                var crew = Begin(p.Crew(colorId, new(StartX, y), CrewSize)).Wait(0.2f);
-                var text = Begin(p.Text(label, new(StartX, y + LabelOffset), 1.2f)).Wait(0.2f);
+                var crew = Begin(p.Add(library.Crew(colorId, new(StartX, y), CrewSize))).Wait(0.2f);
+                var text = Begin(p.Add(library.Text(label, new(StartX, y + LabelOffset), 1.2f))).Wait(0.2f);
 
                 void Segment(int segmentStage, float toX)
                 {
@@ -137,7 +138,7 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssi
             //各区切りでの生死
             void Status(int statusStage, float x, float y, bool alive)
             {
-                p.Text(Translate(alive ? "alive" : "dead"), new(x + 0.27f, y + 0.15f), 1.2f, alive ? aliveColor : deadColor)
+                p.Add(library.Text(Translate(alive ? "alive" : "dead"), new(x + 0.27f, y + 0.15f), 1.2f, alive ? aliveColor : deadColor))
                     .Hidden().Sync(statusStage).FadeIn(0.2f).Wait(HoldDuration - 0.4f).FadeOut(0.2f);
             }
 
@@ -155,7 +156,7 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssi
             //会議開始・会議終了の時点で条件を満たしたか
             void ConditionMark(int markStage, TextElement caption, bool satisfied)
             {
-                var mark = p.Mark(satisfied ? MarkType.Check : MarkType.Cross, new(0.08f, 0.02f), 2.2f, satisfied ? aliveColor : deadColor).AttachTo(caption, ElementCorner.TopRight).Hidden()
+                var mark = p.Add(library.Mark(satisfied ? MarkType.Check : MarkType.Cross, new(0.08f, 0.02f), 2.2f, satisfied ? aliveColor : deadColor)).AttachTo(caption, ElementCorner.TopRight).Hidden()
                     .Sync(markStage).Show().ScaleTo(1.3f, 0.15f, Easing.Out).ScaleTo(1f, 0.15f);
 
                 //結果を示すときに、交換されるなら両方の✓を、交換されないなら×を再び膨らませる。
@@ -169,7 +170,7 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssi
             ConditionMark(stage + 1, meetingStartCaption, shifterAliveAtStart);
             ConditionMark(stage + 2, meetingEndCaption, targetAliveAtEnd);
 
-            var result = p.Text(Translate(shifted ? "swap" : "noSwap"), new(EndX, CaptionBottomY), 1.3f, shifted ? Virial.Color.White : deadColor).Hidden().Sync(stage + 2).Wait(HoldDuration).FadeIn(FadeDuration);
+            var result = p.Add(library.Text(Translate(shifted ? "swap" : "noSwap"), new(EndX, CaptionBottomY), 1.3f, shifted ? Virial.Color.White : deadColor)).Hidden().Sync(stage + 2).Wait(HoldDuration).FadeIn(FadeDuration);
             End(result);
         }
 

@@ -47,6 +47,7 @@ public class LocalMarketplaceItem
 
     public string ToCostumeUrl => Helpers.ConvertUrl("https://raw.githubusercontent.com/" + Url);
     public string ToAddonUrl => Helpers.ConvertUrl("https://api.github.com/repos/" + Url + "/releases/latest");
+    public string ToLatestAddonUrl(string fileName) => Helpers.ConvertUrl("https://github.com/" + Url + "/releases/latest/download/" + Uri.EscapeDataString(fileName));
 }
 
 public class DevMarketplaceItem : LocalMarketplaceItem
@@ -66,6 +67,8 @@ public class MyMarketplaceStructure
     public List<LocalMarketplaceItem> OwningCostumes = [];
     [JsonSerializableField]
     public List<LocalMarketplaceItem> OwningAddons = [];
+    [JsonSerializableField]
+    public List<int> RemovingAddons = [];
 
     [JsonSerializableField]
     public List<DevMarketplaceItem> DevCostumes = [];
@@ -209,6 +212,7 @@ public class Marketplace : MonoBehaviour
                         if (owning)
                         {
                             owningItems.RemoveAll(item => item.EntryId == entryId);
+                            if (isAddon && !MarketplaceData.Data.RemovingAddons.Contains(entryId)) MarketplaceData.Data.RemovingAddons.Add(entryId);
 #if PC && !FIXED_VERSION
                             if (isAddon) NebulaAddon.SetSkippedEntry(entryId, false);
 #endif
@@ -218,6 +222,7 @@ public class Marketplace : MonoBehaviour
                         {
                             LocalMarketplaceItem item = new (){ EntryId = entryId, Title = title, Url = Uri.UnescapeDataString(result.Url!) };
                             owningItems.Add(item);
+                            if (isAddon) MarketplaceData.Data.RemovingAddons.Remove(entryId);
                             if (!isAddon)
                             {
                                 MoreCosmic.LoadOnlineExtra(item, item.ToCostumeUrl).StartOnProcess();

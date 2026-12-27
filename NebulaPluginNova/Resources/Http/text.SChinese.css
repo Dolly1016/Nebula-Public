@@ -33,6 +33,12 @@
   --t-route-show: "显示";
   --t-route-show-alive: "存活玩家";
   --t-route-show-ghosts: "鬼魂";
+  --t-route-show-corpses: "尸体";
+  --t-route-corpse: "{0}的尸体";
+  --t-route-corpse-viper: "毒蛇：{0}";
+  --t-route-corpse-stage-0: "开始溶解";
+  --t-route-corpse-stage-1: "溶解中";
+  --t-route-corpse-stage-2: "骨头";
   --t-route-fake: "假人（未知原因）";
   --t-route-fake-owner: "由{0}召唤";
   --t-route-segment-group: "显示分段";

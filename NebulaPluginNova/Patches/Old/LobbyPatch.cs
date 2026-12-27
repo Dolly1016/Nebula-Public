@@ -468,6 +468,8 @@ public class MarketplaceConsolePatch
             HudManager.Instance.UseButton.fastUseSettings[(ImageNames)ModImageNames.Marketplace] = new() { ButtonType = origSettings.ButtonType, FontMaterial = origSettings.FontMaterial, Image = origSettings.Image, Text = (StringNames)ModStringNames.Marketplace };
             marketPlace.CustomUseIcon = (ImageNames)ModImageNames.Marketplace;
 
+            FutureAvoidanceConsole.Create(__instance);
+
         }
         else
         {
@@ -496,11 +498,13 @@ public class OptionsConsoleCanUsePatch
 public static class ModStringNames
 {
     public const int Marketplace = 20000;
+    public const int FutureAvoidance = 20001;
 }
 
 public static class ModImageNames
 {
     public const int Marketplace = 100;
+    public const int FutureAvoidance = 101;
 }
 
 [HarmonyPatch(typeof(OptionsConsole), nameof(OptionsConsole.Use))]

@@ -67,11 +67,14 @@ public class Sheriff : DefinedSingleAbilityRoleTemplate<Sheriff.Ability>, HasCit
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.Allowed;
 
     static private Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.SheriffKillButton.png", 100f);
+    [NebulaRPCHolder]
     public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility
     {
         private ModAbilityButtonImpl? killButton = null;
 
         static internal Image KillButtonSprite => buttonSprite;
+
+        static private readonly RoleRPC.Definition UpdateState = RoleRPC.Get<Ability>("sheriff.shots", (ability, num, calledByMe) => ability.leftShots = num);
 
         private int leftShots = NumOfShotsOption;
         public Ability(GamePlayer player, bool isUsurped, int shots) : base(player, isUsurped)
@@ -120,6 +123,10 @@ public class Sheriff : DefinedSingleAbilityRoleTemplate<Sheriff.Ability>, HasCit
                 killButton.Availability = (button) => killTracker.CurrentTarget != null && MyPlayer.CanMove && !MyPlayer.WillDie && lockSprite == null;
                 killButton.Visibility = (button) => !MyPlayer.IsDead && leftShots > 0;
                 killButton.OnClick = (button) => {
+                    //キルによる役職の引き継ぎより先に減らす
+                    leftText.text = (--leftShots).ToString();
+                    UpdateState.RpcSync(MyPlayer, leftShots);
+
                     acTokenAnother2.Value = false;
                     StatsShot.Progress();
                     if (!MyPlayer.IsMadmate && CanKill(killTracker.CurrentTarget!.RealPlayer!))
@@ -143,8 +150,6 @@ public class Sheriff : DefinedSingleAbilityRoleTemplate<Sheriff.Ability>, HasCit
                         StatsMisshot.Progress();
                     }
                     button.StartCoolDown();
-
-                    leftText.text = (--leftShots).ToString();
                 };
                 killButton.CoolDownTimer = NebulaAPI.Modules.Timer(this, KillCoolDownOption.GetCooldown(MyPlayer.TeamKillCooldown)).SetAsKillCoolTimer();
                 killButton.CoolDownTimer.Start();

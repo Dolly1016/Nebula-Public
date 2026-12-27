@@ -14,6 +14,7 @@
 "role.oracle.ability.oracle" : "<title>预言</title>预言目标玩家当前职业。<br><var>%DIE%</var>"
 "role.oracle.ability.oracle.die" : "但是，如果目标的职业是%ROLES%，那么就会<b>死亡</b>。"
 "role.oracle.ability.oracle.die.split" : "、"
+"role.oracle.tips" : "・占卜到不该占卜的职业时会死亡，此时的死因是<b>%STATE_PUNISHED%</b>。"
 
 # Options
 

@@ -12,6 +12,7 @@
 "role.thurifer.ability.curse" : "<title>激活</title>激活香炉，使其产生烟气。<br>香炉会立即激活，因此其他玩家更容易发现调香师。<br>被激活的香炉会在燃烧一段时间后熄灭。"
 "role.thurifer.ability.impute" : "<title>转移</title>当自身<b>香熏</b>达到50%以上可以<b>转移</b>到另一个未激活的香炉上，使进度重置，此能力只能使用一次。<br>注意，若船员使用<b>转移</b>到一个未激活的香炉，那么这个香炉永远不会熄灭。<br>调香师不能<b>转移</b>自身进度。"
 "role.thurifer.mapObject.thuribulum" : "香炉"
+"role.thurifer.tips" : "・吸入大量香炉的烟导致延迟死亡的玩家，其死因是<b>%STATE_GASSED%</b>。"
 
 # Options
 

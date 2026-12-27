@@ -1,4 +1,5 @@
 using Nebula.Behavior;
+using Nebula.Roles.Complex;
 using System.Text.RegularExpressions;
 using TMPro;
 using Virial;
@@ -31,6 +32,16 @@ internal static class LinkedTextHelper
         text = EndTag.Replace(text, m =>
             FindGameEnd(m.Groups[1].Value) is { } end ? $"<link=\"{EndLinkPrefix}{end.ImmutableId}\">{GetEndDisplayName(end)}</link>" : m.Value);
         return text;
+    }
+
+    static public string ToRoleLink(DefinedAssignable assignable, string text)
+    {
+        if (assignable is Secret) assignable = ShownSecret.OptionRole;
+
+        //リンクは入れ子にできない
+        int end = text.IndexOf("<link=");
+        if (end < 0) end = text.Length;
+        return $"<link=\"{RoleLinkPrefix}{assignable.InternalName}\">{text[..end]}</link>{text[end..]}";
     }
 
     static private Virial.Media.GUIWidget? GetEndOverlay(GameEnd end)

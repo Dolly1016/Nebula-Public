@@ -7,24 +7,24 @@
 # Document
 
 "role.chainShifter.doc" : "交换师是无法胜利的，赶紧与其他玩家换掉。"
-"role.chainShifter.tips.shiftCondition" : "・如果会议开始时交换师存活，且会议结束时交换对象存活，双方的职业就会被交换。"
-"role.chainShifter.tips.shiftCondition.caption.success" : "如果双方一直存活到会议结束，职业就会被交换。"
-"role.chainShifter.tips.shiftCondition.caption.shifterDead" : "如果会议开始时交换师已经死亡，职业不会被交换。"
-"role.chainShifter.tips.shiftCondition.caption.targetDead" : "如果会议结束时对方已经死亡，职业不会被交换。"
-"role.chainShifter.tips.shiftCondition.caption.shifterDiesAfterMeetingStart" : "只要会议开始时交换师存活，即使之后死亡，职业也会被交换。"
-"role.chainShifter.tips.shiftCondition.otherRole" : "对方的职业"
-"role.chainShifter.tips.shiftCondition.meetingStart" : "会议开始"
-"role.chainShifter.tips.shiftCondition.meetingEnd" : "会议结束"
-"role.chainShifter.tips.shiftCondition.swap" : "交换"
-"role.chainShifter.tips.shiftCondition.noSwap" : "不交换"
-"role.chainShifter.tips.shiftCondition.alive" : "存活"
-"role.chainShifter.tips.shiftCondition.dead" : "死亡"
 
 # Options
 
 "options.role.chainShifter.detail" : "交换师是无法胜利的，赶紧与其他玩家换掉。"
 "options.role.chainShifter.shiftCoolDown" : "交换冷却时间"
 "options.role.chainShifter.canCallEmergencyMeeting" : "可以召开紧急会议"
+"role.chainShifter.tips.shiftCondition" : "・如果会议开始时交换师存活，并且在会议结束后交换目标存活，则双方职业会被互换。"
+"role.chainShifter.tips.shiftCondition.caption.success" : "如果双方从会议开始到放逐结束时都存活，就会交换双方职业。"
+"role.chainShifter.tips.shiftCondition.caption.shifterDead" : "如果交换师在会议开始时就已经死亡，职业就不会交换。"
+"role.chainShifter.tips.shiftCondition.caption.targetDead" : "如果交换目标在会议结束时死亡，职业就不会交换。"
+"role.chainShifter.tips.shiftCondition.caption.shifterDiesAfterMeetingStart" : "如果会议开始时交换师存活，且会议结束后交换目标存活，<br>即使交换师在此期间死亡，也会交换双方职业。"
+"role.chainShifter.tips.shiftCondition.otherRole" : "目标职业"
+"role.chainShifter.tips.shiftCondition.meetingStart" : "会议开始"
+"role.chainShifter.tips.shiftCondition.meetingEnd" : "会议结束"
+"role.chainShifter.tips.shiftCondition.swap" : "交换"
+"role.chainShifter.tips.shiftCondition.noSwap" : "不交换"
+"role.chainShifter.tips.shiftCondition.alive" : "存活"
+"role.chainShifter.tips.shiftCondition.dead" : "死亡"
 
 # Game
 

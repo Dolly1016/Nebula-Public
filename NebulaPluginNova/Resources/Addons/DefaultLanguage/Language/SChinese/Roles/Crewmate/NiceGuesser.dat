@@ -11,7 +11,7 @@
 
 # Options
 
-"options.role.niceGuesser.detail" : "赌怪可以在会议中猜测其他玩家的能力。<br>如果赌怪猜测正确，目标玩家死亡，否则自己死亡。"
+"options.role.niceGuesser.detail" : "・赌怪可以在会议中猜测其他玩家的能力。<br>如果赌怪猜测正确，目标玩家死亡，否则自己死亡。<br>・被成功猜测的玩家死因是<b>%STATE_GUESSED%</b>，猜测失败而死亡的死因是<b>%STATE_MISGUESSED%</b>。"
 
 # Game
 

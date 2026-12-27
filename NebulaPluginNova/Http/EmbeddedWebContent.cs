@@ -26,6 +26,8 @@ internal static class EmbeddedWebContent
         { "map-image.js", "text/javascript; charset=utf-8" },
         { "style.css", "text/css; charset=utf-8" },
         { "here_icon.png", "image/png" },
+        { "corpse_body.png", "image/png" },
+        { "corpse_acid.png", "image/png" },
     };
 
     /// <summary>

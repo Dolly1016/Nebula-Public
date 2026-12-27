@@ -33,6 +33,7 @@ public static class MeetingHudExtension
     static private int UseAbilityForMask = 0;
     //会議中に妨害されているプレイヤーのマスク
     static private int JammedMask = 0;
+    static private bool localHasVoted = false;
     static internal string SpreaderAndBG = "VoteSpreaderAndBG";
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -90,6 +91,7 @@ public static class MeetingHudExtension
         UseAbilityForMask = 0xFFFFFFF;
         CanUseAbilityMask = 0xFFFFFFF;
         JammedMask = 0;
+        localHasVoted = false;
         CanSkip = true;
         ExileEvenIfTie = false;
         IsObvious = false;
@@ -169,9 +171,17 @@ public static class MeetingHudExtension
 
         meetingHud.SkipVoteButton.ClearButtons();
 
+        CheckLocalVoteReset();
         GameOperatorManager.Instance?.Run(new MeetingResetEvent());
 
         if (AmongUsLLImpl.AmongUsClientInstance.AmHost) meetingHud.CheckForEndVoting();
+    }
+
+    internal static void CheckLocalVoteReset()
+    {
+        if (!localHasVoted) return;
+        localHasVoted = false;
+        GameOperatorManager.Instance?.Run(new PlayerVoteResetLocalEvent(GamePlayer.LocalPlayer!));
     }
 
     public static Dictionary<byte, int> WeightMap= [];
@@ -283,7 +293,11 @@ public static class MeetingHudExtension
             MeetingHud hud = MeetingHud.Instance;
 
             WeightMap[message.source] = message.weight;
-            if (AmongUsLLImpl.LocalPlayer.PlayerId == message.source) hud.state = MeetingHud.MeetingStates.Voted;
+            if (AmongUsLLImpl.LocalPlayer.PlayerId == message.source)
+            {
+                hud.state = MeetingHud.MeetingStates.Voted;
+                localHasVoted = true;
+            }
 
             GameOperatorManager.Instance?.Run(new PlayerVoteCastEvent(GamePlayer.GetPlayer(message.source)!, GamePlayer.GetPlayer(message.target), message.weight));
 

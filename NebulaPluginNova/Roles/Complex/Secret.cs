@@ -1,4 +1,5 @@
 ﻿using Hazel;
+using Nebula.Modules.GUIWidget;
 using Nebula.Roles.Assignment;
 using Virial;
 using Virial.Assignable;
@@ -69,6 +70,24 @@ public class Secret : DefinedRoleTemplate, DefinedRole
         ConfigurationHolder?.ScheduleAddRelated(() => [isEvil ? MyNiceRole.ConfigurationHolder! : MyEvilRole.ConfigurationHolder!]);
     }
 
+
+    //Niceはタスクの引数を先頭に含む
+    private int GetSavedRoleIndex(int[] arguments) => IsEvil ? 0 : 1 + arguments.Get(0, 0) * 2;
+
+    (string displayName, (DefinedAssignable assignable, AssignmentType? type) icon) DefinedRole.GetExpectedDisplay(int[] arguments, bool masked)
+    {
+        var name = (this as DefinedRole).DisplayColoredName;
+        int index = GetSavedRoleIndex(arguments);
+        var role = Roles.GetRole(arguments.Get(index, -1));
+        if (role != null)
+        {
+            var display = role.GetExpectedDisplay(arguments.Skip(index + 2).ToArray(), masked);
+            name += $" ({LinkedTextHelper.ToRoleLink(display.icon.assignable, display.displayName)})".Color(VColor.Gray);
+        }
+        return (name, (this, null));
+    }
+
+    internal bool HasGuesser(int[] arguments) => (arguments.Get(GetSavedRoleIndex(arguments) + 1, 0) & 0b1) != 0;
 
     //クルーメイトの場合はLocalで呼び出すこと(タスク置き換えの都合上)
     private static void ScheduleSendArousalRpc(GamePlayer player, int[] savedArgs,List<NetworkedPlayerInfo.TaskInfo>? tasks = null)

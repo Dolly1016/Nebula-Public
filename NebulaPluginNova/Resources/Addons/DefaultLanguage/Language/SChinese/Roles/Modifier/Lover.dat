@@ -11,6 +11,10 @@
 "role.lover.doc.avenger" : "当有一方死亡时，另一方会成为%AVENGER%来报仇。<br>如果有一方是因为被放逐而死亡或没有复仇对象，另一方会直接殉情。"
 "role.lover.winCond" : "当存活玩家只有3个或3个以下，且你与你的爱人存活。%EXTRA%"
 "role.lover.winCond.additional" : "<br><var>或者你的爱人获胜并且还存活，你也可以共享胜利</var>。"
+"role.lover.extraWin.tips.main" : "如果一方<var>存活</var>并获胜，另一方追加胜利。"
+"role.lover.extraWin.tips.exceptCrewmate" : "不过在以%END:crewmate%结束时，<var>不会追加胜利</var>。"
+"role.lover.extraWin.tips.jester" : "如果一方是%ROLE:JESTER%即使其死亡也能胜利。"
+"role.lover.extraWin.tips.avengerOnly" : "在以%END:avenger%结束时，若一方<var>存活</var>并<var>获胜</var>，另一方才能获得追加胜利。"
 
 # Options
 

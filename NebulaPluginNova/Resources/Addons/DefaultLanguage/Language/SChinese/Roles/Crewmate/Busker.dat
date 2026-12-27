@@ -11,6 +11,7 @@
 "role.busker.ability.main" : "可以假死，然后像鬼魂一样在地图移动并且可以随时复活。<br>如果长时间不复活或者技能期间进入会议阶段，就会真死。"
 "role.busker.ability.pseudocide" : "<title>假死</title>使用后变成一个鬼魂。"
 "role.busker.ability.revive" : "<title>复活</title>你可以随时在地图上有效的点位复活。<br>一定要注意技能持续时间，否则就会真死。"
+"role.busker.tips" : "・假死期间未能及时复活会死亡，此时死因是<b>%STATE_PSEUDOCIDE%</b>。"
 
 # Options
 

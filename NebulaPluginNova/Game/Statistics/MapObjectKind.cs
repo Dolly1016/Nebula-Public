@@ -72,13 +72,16 @@ internal abstract record MapObjectTrait
     /// ターンの終わりに記録の方で畳む。
     /// </remarks>
     internal sealed record WithinTurn : MapObjectTrait;
+
+    /// <summary>死体。持ち主の配色で塗り、絵は死体専用の画像から選ぶ。</summary>
+    internal sealed record Corpse : MapObjectTrait;
 }
 
 /// <summary>
 /// マップオブジェクトの種類。
 /// </summary>
 /// <param name="Id">記録に残す名前。</param>
-/// <param name="IconIndex">MapViewerIcons.png の何番のマスか。左上から順に 0, 1, …。</param>
+/// <param name="IconIndex">MapViewerIcons.png の何番のマスか。左上から順に 0, 1, …。死体では corpse_body.png のマス。</param>
 internal sealed record MapObjectKind(string Id, int IconIndex, params MapObjectTrait[] Traits)
 {
     public bool Has<T>() where T : MapObjectTrait => Traits.Any(t => t is T);
@@ -184,6 +187,15 @@ internal static class MapObjectKinds
     public static readonly MapObjectKind BalloonTrap = new("balloonTrap", 41,
         new MapObjectTrait.Despawnable(), new MapObjectTrait.Concealable());
 
+    public static readonly MapObjectKind DeadBody = new("deadBody", 0,
+        new MapObjectTrait.Corpse(), new MapObjectTrait.Movable(MoveThreshold),
+        new MapObjectTrait.Despawnable(), new MapObjectTrait.WithinTurn());
+
+    /// <summary>ヴァイパーの死体。溶け始め・溶解中・骨の3段階。</summary>
+    public static readonly MapObjectKind ViperDeadBody = new("viperDeadBody", 1,
+        new MapObjectTrait.Corpse(), new MapObjectTrait.Staged(2, 3), new MapObjectTrait.Movable(MoveThreshold),
+        new MapObjectTrait.Despawnable(), new MapObjectTrait.WithinTurn());
+
     public static IEnumerable<MapObjectKind> All
     {
         get
@@ -210,6 +222,8 @@ internal static class MapObjectKinds
             yield return PerkPlantNoncrewmate;
             yield return SlingshotConsole;
             yield return BalloonTrap;
+            yield return DeadBody;
+            yield return ViperDeadBody;
         }
     }
 }

@@ -25,9 +25,9 @@
 "end.browser" : "打开浏览器查看详细结果"
 "end.browser.steam" : "打开浏览器查看详细结果<br><b>左Shift + 点击</b>打开Steam内置浏览器。"
 
-"ui.modCurrency.pods" : "<b>Mod Pods</b><br>仅在安装NoS时可以使用的游戏内货币。<br>可用于解锁已激活的宇宙魔方中的服装。"
-"ui.modCurrency.beans" : "<b>Mod Beans</b><br>仅在安装NoS时可以使用的游戏内货币。<br>游戏结束时可获得，用于在商店购买以Beans标价的商品。"
-
+"ui.modCurrency.pods" : "<b>Mod Pods</b><br>仅在安装NoS时可以使用的游戏内货币。<br>可用于解锁已激活的 Cosmicube 中的服装。"
+"ui.modCurrency.beans" : "<b>Mod Beans</b><br>仅在安装NoS时可以使用的游戏内货币。<br>游戏结束时可获得，用于在商店购买以Bean标价的商品。"
+ 
 # No Team Statictics
 
 "statistics.events.startGame" : "游戏开始"

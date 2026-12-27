@@ -11,7 +11,7 @@
 "role.raider.ability.main" : "斧头在投掷后，会平行飞行，直到撞到墙壁，期间碰到的玩家会死亡。"
 "role.raider.ability.equip" : "<title>掏出/藏匿</title>掏出或藏匿斧子。<br>掏出后，其他玩家可以看到的斧头。"
 "role.raider.ability.kill" : "<title>投掷</title>当斧子被掏出且冷却结束，投掷按钮会亮起。斧头会从鼠标光标的方向投掷出去。<br>建议使用快捷键或鼠标左击斧头进行投掷。"
-"role.raider.tips" : "・玩家的碰撞箱位于最中心的位置，请瞄准腹部投掷。"
+"role.raider.tips" : "・玩家的碰撞箱位于最中心的位置，请瞄准腹部投掷。<br>・被斧子击中而死亡的玩家，其死因是<b>%STATE_BEATEN%</b>。"
 
 # Options
 

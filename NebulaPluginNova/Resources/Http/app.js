@@ -210,6 +210,7 @@ const RouteViewer = (() => {
   const objectsEl = $('route-objects');
   const showAliveEl = $('route-show-alive');
   const showGhostsEl = $('route-show-ghosts');
+  const showCorpsesEl = $('route-show-corpses');
   const showObjectsEl = $('route-show-objects');
   const votesButtonEl = $('route-votes');
   const votePopupEl = $('vote-popup');
@@ -246,6 +247,9 @@ const RouteViewer = (() => {
 
   /** 絵が並んだ画像の、1マスの大きさと全体の大きさ(ピクセル)。*/
   let sheet = { cellSize: 64, width: 0, height: 0 };
+
+  /** 死体の絵の並び。*/
+  const CORPSE_GRID = { columns: 4, rows: 1 };
 
   /** いま出している物の印。物の識別子で引く。*/
   let objectMarkers = new Map();
@@ -325,7 +329,7 @@ const RouteViewer = (() => {
     segments = [];
     segment = null;
 
-    const [all, phases] = await Promise.all([loadMaps(), inflate(record.movement), loadKinds()]);
+    const [all, phases] = await Promise.all([loadMaps(), inflate(record.movement), loadKinds(), CorpseIcon.init('/corpse_body.png')]);
 
     //表示中のゲームが切り替わっていたら、遅れて届いた結果は捨てる。
     if (record !== current) return;
@@ -486,13 +490,35 @@ const RouteViewer = (() => {
       el.className = 'route-object';
 
       //絵は1枚の画像に並んでいる。1マスだけを見せるよう、画像を引き伸ばしてから位置を合わせる。
-      const { columns, rows } = grid();
+      const { columns, rows } = gridOf(kind);
       el.style.backgroundSize = `${columns * 100}% ${rows * 100}%`;
-      el.style.backgroundPosition = cellPosition(kind.icons[0]);
+      el.style.backgroundPosition = cellPosition(kind, kind.icons[0]);
+
+      if (kind.corpse) dressCorpse(el, object, kind);
 
       objectsEl.appendChild(el);
       objectMarkers.set(object.objectId, { el, object, kind, icon: kind.icons[0] });
     }
+  }
+
+  /** 死体の印に、持ち主の色と吹き出しを付ける。*/
+  function dressCorpse(el, object, kind) {
+    el.classList.add('is-corpse');
+
+    const owner = (current?.players ?? []).find((p) => p.playerId === object.ownerId);
+    const body = CorpseIcon.render({ main: owner?.color, shadow: owner?.shadowColor, visor: owner?.visorColor });
+    if (body) {
+      //酸は塗り替えると色が変わるので、別の画像を上に重ねる
+      el.style.backgroundImage = `url(/corpse_acid.png), url(${body})`;
+    } else {
+      el.classList.add('fallback');
+      if (owner?.color) el.style.setProperty('--pc', owner.color);
+    }
+
+    attachTip(el, t('route-corpse', playerNameOf(current, object.ownerId)), () =>
+      kind.icons.length > 1
+        ? t('route-corpse-viper', t(`route-corpse-stage-${stateOf(object, timeNow()) >> OBJECT_STATE.STAGE_SHIFT}`))
+        : null);
   }
 
   const grid = () => ({
@@ -500,12 +526,14 @@ const RouteViewer = (() => {
     rows: Math.max(1, Math.round(sheet.height / sheet.cellSize)),
   });
 
+  const gridOf = (kind) => (kind.corpse ? CORPSE_GRID : grid());
+
   /**
    * 絵の番号から、その1マスを見せる background-position を作る。
    * 割合で置くので、端のマスがちょうど端に来るよう列数から1を引いて割る。
    */
-  function cellPosition(icon) {
-    const { columns, rows } = grid();
+  function cellPosition(kind, icon) {
+    const { columns, rows } = gridOf(kind);
     const column = icon % columns;
     const row = Math.floor(icon / columns);
     return `${columns > 1 ? (column / (columns - 1)) * 100 : 0}% ${rows > 1 ? (row / (rows - 1)) * 100 : 0}%`;
@@ -865,11 +893,14 @@ const RouteViewer = (() => {
    */
   function renderObjects() {
     const now = timeNow();
-    const show = showObjectsEl.checked;
 
     for (const marker of objectMarkers.values()) {
       const { el, object, kind } = marker;
-      if (!show || now < object.spawn || (object.despawn != null && now >= object.despawn)) {
+      const show = (kind.corpse ? showCorpsesEl : showObjectsEl).checked;
+      //死体は会議の開始と同時に消えるので、会議中はその瞬間まであった物を映す
+      const gone = object.despawn != null
+        && (kind.corpse && segment.kind === 'meeting' ? now > object.despawn : now >= object.despawn);
+      if (!show || now < object.spawn || gone) {
         el.hidden = true;
         continue;
       }
@@ -893,7 +924,7 @@ const RouteViewer = (() => {
         const icon = icons[stage];
         if (icon !== marker.icon) {
           marker.icon = icon;
-          el.style.backgroundPosition = cellPosition(icon);
+          el.style.backgroundPosition = cellPosition(kind, icon);
         }
       }
     }
@@ -1123,7 +1154,7 @@ const RouteViewer = (() => {
   voteCloseEl.addEventListener('click', () => closeVotes());
   votePopupEl.addEventListener('click', (ev) => { if (ev.target === votePopupEl) closeVotes(); });
 
-  for (const toggle of [showAliveEl, showGhostsEl, showObjectsEl]) toggle.addEventListener('change', () => render());
+  for (const toggle of [showAliveEl, showGhostsEl, showCorpsesEl, showObjectsEl]) toggle.addEventListener('change', () => render());
 
   playButton.addEventListener('click', () => (playing ? stop() : play()));
   seekEl.addEventListener('input', () => {
@@ -1531,11 +1562,11 @@ let tipElement = null;
 
 /**
  * カーソルを合わせたときの吹き出しを取り付ける。
- * sub を渡すと、2行目に一回り小さい文字で添える。
+ * sub を渡すと、2行目に一回り小さい文字で添える。関数なら出すたびに呼ぶ。
  */
 function attachTip(target, text, sub) {
   if (!text) return;
-  target.addEventListener('mouseenter', () => showTip(target, text, sub));
+  target.addEventListener('mouseenter', () => showTip(target, text, typeof sub === 'function' ? sub() : sub));
   target.addEventListener('mouseleave', hideTip);
 }
 

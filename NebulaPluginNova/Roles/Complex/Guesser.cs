@@ -136,7 +136,7 @@ internal class GuessMeetingSetting(int leftGuess, int guessesPerMeeting)
     /// </summary>
     public Func<GamePlayer, DefinedRole, bool>? OnMisguess { get; init; } = null;
     /// <summary>
-    /// 推測を誤った場合にも推測回数を消費するかどうか。
+    /// 推測を誤った場合にも全体の推測回数を消費するかどうか。会議ごとの回数は常に消費します。
     /// </summary>
     public bool ConsumeOnMisguess { get; init; } = true;
     /// <summary>
@@ -233,11 +233,8 @@ static internal class GuesserSystem
                     }
                     setting.OnGuessed?.Invoke(isCorrect);
                     //のこり推察数を減らす
-                    if (isCorrect || setting.ConsumeOnMisguess)
-                    {
-                        leftGuess--;
-                        leftGuessPerMeeting--;
-                    }
+                    leftGuessPerMeeting--;
+                    if (isCorrect || setting.ConsumeOnMisguess) leftGuess--;
 
                     if (LastGuesserWindow.AsBoolFast()) LastGuesserWindow.CloseScreen();
                     LastGuesserWindow = null!;

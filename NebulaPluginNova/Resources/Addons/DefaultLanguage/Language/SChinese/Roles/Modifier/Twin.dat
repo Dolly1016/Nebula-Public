@@ -15,7 +15,8 @@
 "options.role.twin.selfSacrificeDelay" : "替死延迟时间"
 "options.role.twin.selfSacrificeDelayDispersion" : "替死延迟时间波动范围"
 "options.role.twin.selfSacrificeDelayDispersion.detail" : "触发替死时，将根据该值为替死延迟设置随机波动。"
- 
+"role.twin.tips" : "・有一方被击杀时，另一方代为牺牲，其死因是<b>%STATE_SELFSACRIFICE%</b>。"
+
 # Game
  
 "state.selfSacrifice" : "替死"

@@ -66,8 +66,8 @@ public class Lover : DefinedModifierTemplate, DefinedAllocatableModifier, HasCit
     SpecialAssignment[] DefinedAllocatableModifier.SpecialAssignment => NumOfPairsOption > 0 ? [new(this, NumOfPairsOption, RoleChanceOption.GetValue(), null, null)] : [];
 
     void HasAssignmentRoutine.TryAssign(Virial.Assignable.IRoleTable roleTable){
-        var impostors = roleTable.GetPlayers(RoleCategory.ImpostorRole).Where(p => p.role.CanLoad(this)).OrderBy(_=>Guid.NewGuid()).ToArray();
-        var others = roleTable.GetPlayers(RoleCategory.CrewmateRole | RoleCategory.NeutralRole).Where(p => p.role.CanLoad(this)).OrderBy(_ => Guid.NewGuid()).ToArray();
+        var impostors = roleTable.GetPlayers(RoleCategory.ImpostorRole).Where(p => p.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next()).ToArray();
+        var others = roleTable.GetPlayers(RoleCategory.CrewmateRole | RoleCategory.NeutralRole).Where(p => p.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next()).ToArray();
         int impostorsIndex = 0;
         int othersIndex = 0;
 
@@ -81,12 +81,12 @@ public class Lover : DefinedModifierTemplate, DefinedAllocatableModifier, HasCit
         {
             //確率による割り当てスキップ
             float chance = RoleChanceOption / 100f;
-            if ((float)System.Random.Shared.NextDouble() >= chance) continue;
+            if ((float)AssignmentRandom.Instance.NextDouble() >= chance) continue;
 
             try
             {
                 first = others[othersIndex++];
-                second = (impostorsIndex < impostors.Length && (float)System.Random.Shared.NextDouble() < chanceImpostor) ? impostors[impostorsIndex++] : second = others[othersIndex++];
+                second = (impostorsIndex < impostors.Length && (float)AssignmentRandom.Instance.NextDouble() < chanceImpostor) ? impostors[impostorsIndex++] : second = others[othersIndex++];
 
                 roleTable.SetModifier(first.Value.playerId, this, new int[] { assigned });
                 roleTable.SetModifier(second.Value.playerId, this, new int[] { assigned });
@@ -123,6 +123,13 @@ public class Lover : DefinedModifierTemplate, DefinedAllocatableModifier, HasCit
         new(211, 129, 142, 255),
         new(255, 189, 99, 255)
         ];
+
+    IEnumerable<(string tag, VColor mainColor, VColor? subColor)> DefinedAssignable.IconVariations => colors.Skip(1).Select((color, i) => ("pair" + (i + 1), color, (VColor?)null));
+    (string displayName, string? iconVariation) DefinedModifier.GetExpectedDisplay(int[] arguments)
+    {
+        int id = arguments.Get(0, 0);
+        return (((DefinedModifier)this).DisplayName.Color(colors.Get(id, MyRole.RoleColor)), id == 0 ? null : "pair" + id);
+    }
 
     bool IAssignableDocument.HasTips => false;
     bool IAssignableDocument.HasAbility => false;

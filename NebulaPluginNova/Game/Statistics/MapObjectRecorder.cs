@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Virial;
 using Virial.DI;
+using Nebula.Roles.Impostor;
 using Virial.Events.Game;
 using Virial.Game;
 using Virial.Runtime;
@@ -100,7 +101,7 @@ internal sealed class MapObjectTracker
     /// </summary>
     internal void Sample(float time)
     {
-        if (source == null) return;
+        if (source == null || !IsAlive) return;
         Record(time, source());
     }
 
@@ -185,11 +186,35 @@ internal class MapObjectRecorder : AbstractModule<Virial.Game.Game>, IGameOperat
         }
     }
 
+    private readonly List<(MapObjectTracker tracker, GameObject body, ModViperDeadBody? viper)> corpses = [];
+
+    void OnDeadBodyInstantiated(DeadBodyInstantiateEvent ev)
+    {
+        var body = ev.DeadBody.VanillaDeadBody.gameObject;
+        var transform = body.transform;
+        var viper = ev.DeadBody.IsViperDeadBody ? body.GetComponent<ModViperDeadBody>() : null;
+
+        var tracker = Track(viper != null ? MapObjectKinds.ViperDeadBody : MapObjectKinds.DeadBody,
+            () => (VVector2)transform.position, ownerId: ev.DeadBody.Player.PlayerId);
+        corpses.Add((tracker, body, viper));
+    }
+
+    private void UpdateCorpses()
+    {
+        corpses.RemoveAll(c => !c.tracker.IsAlive);
+        foreach (var (tracker, body, viper) in corpses)
+        {
+            //報告できない骨はDeadBodyだけが先に消えるので、GameObjectで判定する
+            if (!body.AsBoolFast()) tracker.Despawn();
+            else if (viper != null) tracker.SetStage(viper.CurrentStage);
+        }
+    }
+
     public MapObjectTracker Spawn(MapObjectKind kind, VVector2 position, VVector2 velocity = default, float angle = 0f, bool flipX = false, bool flipY = false, bool hidden = false, int? id = null, byte? ownerId = null) =>
         Add(kind, position, velocity, angle, flipX, flipY, hidden, id, ownerId, null);
 
-    public MapObjectTracker Track(MapObjectKind kind, Func<VVector2> source, float angle = 0f, bool flipX = false, bool flipY = false, bool hidden = false, int? id = null) =>
-        Add(kind, source(), default, angle, flipX, flipY, hidden, id, null, source);
+    public MapObjectTracker Track(MapObjectKind kind, Func<VVector2> source, float angle = 0f, bool flipX = false, bool flipY = false, bool hidden = false, int? id = null, byte? ownerId = null) =>
+        Add(kind, source(), default, angle, flipX, flipY, hidden, id, ownerId, source);
 
     private MapObjectTracker Add(MapObjectKind kind, VVector2 position, VVector2 velocity, float angle, bool flipX, bool flipY, bool hidden, int? id, byte? ownerId, Func<VVector2>? source)
     {
@@ -203,6 +228,7 @@ internal class MapObjectRecorder : AbstractModule<Virial.Game.Game>, IGameOperat
 
     internal void Sample(float time)
     {
+        UpdateCorpses();
         foreach (var tracker in trackers) tracker.Sample(time);
     }
 

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine;
 
 namespace Virial.Media.Presentations;
 
@@ -17,35 +17,42 @@ public enum ElementCorner
 }
 
 /// <summary>
+/// 生成された要素の表示です。
+/// </summary>
+internal interface IPresentationElementView
+{
+    /// <summary>
+    /// 指定の時刻の状態を反映します。originは、要素の位置の原点です。
+    /// </summary>
+    void Apply(float time, float z, Virial.Compat.Vector2 origin);
+
+    /// <summary>
+    /// 表示範囲の基準点を、キャンバス上の座標で返します。
+    /// </summary>
+    Virial.Compat.Vector2 GetCorner(ElementCorner corner);
+}
+
+/// <summary>
 /// プレゼンテーション内の表示物の定義です。
 /// 位置・拡大率・回転・不透明度を時刻ごとに持ちます。不透明度が0の間は非表示になります。
 /// </summary>
-public abstract class PresentationElement
+public interface PresentationElement
 {
-    public Track<Virial.Compat.Vector2> Position { get; }
-    public Track<float> Scale { get; } = Tracks.Float(1f);
-    public Track<float> Rotation { get; } = Tracks.Float(0f);
-    public Track<float> Alpha { get; } = Tracks.Float(1f);
+    Track<Virial.Compat.Vector2> Position { get; }
+    Track<float> Scale { get; }
+    Track<float> Rotation { get; }
+    Track<float> Alpha { get; }
 
     /// <summary>
     /// 次に追加するアニメーションの開始時刻です。アニメーションを追加すると、その長さだけ進みます。
     /// </summary>
-    public TimePoint Cursor { get; set; } = 0f;
+    TimePoint Cursor { get; set; }
 
-    internal List<(int stage, TimePoint arrival)> SyncPoints { get; } = [];
-
-    internal PresentationElement? AnchorTarget { get; set; } = null;
-    internal ElementCorner AnchorCorner { get; set; } = ElementCorner.Center;
-
-    internal IEnumerable<IPresentationTrack> AllTracks => GetType().GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public)
-        .Where(p => typeof(IPresentationTrack).IsAssignableFrom(p.PropertyType))
-        .Select(p => p.GetValue(this) as IPresentationTrack)
-        .OfType<IPresentationTrack>();
-
-    protected PresentationElement(Virial.Compat.Vector2 position)
-    {
-        Position = Tracks.Vector(position);
-    }
+    internal (PresentationElement target, ElementCorner corner)? Anchor { get; set; }
+    internal IReadOnlyList<(int stage, TimePoint arrival)> SyncPoints { get; }
+    internal IReadOnlyList<IPresentationTrack> AllTracks { get; }
+    internal void AddSyncPoint(int stage);
+    internal IPresentationElementView Instantiate(Transform parent, bool isMasked);
 }
 
 public static class PresentationElementExtensions
@@ -62,8 +69,7 @@ public static class PresentationElementExtensions
     /// </summary>
     public static T AttachTo<T>(this T element, PresentationElement target, ElementCorner corner) where T : PresentationElement
     {
-        element.AnchorTarget = target;
-        element.AnchorCorner = corner;
+        element.Anchor = (target, corner);
         return element;
     }
 
@@ -79,9 +85,7 @@ public static class PresentationElementExtensions
     /// </summary>
     public static T Sync<T>(this T element, int stage) where T : PresentationElement
     {
-        if (stage <= element.Cursor.Stage) throw new ArgumentException($"Sync({stage}) must be greater than the current stage ({element.Cursor.Stage}).");
-        element.SyncPoints.Add((stage, element.Cursor));
-        element.Cursor = new(stage, 0f);
+        element.AddSyncPoint(stage);
         return element;
     }
 

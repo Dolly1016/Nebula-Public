@@ -56,6 +56,7 @@ internal class Rokurokubi : DefinedSingleAbilityRoleTemplate<Rokurokubi.Ability>
         public LongBoiPlayerBody LongBoi { get; private set; } = null!;
         EmptyBehaviour CamTarget = null!;
         public bool IsActive => !calmDownInvoked;
+        public bool KillAttempted { get; set; } = false;
         public VVector2 GetHeadPos()
         {
             if (HeadTracker.AsBoolFast()) return HeadTracker.transform.GetPositionFast();
@@ -426,6 +427,8 @@ internal class Rokurokubi : DefinedSingleAbilityRoleTemplate<Rokurokubi.Ability>
                 var tracker = ObjectTrackers.ForPlayerlike(this, AmongUsLLImpl.Instance.VanillaKillDistance + (AutoKillOption ? 0.2f : 0.5f), () => CurrentLongNeckMode?.GetHeadPos() ?? MyPlayer.Position, ObjectTrackers.PlayerlikeLocalKillablePredicate, null, UnityEngine.Color.red, false, true);
                 var killButton = NebulaAPI.Modules.PlayerlikeKillButton(this, MyPlayer, new Virial.Events.Player.PlayerInteractParameter(IsKillInteraction: true), true, Virial.Compat.VirtualKeyInput.Kill, null, 1f, "kill", ModAbilityButton.LabelType.Impostor, null,
                     (target, button) => {
+                        CurrentLongNeckMode!.KillAttempted = true;
+
                         var myPos = MyPlayer.Position;
                         var targetPos = target.Position;
                         Vector2 diff = targetPos - myPos;
@@ -451,7 +454,7 @@ internal class Rokurokubi : DefinedSingleAbilityRoleTemplate<Rokurokubi.Ability>
                         NebulaAPI.CurrentGame?.KillButtonLikeHandler.StartCooldown();
 
 
-                    }, tracker, null, (button) => InLongNeckMode);
+                    }, tracker, (button) => !(CurrentLongNeckMode?.KillAttempted ?? false), (button) => InLongNeckMode);
                 killButton.OnUpdate = button =>
                 {
                     if(AutoKillOption && killButton.IsAvailable && killButton.IsVisible)

@@ -11,6 +11,7 @@
 "role.trilemma.winCond.block" : "在存活并满足自身胜利条件的基础上，游戏结束时除你以外的其他拥有三角仇的玩家都死亡。<br>如果其中有任何一人没有死亡，你失去胜利。"
 "role.trilemma.winCond.additional" : "在存活并满足自身胜利条件的基础上，游戏结束时除你以外的其他拥有三角仇的玩家都死亡，你获得额外胜利。<br>如果其中有任何一人没有死亡，你失去胜利。"
 "role.trilemma.winCond.overwrite" : "在存活并满足自身胜利条件的基础上，游戏结束时除你以外的其他拥有三角仇的玩家都死亡，你可以窃取胜利。<br>如果其中有任何一人没有死亡，你失去胜利。"
+"role.trilemma.extraWin.tips.additional" : "如果自身<var>存活</var>其余的三角仇玩家已经<var>死亡</var>，<br>那么无论以哪种胜利结束，都会获得追加胜利。"
 
 # Options
 

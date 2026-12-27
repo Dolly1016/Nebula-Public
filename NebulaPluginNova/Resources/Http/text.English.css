@@ -43,6 +43,12 @@
   --t-route-show: "Show";
   --t-route-show-alive: "Alive";
   --t-route-show-ghosts: "Ghosts";
+  --t-route-show-corpses: "Bodies";
+  --t-route-corpse: "{0}'s body";
+  --t-route-corpse-viper: "Viper: {0}";
+  --t-route-corpse-stage-0: "starting to dissolve";
+  --t-route-corpse-stage-1: "dissolving";
+  --t-route-corpse-stage-2: "bones";
   --t-route-show-objects: "Objects";
   --t-route-votes: "Vote Result";
   --t-vote-title: "Vote Result";

@@ -10,6 +10,7 @@
 # Document
 
 "role.damned.doc" : "拥有诅咒附加的玩家不会察觉自己是诅咒。<br>仅能防止第一次攻击，并向凶手施加诅咒。"
+"role.damned.tips" : "・被诅咒反噬的玩家，其死因是<b>%STATE_CURSED%</b>。"
 
 # Options
 

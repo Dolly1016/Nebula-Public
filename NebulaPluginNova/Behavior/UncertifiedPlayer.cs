@@ -102,7 +102,10 @@ namespace Nebula.Behavior
 
         public UncertifiedReason State { get; private set; }
         public bool SentInstallationStatus { get; set; } = false;
+        public InstallationStatus? InstallationStatus { get; set; } = null;
+        private bool CanShowInstallationStatus => InstallationStatus != null && State is UncertifiedReason.UnmatchedEpoch or UncertifiedReason.UnmatchedBuild or UncertifiedReason.UnmatchedAddon;
         private TMPro.TextMeshPro myText = null!;
+        private BoxCollider2D myCollider = null!;
         private GameObject myShower = null!;
         public PlayerControl? MyControl = null;
         public void Start()
@@ -118,12 +121,19 @@ namespace Nebula.Behavior
             myText.gameObject.layer = LayerExpansion.GetPlayersLayer();
 
             var button = myShower.SetUpButton(false);
-            var collider = myShower.AddComponent<BoxCollider2D>();
-            collider.isTrigger = true;
-            collider.size = new Vector2(0.6f, 0.2f);
+            myCollider = myShower.AddComponent<BoxCollider2D>();
+            myCollider.isTrigger = true;
             button.OnMouseOver.AddListener(() =>
             {
-                NebulaManager.Instance.SetHelpWidget(button, new MetaWidgetOld.VariableText(TextAttributeOld.ContentAttr) { Alignment = IMetaWidgetOld.AlignmentOption.Left, TranslationKey = ReasonToTranslationKey(State) + (AmongUsClient.Instance.AmHost ? ".detail" : ".client") });
+                string text = Language.Translate(ReasonToTranslationKey(State) + (AmongUsClient.Instance.AmHost ? ".detail" : ".client"));
+                if (CanShowInstallationStatus) text += "<br>" + Language.Translate("certification.clickToShow");
+                NebulaManager.Instance.SetHelpWidget(button, new MetaWidgetOld.VariableText(TextAttributeOld.ContentAttr) { Alignment = IMetaWidgetOld.AlignmentOption.Left, RawText = text });
+            });
+            button.OnClick.AddListener(() =>
+            {
+                if (!CanShowInstallationStatus || NebulaManager.Instance.HasSomeUI) return;
+                NebulaManager.Instance.HideHelpWidgetIf(button);
+                InstallationStatusSharing.ShowWindow(State, InstallationStatus!, AmongUsClient.Instance.AmHost ? (MyControl?.Data?.PlayerName ?? "") : null);
             });
             button.OnMouseOut.AddListener(() => NebulaManager.Instance.HideHelpWidgetIf(button));
             OnStateChanged();
@@ -155,6 +165,7 @@ namespace Nebula.Behavior
         private void OnStateChanged()
         {
             myText.text = Language.Translate(ReasonToTranslationKey(State));
+            myCollider.size = new Vector2(Mathn.Clamp(myText.preferredWidth, 0.6f, 1.7f), 0.24f);
         }
 
         public void Update()

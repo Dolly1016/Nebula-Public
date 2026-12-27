@@ -14,6 +14,7 @@
 "title.buttons.form" : "Bug Report"
 "title.buttons.migration" : "Data Migration"
 "title.buttons.history" : "Game History"
+"title.buttons.localFolder" : "Open Local Folder"
 
 "ui.update.waitFinishing" : "Wait for updating..."
 "ui.update.finishUpdate" : "Update finished!<br>Please restart the game."
@@ -67,6 +68,7 @@
 "certification.unmatchedVanilla" : "Unmatched Vanilla"
 "certification.unmatchedVanilla.detail" : "The version of Among Us is far from ours."
 "certification.unmatchedVanilla.client" : "The version of Among Us is different."
+"certification.clickToShow" : "Click to see the mismatches."
 "installationStatus.description" : "Your mod installation differs from the host's.<br>To join the game in this lobby, you need to resolve the following mismatches."
 "installationStatus.item" : "Mismatched Item"
 "installationStatus.host" : "Host's Version"
@@ -76,6 +78,14 @@
 "installationStatus.notInstalled" : "Not installed"
 "installationStatus.scriptNotLoaded" : "Scripts not loaded"
 "installationStatus.update" : "Update"
+"installationStatus.install" : "Install"
+"installationStatus.description.host" : "%PLAYER%'s mod installation differs from yours.<br>To play together, you need to resolve the following mismatches."
+"installationStatus.player" : "Their Version"
+"installationStatus.addon.fetching" : "Downloading the latest version..."
+"installationStatus.addon.matched" : "The latest version has been downloaded.<br>Restart the game to match the other player's version."
+"installationStatus.addon.updated" : "The latest version has been downloaded. Restart the game.<br>The other player also needs to update to it."
+"installationStatus.addon.alreadyLatest" : "You already have the latest version.<br>The other player needs to update to it."
+"installationStatus.addon.failed" : "Failed to download the latest version.<br>Check its availability in the Marketplace."
 
 # Versions
 
@@ -246,6 +256,7 @@
 "ui.dialog.ok" : "OK"
 "ui.dialog.confirmation" : "Confirm"
 "ui.dialog.exit" : "Exit"
+"ui.dialog.close" : "Close"
 "ui.dialog.search" : "Search"
 "ui.dialog.keyword" : "Keyword"
 "ui.common.loading" : "Now Loading..."

@@ -37,13 +37,16 @@ public class Mayor : DefinedSingleAbilityRoleTemplate<Mayor.Ability>, HasCitatio
     [NebulaRPCHolder]
     public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility
     {
-        int[]? IPlayerAbility.AbilityArguments => [myVote];
+        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt(), myVote];
+
+        static private readonly RoleRPC.Definition UpdateState = RoleRPC.Get<Ability>("mayor.votes", (ability, num, calledByMe) => ability.myVote = num);
 
         static private readonly SpriteLoader leftButtonSprite = SpriteLoader.FromResource("Nebula.Resources.MeetingButtonLeft.png", 100f);
         static private readonly SpriteLoader rightButtonSprite = SpriteLoader.FromResource("Nebula.Resources.MeetingButtonRight.png", 100f);
 
         private int myVote = 0;
         private int currentVote = 0;
+        private bool hasVoted = false;
 
         AchievementToken<(bool cleared, byte myVotedFor, bool triggered)>? acTokenCommon = null;
         AchievementToken<(int meetings, bool clearable)>? acTokenAnother = null;
@@ -85,6 +88,7 @@ public class Mayor : DefinedSingleAbilityRoleTemplate<Mayor.Ability>, HasCitatio
         [Local]
         void OnMeetingStart(MeetingStartEvent ev)
         {
+            hasVoted = false;
             acTokenCommon!.Value.triggered = false;
             acTokenChallenge!.Value.triggered = false;
             
@@ -150,8 +154,12 @@ public class Mayor : DefinedSingleAbilityRoleTemplate<Mayor.Ability>, HasCitatio
         }
 
         [OnlyMyPlayer]
+        void OnResetVote(PlayerVoteResetLocalEvent ev) => hasVoted = false;
+
+        [OnlyMyPlayer]
         void OnCastVoteLocal(PlayerVoteCastLocalEvent ev)
         {
+            hasVoted = true;
             if (!IsUsurped)
             {
                 ev.Vote = currentVote;
@@ -164,7 +172,7 @@ public class Mayor : DefinedSingleAbilityRoleTemplate<Mayor.Ability>, HasCitatio
         [Local]
         void OnEndVoting(MeetingVoteEndEvent ev)
         {
-            if (MeetingHud.Instance.GetPlayer(MyPlayer.PlayerId)?.DidVote ?? false)
+            if (hasVoted)
             {
                 UpdateMayorVotes(myVote - currentVote);
                 StatsVotes.Progress(currentVote);
@@ -182,7 +190,7 @@ public class Mayor : DefinedSingleAbilityRoleTemplate<Mayor.Ability>, HasCitatio
 
                     }
                 }
-            }else if(myVote > 0 && ev.VoteStates.Any(s => s.VoterId == MyPlayer.PlayerId))
+            }else if(myVote > 0 && ev.VoteStates.Any(s => s.VoterId == MyPlayer.PlayerId && s.VotedForId != PlayerVoteArea.MissedVote))
             {
                 //投票していないのにゲーム中に自身の票がある場合、1票だけ取り去る。
                 UpdateMayorVotes(myVote - 1);
@@ -227,11 +235,7 @@ public class Mayor : DefinedSingleAbilityRoleTemplate<Mayor.Ability>, HasCitatio
         private void UpdateMayorVotes(int vote)
         {
             myVote = Mathn.Clamp(vote, 0, VotesStock);
-            RpcUpdateVotes.Invoke((MyPlayer, myVote));
+            UpdateState.RpcSync(MyPlayer, myVote);
         }
-        static private RemoteProcess<(GamePlayer player, int vote)> RpcUpdateVotes = new("UpdateMayorVotes", (message, _) =>
-        {
-            if (message.player.TryGetAbility<Ability>(out var mayor)) mayor.myVote = message.vote;
-        });
     }
 }

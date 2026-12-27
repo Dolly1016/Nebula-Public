@@ -238,5 +238,9 @@ class UseButtonSettingsPatch
         {
             __instance.buttonLabelText.text = Language.Translate("button.label.marketplace");
         }
+        else if((int)settings.Text == ModStringNames.FutureAvoidance)
+        {
+            __instance.buttonLabelText.text = Language.Translate("button.label.futureAvoidance");
+        }
     }
 }

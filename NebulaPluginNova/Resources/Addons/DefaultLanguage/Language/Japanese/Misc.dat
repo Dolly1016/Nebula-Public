@@ -14,6 +14,7 @@
 "title.buttons.form" : "バグ報告"
 "title.buttons.migration" : "データ引継"
 "title.buttons.history" : "戦歴"
+"title.buttons.localFolder" : "ローカルフォルダを開く"
 
 "ui.update.waitFinishing" : "バージョン変更中です..."
 "ui.update.finishUpdate" : "処理が完了しました！<br>ゲームを再起動してください。"
@@ -67,6 +68,7 @@
 "certification.unmatchedVanilla" : "本体不一致"
 "certification.unmatchedVanilla.detail" : "このプレイヤーは本体のバージョンが一致していません。<br>意図せぬ問題を回避するため、本体のバージョンを揃えてください。"
 "certification.unmatchedVanilla.client" : "ホストと本体バージョンが一致していません。<br>ホストにAmong Us本体のバージョンを確認してください。"
+"certification.clickToShow" : "クリックで不一致の内容を表示します。"
 "installationStatus.description" : "Modの導入状況がホストと異なります。<br>このロビーでゲームに参加するには、以下の不一致を解消する必要があります。"
 "installationStatus.item" : "不一致の対象"
 "installationStatus.host" : "ホストのバージョン"
@@ -76,6 +78,14 @@
 "installationStatus.notInstalled" : "未導入"
 "installationStatus.scriptNotLoaded" : "スクリプト未読込"
 "installationStatus.update" : "アップデート"
+"installationStatus.install" : "導入"
+"installationStatus.description.host" : "%PLAYER%のModの導入状況があなたと異なります。<br>一緒にゲームをするには、以下の不一致を解消する必要があります。"
+"installationStatus.player" : "相手のバージョン"
+"installationStatus.addon.fetching" : "最新版を取得しています..."
+"installationStatus.addon.matched" : "最新版を取得しました。<br>ゲームを再起動すると、相手と同じバージョンになります。"
+"installationStatus.addon.updated" : "最新版を取得しました。ゲームを再起動してください。<br>相手にも最新版への更新が必要です。"
+"installationStatus.addon.alreadyLatest" : "すでに最新版です。<br>相手に最新版への更新が必要です。"
+"installationStatus.addon.failed" : "最新版を取得できませんでした。<br>マーケットプレイスで配布状況を確認してください。"
 
 # Versions
 
@@ -247,6 +257,7 @@
 "ui.dialog.ok" : "OK"
 "ui.dialog.confirmation" : "決定"
 "ui.dialog.exit" : "退出"
+"ui.dialog.close" : "閉じる"
 "ui.dialog.search" : "検索"
 "ui.dialog.keyword" : "キーワード"
 "ui.common.loading" : "読み込み中"

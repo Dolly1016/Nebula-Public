@@ -15,6 +15,7 @@
 "role.bubblegun.ability.sec.just" : "和击杀冷却时间相同"
 "role.bubblegun.ability.equip" : "<title>掏出/藏匿</title>掏出或藏匿泡泡枪。<br>掏出后，其他玩家可以看到的泡泡枪。"
 "role.bubblegun.ability.kill" : "<title>发射泡泡</title>发射泡泡。<br>发射方向可以通过鼠标光标来调整。"
+"role.bubblegun.tips" : "・被泡泡捕获而死亡的玩家，其死因是<b>%STATE_BUBBLED%</b>。"
 
 # Options
 

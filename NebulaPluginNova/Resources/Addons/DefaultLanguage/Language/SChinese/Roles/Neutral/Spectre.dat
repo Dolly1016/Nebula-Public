@@ -13,6 +13,7 @@
 "role.spectre.ability.fries" : "<title>油豆腐</title>油豆腐将会出现在地图上。<br>狐妖可以对装有油豆腐的盘子进行互动，互动时会进入一个吃油豆腐的小游戏。<br>饱食度耗尽就会饿死，所以要多多注意。<br>要想获胜，你需要在游戏结束前保持一定程度的饱食度。"
 "role.spectre.mapObject.dish" : "油豆腐盘"
 "role.spectre.ability.vanish" : "<title>隐身</title>使用后会消耗一定饱食度进入隐身状态。<br>饱食度不足一块油豆腐时无法激活。"
+"role.spectre.tips" : "・当饱食度不足时会死亡，其死因是<b>%STATE_STARVED%</b>。"
 
 # Options
 

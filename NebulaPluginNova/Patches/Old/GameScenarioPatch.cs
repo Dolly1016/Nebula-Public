@@ -3,6 +3,7 @@ using InnerNet;
 using Nebula.Behavior;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using Virial;
+using Virial.Assignable;
 
 namespace Nebula.Patches;
 
@@ -84,25 +85,30 @@ public static class InitializeRolePatch
         
 
         //ロール割り当て
-        var players = PlayerControl.AllPlayerControls.GetFastEnumerator().OrderBy(p => Guid.NewGuid()).ToList();
-        //var players = PlayerControl.AllPlayerControls.GetFastEnumerator().OrderBy(p => p.AmOwner ? 0 : (p.PlayerId + 1)).ToList();
-
-        int adjustedNumImpostors = GameOptionsManager.Instance.CurrentGameOptions.GetAdjustedNumImpostorsModded(PlayerControl.AllPlayerControls.Count);
-
-        List<byte> impostors = new();
-        List<byte> others = new();
-
-        for (int i = 0; i < players.Count; i++)
-            if (i < adjustedNumImpostors)
-                impostors.Add(players[i].PlayerId);
-            else
-                others.Add(players[i].PlayerId);
+        DecideImpostors(out var impostors, out var others);
 
         NebulaGameManager.Instance!.RoleAllocator = GeneralConfigurations.CurrentGameMode.InstantiateRoleAllocator();
         NebulaGameManager.Instance.RoleAllocator.Assign(impostors, others);
         
 
         return false;
+    }
+
+    static internal void DecideImpostors(out List<byte> impostors, out List<byte> others)
+    {
+        var players = PlayerControl.AllPlayerControls.GetFastEnumerator().OrderBy(p => AssignmentRandom.Instance.Next()).ToList();
+        //var players = PlayerControl.AllPlayerControls.GetFastEnumerator().OrderBy(p => p.AmOwner ? 0 : (p.PlayerId + 1)).ToList();
+
+        int adjustedNumImpostors = GameOptionsManager.Instance.CurrentGameOptions.GetAdjustedNumImpostorsModded(PlayerControl.AllPlayerControls.Count);
+
+        impostors = new();
+        others = new();
+
+        for (int i = 0; i < players.Count; i++)
+            if (i < adjustedNumImpostors)
+                impostors.Add(players[i].PlayerId);
+            else
+                others.Add(players[i].PlayerId);
     }
 }
 

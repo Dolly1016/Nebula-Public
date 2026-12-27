@@ -12,8 +12,7 @@
 "role.madmate.ability.title" : "固有能力【狂信徒】"
 "role.madmate.ability.main" : ""
 "role.madmate.ability.suicide" : "<title>自尽</title>可以随时随地自尽。"
-"role.madmate.tips" : ""
-
+"role.madmate.tips" : "・当被放逐时，会连带一名玩家一起死亡，此时的死因是<b>%STATE_EMBROILED%</b>。"
 # Options
 
 "options.role.madmate.detail" : "叛徒属于伪装者阵营。<br>去背刺船员帮助伪装者！"

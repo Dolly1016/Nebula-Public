@@ -61,14 +61,14 @@ public class NebulaPlugin
     public const string AmongUsVersion = "2023.7.12";
     public const string PluginGuid = "jp.dreamingpig.amongus.nebula";
     public const string PluginName = "NebulaOnTheShip";
-    public const string PluginVersion = "3.8.8.1";
+    public const string PluginVersion = "3.8.9.1";
 
-    public const string VisualVersion = "v3.8.8.1";
+    public const string VisualVersion = "v3.8.9.1";
     //public const string VisualVersion = "Snapshot 26.12.22a";
     //public const string VisualVersion = "Fungle Project 1";
 
     public const string PluginEpochStr = "110";
-    public const string PluginBuildNumStr = "1696";
+    public const string PluginBuildNumStr = "1700";
     public static readonly int PluginEpoch = int.Parse(PluginEpochStr);
     public static readonly int PluginBuildNum = int.Parse(PluginBuildNumStr);
     public static readonly string ReleaseTag = typeof(NebulaPlugin).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ReleaseTag")?.Value ?? "";

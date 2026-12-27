@@ -523,7 +523,7 @@ public class ScarletLover : DefinedModifierTemplate, DefinedAllocatableModifier,
             int lovers = Scarlet.NumOfKept + 1;
             foreach(var scarlet in roleTable.GetPlayers(Scarlet.MyRole))
             {
-                var cand = roleTable.GetAllPlayers().Where(p => p.playerId != scarlet && p.role.CanLoad(this)).Shuffle().ToArray();
+                var cand = roleTable.GetAllPlayers().Where(p => p.playerId != scarlet && p.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next()).ToArray();
                 for(int i = 0; i < lovers; i++)
                 {
                     if (i >= cand.Length) break;

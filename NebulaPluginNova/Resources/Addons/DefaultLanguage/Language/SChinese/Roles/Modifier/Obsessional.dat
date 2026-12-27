@@ -12,6 +12,9 @@
 "role.obsessional.winCond.canWinEvenIfTargetDie" : "%SELF%暗恋对象胜利时，会跟随暗恋对象获胜。<br>自身职业的胜利条件<b><color=#ff0000ff>无效</color></b>。"
 "role.obsessional.winCond.cannotWinIfTargetDie" : "%SELF%暗恋对象<var>存活并</var>胜利时会跟随暗恋对象获胜。<br>自身职业的胜利条件<b><color=#ff0000ff>无效</color></b>。"
 "role.obsessional.winCond.cannotWinIfSelfDie" : "自身<var>存活</var>，并且"
+"role.obsessional.extraWin.tips.main" : "暗恋对象获胜时，自身也会获得追加胜利。"
+"role.obsessional.extraWin.tips.selfAlive" : "不过自身必须<var>存活</var>。"
+"role.obsessional.extraWin.tips.targetAlive" : "不过暗恋对象必须<var>存活</var>。"
 
 # Options
 

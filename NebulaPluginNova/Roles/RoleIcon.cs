@@ -96,6 +96,9 @@ static public class RoleIcon
 
     static public string GetRoleIconTagSmall(this RuntimeAssignable runtime, bool masked = false) => GetRoleIconTag(runtime, masked, 70);
 
+    static public string GetRoleIconVariationTag(this DefinedAssignable assignable, string? variation, bool masked = false) =>
+        variation != null && RuntimeSpriteGenerator.TryGetVariationTag(assignable, variation, masked, out var tag) ? tag : assignable.GetRoleIconTag(masked);
+
     static public string GetTextIconTag(this TextIcon icon) => RuntimeSpriteGenerator.TextIconTag(icon);
 
     static public void UseRoleIcon(this TMPro.TextMeshPro text) => text.spriteAsset = RuntimeSpriteGenerator.SpriteAsset;
@@ -115,7 +118,8 @@ static public class RoleIcon
                 if (icon != null) iconOwners.TryAdd(icon, a);
             }
 
-            CreateSpriteAsset(assignables.Select(a => (a.GetRoleIcon()?.GetSprite(), GetRoleIconMaterial(a, iconOutlineWidth, 0f), a.InternalName, a)).ToArray()!);
+            CreateSpriteAsset(assignables.Select(a => (a.GetRoleIcon()?.GetSprite(), GetRoleIconMaterial(a, iconOutlineWidth, 0f), a.InternalName, a)).ToArray()!,
+                assignables.SelectMany(a => a.IconVariations.Select(v => (a.GetRoleIcon()?.GetSprite(), GetRoleIconMaterial(v.mainColor.ToUnityColor(), v.subColor?.ToUnityColor() ?? Color.white, iconOutlineWidth, 0f), GetVariationName(a, v.tag), a))).ToArray()!);
             AddTextIcons();
             SpriteAsset.MarkDontUnload();
         }
@@ -202,6 +206,14 @@ static public class RoleIcon
         static private Dictionary<string, int> idMap = [];
         static public string SpriteTagFromAssignable(DefinedAssignable assignable, bool masked, AssignmentType? type) => masked ? $"<sprite name=\"masked_{(type != null ? type.Postfix + "_" : "")}{assignable.InternalName}\">" : $"<sprite name=\"{(type != null ? type.Postfix + "_" : "")}{assignable.InternalName}\">";
 
+        static private string GetVariationName(DefinedAssignable assignable, string variation) => assignable.InternalName + "." + variation;
+        static public bool TryGetVariationTag(DefinedAssignable assignable, string variation, bool masked, out string tag)
+        {
+            var name = GetVariationName(assignable, variation);
+            tag = $"<sprite name=\"{(masked ? "masked_" : "")}{name}\">";
+            return iconMap.ContainsKey(name);
+        }
+
         /// <summary>
         /// スプライトタグの名前から、アトラス上の位置と元の役職を引く対応表。マスク版は含まない。
         /// </summary>
@@ -212,7 +224,7 @@ static public class RoleIcon
         static public IReadOnlyDictionary<string, (int sheet, int cell, DefinedAssignable assignable)> IconMap => iconMap;
         static private readonly Dictionary<string, (int sheet, int cell, DefinedAssignable assignable)> iconMap = [];
 
-        /// <summary>シートの名前。0 番が通常、以降は割り当て種別ごとの色違い。</summary>
+        /// <summary>シートの名前。0 番が通常、以降は割り当て種別ごとの色違い、最後に役職ごとの色違い。</summary>
         static public IReadOnlyList<string> SheetNames => sheetNames;
         static private readonly List<string> sheetNames = [];
 
@@ -227,6 +239,7 @@ static public class RoleIcon
 
         /// <summary>通常シートの名前。割り当て種別が付かない役職はここに入る。</summary>
         public const string DefaultSheetName = "default";
+        private const string VariationSheetName = "variations";
 
         /// <summary>アイコンの画像 → その画像を自分のものとして持つ役職。</summary>
         static private readonly Dictionary<Image, DefinedAssignable> iconOwners = [];
@@ -237,8 +250,10 @@ static public class RoleIcon
         static public TMP_SpriteAsset SpriteAsset { get; private set; } = null!;
         static public TMP_SpriteAsset MaskedAsset { get; private set; } = null!;
 
-        private record RoleIconSheet(Material Mat, string? Prefix)
+        private record RoleIconSheet(Material Mat, string? Prefix, string? Name = null)
         {
+            public string SheetName => Name ?? Prefix ?? DefaultSheetName;
+            public List<TMP_SpriteGlyph> GlyphList { get; } = [];
             public TMP_SpriteAsset SpriteAsset { get; } = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
             public TMP_SpriteAsset MaskedAsset { get; } = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
             public List<TMP_SpriteCharacter> CharacterList { get; } = [];
@@ -251,7 +266,7 @@ static public class RoleIcon
         /// <summary>
         /// Texture2Dのリストからアトラスを作成し、TMP_SpriteAssetを構築する
         /// </summary>
-        static private void CreateSpriteAsset((Sprite sprite, Material material, string name, DefinedAssignable assignable)[] images)
+        static private void CreateSpriteAsset((Sprite sprite, Material material, string name, DefinedAssignable assignable)[] images, (Sprite sprite, Material material, string name, DefinedAssignable assignable)[] variations)
         {
             int layer = 20;
             GameObject holder = UnityHelper.CreateObject("Holder", null, Vector3.zero);
@@ -265,61 +280,64 @@ static public class RoleIcon
 
             RoleIconSheet defaultSheet = new(null!, null);
             RoleIconSheet[] extraSheets = AssignmentType.AllTypes.Select(type => new RoleIconSheet(GetRoleIconMaterial(type.Color.ToUnityColor(), new(1f, 1f, 1f), iconOutlineWidth, 0f), type.Postfix)).ToArray();
+            if (variations.Length > 0) extraSheets = [.. extraSheets, new(null!, null, VariationSheetName)];
             RoleIconSheet[] allSheets = [defaultSheet, .. extraSheets];
 
-            var glyphList = new List<TMP_SpriteGlyph>();
-
             List<SpriteRenderer> renderers = [];
-            for (int i = 0; i < images.Length; i++)
+            void AddImages((Sprite sprite, Material material, string name, DefinedAssignable assignable)[] images, Range sheetRange)
             {
-                var entry = images[i];
-                idMap[entry.name] = i;
-
-                int x = i % ImagePerLines;
-                int y = i / ImageLines;
-
-                SpriteRenderer renderer = UnityHelper.CreateObject<SpriteRenderer>("Renderer", holder.transform, new(((float)x - (ImagePerLines - 1) * 0.5f) * (imageSize.x / 100f), ((ImageLines - 1) * 0.5f - (float)y) * (imageSize.y / 100f), 1f));
-                renderer.sprite = entry.sprite;
-                renderer.material = entry.material;
-                renderer.gameObject.layer = layer;
-                renderer.transform.localScale = new(0.48f, 0.48f, 1f);
-                renderers.Add(renderer);
-
-                var rectX = x * imageSize.x;
-                var rectY = (ImageLines - (y + 1)) * imageSize.y;
-                var rectW = imageSize.x;
-                var rectH = imageSize.y;
-
-                TMP_SpriteGlyph glyph = new();
-                glyph.index = (uint)i;
-                glyph.glyphRect = new((int)rectX, (int)rectY, (int)rectW, (int)rectH);
-                glyph.metrics = new(rectW, rectH, 0f, rectH * 0.8f, rectW);
-                glyphList.Add(glyph);
-
-                for (int sheetIndex = 0; sheetIndex < allSheets.Length; sheetIndex++)
+                var (sheetOffset, sheetLength) = sheetRange.GetOffsetAndLength(allSheets.Length);
+                for (int i = 0; i < images.Length; i++)
                 {
-                    var sheets = allSheets[sheetIndex];
+                    var entry = images[i];
+                    idMap[entry.name] = i;
 
-                    //閲覧画面でこのタグを見つけたとき、どのシートのどのマスを切り取ればよいか。
-                    iconMap[sheets.PrefixNotNull + entry.name] = (sheetIndex, i, entry.assignable);
+                    int x = i % ImagePerLines;
+                    int y = i / ImageLines;
 
-                    TMP_SpriteCharacter character = new(0xf0000 + (uint)i, glyph);
-                    character.name = sheets.PrefixNotNull + entry.name;
-                    character.glyphIndex = glyph.index;
-                    character.scale = 1.4f;
-                    sheets.CharacterList.Add(character);
+                    SpriteRenderer renderer = UnityHelper.CreateObject<SpriteRenderer>("Renderer", holder.transform, new(((float)x - (ImagePerLines - 1) * 0.5f) * (imageSize.x / 100f), ((ImageLines - 1) * 0.5f - (float)y) * (imageSize.y / 100f), 1f));
+                    renderer.sprite = entry.sprite;
+                    renderer.material = entry.material;
+                    renderer.gameObject.layer = layer;
+                    renderer.transform.localScale = new(0.48f, 0.48f, 1f);
+                    renderers.Add(renderer);
 
-                    TMP_SpriteCharacter maskedCharacter = new(0xf0000 + (uint)i, glyph);
-                    character.name = "masked_" + sheets.PrefixNotNull + entry.name;
-                    character.glyphIndex = glyph.index;
-                    character.scale = 1.4f;
-                    sheets.MaskedCharacterList.Add(maskedCharacter);
+                    var rectX = x * imageSize.x;
+                    var rectY = (ImageLines - (y + 1)) * imageSize.y;
+                    var rectW = imageSize.x;
+                    var rectH = imageSize.y;
 
-                    TMP_Sprite sprite = new() { x = rectX, y = rectY, width = rectW, height = rectH, id = i, pivot = new(0.5f, 0.5f), xAdvance = rectW, xOffset = 0f, yOffset = rectH * 0.8f, scale = 1.4f, name = sheets.PrefixNotNull + entry.name, hashCode = i, unicode = 0xf0000 + i };
-                    sheets.InfoList.Add(sprite);
+                    TMP_SpriteGlyph glyph = new();
+                    glyph.index = (uint)i;
+                    glyph.glyphRect = new((int)rectX, (int)rectY, (int)rectW, (int)rectH);
+                    glyph.metrics = new(rectW, rectH, 0f, rectH * 0.8f, rectW);
 
-                    TMP_Sprite maskedSprite = new() { x = rectX, y = rectY, width = rectW, height = rectH, id = i, pivot = new(0.5f, 0.5f), xAdvance = rectW, xOffset = 0f, yOffset = rectH * 0.8f, scale = 1.4f, name = "masked_" + sheets.PrefixNotNull + entry.name, hashCode = i, unicode = 0xf0000 + i };
-                    sheets.MaskedInfoList.Add(maskedSprite);
+                    for (int sheetIndex = sheetOffset; sheetIndex < sheetOffset + sheetLength; sheetIndex++)
+                    {
+                        var sheets = allSheets[sheetIndex];
+                        sheets.GlyphList.Add(glyph);
+
+                        //閲覧画面でこのタグを見つけたとき、どのシートのどのマスを切り取ればよいか。
+                        iconMap[sheets.PrefixNotNull + entry.name] = (sheetIndex, i, entry.assignable);
+
+                        TMP_SpriteCharacter character = new(0xf0000 + (uint)i, glyph);
+                        character.name = sheets.PrefixNotNull + entry.name;
+                        character.glyphIndex = glyph.index;
+                        character.scale = 1.4f;
+                        sheets.CharacterList.Add(character);
+
+                        TMP_SpriteCharacter maskedCharacter = new(0xf0000 + (uint)i, glyph);
+                        character.name = "masked_" + sheets.PrefixNotNull + entry.name;
+                        character.glyphIndex = glyph.index;
+                        character.scale = 1.4f;
+                        sheets.MaskedCharacterList.Add(maskedCharacter);
+
+                        TMP_Sprite sprite = new() { x = rectX, y = rectY, width = rectW, height = rectH, id = i, pivot = new(0.5f, 0.5f), xAdvance = rectW, xOffset = 0f, yOffset = rectH * 0.8f, scale = 1.4f, name = sheets.PrefixNotNull + entry.name, hashCode = i, unicode = 0xf0000 + i };
+                        sheets.InfoList.Add(sprite);
+
+                        TMP_Sprite maskedSprite = new() { x = rectX, y = rectY, width = rectW, height = rectH, id = i, pivot = new(0.5f, 0.5f), xAdvance = rectW, xOffset = 0f, yOffset = rectH * 0.8f, scale = 1.4f, name = "masked_" + sheets.PrefixNotNull + entry.name, hashCode = i, unicode = 0xf0000 + i };
+                        sheets.MaskedInfoList.Add(maskedSprite);
+                    }
                 }
             }
 
@@ -339,7 +357,7 @@ static public class RoleIcon
                 atlas.name = "RoleIconAtlas";
 
                 //シートの並びは allSheets と同じ。閲覧画面へはこの並びで配る。
-                sheetNames.Add(sheet.Prefix ?? DefaultSheetName);
+                sheetNames.Add(sheet.SheetName);
                 atlases.Add(atlas);
 
                 RenderTexture.active = null;
@@ -359,15 +377,15 @@ static public class RoleIcon
                 material.mainTexture = atlas;
                 sheet.SpriteAsset.material = material;
                 sheet.SpriteAsset.spriteSheet = atlas;
-                sheet.SpriteAsset.spriteGlyphTable = glyphList.ToIl2CppList();
+                sheet.SpriteAsset.spriteGlyphTable = sheet.GlyphList.ToIl2CppList();
                 sheet.SpriteAsset.spriteCharacterTable = sheet.CharacterList.ToIl2CppList();
                 sheet.SpriteAsset.spriteInfoList = sheet.InfoList.ToIl2CppList();
 
-                sheet.MaskedAsset.name = "NoSMasked" + (sheet.Prefix ?? "") +  "RoleIcons";
+                sheet.MaskedAsset.name = "NoSMasked" + (sheet == defaultSheet ? "" : sheet.SheetName) +  "RoleIcons";
                 maskedMaterial.mainTexture = atlas;
                 sheet.MaskedAsset.material = maskedMaterial;
                 sheet.MaskedAsset.spriteSheet = atlas;
-                sheet.MaskedAsset.spriteGlyphTable = glyphList.ToIl2CppList();
+                sheet.MaskedAsset.spriteGlyphTable = sheet.GlyphList.ToIl2CppList();
                 sheet.MaskedAsset.spriteCharacterTable = sheet.MaskedCharacterList.ToIl2CppList();
                 sheet.MaskedAsset.spriteInfoList = sheet.MaskedInfoList.ToIl2CppList();
 
@@ -396,10 +414,20 @@ static public class RoleIcon
                 }
             }
 
+            int commonSheets = allSheets.Count(sheet => sheet.Name == null);
+            AddImages(images, ..commonSheets);
             PrintTexture(defaultSheet);
             foreach(var sheet in extraSheets)
             {
-                foreach (var r in renderers) r.sharedMaterial = sheet.Mat;
+                if (sheet.Name != null)
+                {
+                    foreach (var r in renderers) r.gameObject.SetActive(false);
+                    AddImages(variations, commonSheets..);
+                }
+                else
+                {
+                    foreach (var r in renderers) r.sharedMaterial = sheet.Mat;
+                }
                 PrintTexture(sheet);
             }
 

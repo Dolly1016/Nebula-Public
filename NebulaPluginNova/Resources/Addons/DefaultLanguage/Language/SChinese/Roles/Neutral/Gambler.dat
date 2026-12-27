@@ -25,6 +25,7 @@
 "options.role.gambler.chipsLimitForNoVoteBetting" : "无票押注筹码数限制"
 "options.role.gambler.chipsLimitForNoVoteBetting.detail" : "设置无票押注允许押注的筹码数上限。"
 "options.role.gambler.noticeFirstSuccess" : "首次押注成功时播报信息"
+"role.gambler.tips" : "・当赌徒失去所有筹码时会死亡，其死因是<b>%STATE_LOST%</b>。"
 
 # Game
 

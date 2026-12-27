@@ -160,6 +160,7 @@ public class  ModViperDeadBody : MonoBehaviour
     private bool isActive = false;
     private int currentStage = 0;
     public bool IsUnknownDeadBody => currentStage == 2;
+    internal int CurrentStage => currentStage;
     void FixedUpdate()
     {
         if (!isActive) return;

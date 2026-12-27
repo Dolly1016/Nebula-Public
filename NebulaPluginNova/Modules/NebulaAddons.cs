@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using Virial;
 using Virial.Assignable;
@@ -161,7 +162,86 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
         }
     }
 
-    private static IEnumerator FetchAndDownloadAddon(string url, long? lastId, int entryId, Action? onDownload = null)
+    static private string EvacuatedAddonsDirectoryPath => Path.Combine(AddonsDirectoryPath, "Evacuated");
+    private const string MarketplaceMetaName = ".marketplace";
+    private const string IncompleteFileExtension = ".download";
+
+    static private int ComputeHandshakeHash(byte[] data) => System.BitConverter.ToString(md5.ComputeHash(data)).ComputeConstantHash();
+
+    static private void SaveMarketplaceAddon(string path, byte[] rawData, int entryId, long release)
+    {
+        string incompletePath = path + IncompleteFileExtension;
+        File.WriteAllBytes(incompletePath, rawData);
+
+        using (var zip = ZipFile.Open(incompletePath, ZipArchiveMode.Update))
+        {
+            //配布されたzipに含まれている場合がある
+            foreach (var oldEntry in zip.Entries.Where(e => e.FullName == MarketplaceMetaName).ToArray()) oldEntry.Delete();
+
+            using var writer = new StreamWriter(zip.CreateEntry(MarketplaceMetaName).Open());
+            writer.Write(JsonStructure.Serialize(new MarketplaceAddonMeta() { Id = entryId, Release = release, Hash = ComputeHandshakeHash(rawData) }));
+        }
+
+        File.Move(incompletePath, path, true);
+    }
+
+    static private void BringEvacuatedAddons()
+    {
+        if (!Directory.Exists(EvacuatedAddonsDirectoryPath)) return;
+
+        foreach (var file in Directory.GetFiles(EvacuatedAddonsDirectoryPath))
+        {
+            try
+            {
+                if (file.EndsWith(IncompleteFileExtension))
+                    File.Delete(file);
+                else
+                    File.Move(file, Path.Combine(AddonsDirectoryPath, Path.GetFileName(file)), true);
+            }
+            catch (Exception e)
+            {
+                NebulaLogger.Instance.Error("Failed to bring the evacuated addon \"" + Path.GetFileName(file) + "\".\n" + e.ToString());
+            }
+        }
+    }
+
+    public int MarketplaceEntryId { get; private set; } = -1;
+    private string fileName = "";
+    private LocalMarketplaceItem? MarketplaceItem => MarketplaceEntryId == -1 ? null : MarketplaceData.Data?.OwningAddons.Find(a => a.EntryId == MarketplaceEntryId);
+    internal bool CanFetchLatest => NebulaPlugin.AllowHttpCommunication && MarketplaceItem != null;
+
+    internal IEnumerator CoFetchLatest(Action<int?> onFinished)
+    {
+        byte[]? rawData = null;
+        if (CanFetchLatest)
+        {
+            string assetName = Regex.Replace(fileName, @"\A\[M\d+\]", "");
+            yield return NebulaWebRequest.CoGetRaw(MarketplaceItem!.ToLatestAddonUrl(assetName), true, d => rawData = d);
+        }
+
+        int? hash = null;
+        if (rawData != null)
+        {
+            try
+            {
+                int latestHash = ComputeHandshakeHash(rawData);
+                if (latestHash != HandshakeHash)
+                {
+                    Directory.CreateDirectory(EvacuatedAddonsDirectoryPath);
+                    //APIを使わないのでReleaseは不明
+                    SaveMarketplaceAddon(Path.Combine(EvacuatedAddonsDirectoryPath, fileName), rawData, MarketplaceEntryId, 0);
+                }
+                hash = latestHash;
+            }
+            catch (Exception e)
+            {
+                NebulaLogger.Instance.Error("Failed to save the latest addon \"" + fileName + "\".\n" + e.ToString());
+            }
+        }
+        onFinished.Invoke(hash);
+    }
+
+    private static IEnumerator FetchAndDownloadAddon(string url, long? lastId, int entryId, string? oldPath = null, Action? onDownload = null)
     {
         if (!NebulaPlugin.AllowHttpCommunication) yield break;
 
@@ -188,27 +268,11 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
 
             try
             {
-                //ダウンロードしたファイルを配置
-                string path = PathHelpers.GameRootPath + Path.DirectorySeparatorChar + "Addons" + Path.DirectorySeparatorChar + "[M" + entryId + "]" + addonAsset.name;
-                using (var fileStream = File.Create(path))
-                {
-                    fileStream.Write(rawData, 0, rawData.Length);
-                    fileStream.Flush();
-                }
+                string path = Path.Combine(AddonsDirectoryPath, "[M" + entryId + "]" + addonAsset.name);
+                SaveMarketplaceAddon(path, rawData, entryId, addonAsset.id);
 
-                //元のハッシュ値を計算
-                int hash;
-                using (var file = File.Open(path, FileMode.Open))
-                {
-                    hash = System.BitConverter.ToString(md5.ComputeHash(file)).ComputeConstantHash();
-                }
-
-                //メタ情報を付加
-                using var zip = ZipFile.Open(path, ZipArchiveMode.Update);
-                var entry = zip.CreateEntry(".marketplace");
-                using var writer = new StreamWriter(entry.Open());
-
-                writer.Write(JsonStructure.Serialize(new MarketplaceAddonMeta() { Id = entryId, Release = addonAsset.id, Hash = hash }));
+                //同じアドオンが別名で残ると読み込みに失敗する
+                if (oldPath != null && !Path.GetFileName(oldPath).Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase)) File.Delete(oldPath);
             }
             catch (Exception ex)
             {
@@ -222,6 +286,7 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
 
         string addonsPath = AddonsDirectoryPath;
         Directory.CreateDirectory(addonsPath);
+        BringEvacuatedAddons();
 
         yield return preprocessor.SetLoadingText("Fetching Addons");
 
@@ -257,6 +322,8 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
         if (!skipLoadExternalAddons)
         {
             List<int> existingEntry = [];
+            var removingEntries = MarketplaceData.Data!.RemovingAddons;
+            List<int> failedToRemove = [];
             foreach (var path in ExternalAddons())
             {
                 using var zip = ZipFile.OpenRead(path);
@@ -269,13 +336,26 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
 
                 if (meta == null) continue;
 
-                var marketplaceData = MarketplaceData.Data?.OwningAddons.Find(a => a.EntryId == meta.Id);
+                if (removingEntries.Contains(meta.Id))
+                {
+                    try
+                    {
+                        File.Delete(path);
+                        NebulaLogger.Instance.Message("Deleted deactivated addon \"" + Path.GetFileName(path) + "\".");
+                    }
+                    catch (Exception e)
+                    {
+                        failedToRemove.Add(meta.Id);
+                        NebulaLogger.Instance.Error("Failed to delete deactivated addon \"" + Path.GetFileName(path) + "\".\n" + e.ToString());
+                    }
+                    continue;
+                }
 
+                var marketplaceData = MarketplaceData.Data.OwningAddons.Find(a => a.EntryId == meta.Id);
 
                 if (marketplaceData == null)
                 {
-                    //削除済みのEntryIdのアドオンは削除する
-                    File.Delete(path);
+                    NebulaLogger.Instance.Message("Addon \"" + Path.GetFileName(path) + "\" is not activated in the marketplace. It is treated as a manually installed addon.");
                 }
 #if PC && !FIXED_VERSION
                 else if (skippedEntries.Contains(meta.Id)) { }
@@ -283,18 +363,24 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
                 else if (marketplaceData.AutoUpdate)
                 {
                     //自動アップデートが必要な場合
-                    yield return FetchAndDownloadAddon(marketplaceData.ToAddonUrl, meta.Release, marketplaceData.EntryId, preprocessor.SetLoadingText("Update Addon - " + marketplaceData.Title).Do);
+                    yield return FetchAndDownloadAddon(marketplaceData.ToAddonUrl, meta.Release, marketplaceData.EntryId, path, preprocessor.SetLoadingText("Update Addon - " + marketplaceData.Title).Do);
                 }
 
                 existingEntry.Add(meta.Id);
             }
 
-            foreach (var addon in MarketplaceData.Data!.OwningAddons.Where(a => !existingEntry.Contains(a.EntryId)))
+            if (removingEntries.Count > 0)
+            {
+                MarketplaceData.Data.RemovingAddons = failedToRemove.Distinct().ToList();
+                MarketplaceData.Save();
+            }
+
+            foreach (var addon in MarketplaceData.Data.OwningAddons.Where(a => !existingEntry.Contains(a.EntryId)))
             {
 #if PC && !FIXED_VERSION
                 if (skippedEntries.Contains(addon.EntryId)) continue;
 #endif
-                yield return FetchAndDownloadAddon(addon.ToAddonUrl, null, addon.EntryId, preprocessor.SetLoadingText("Download Addon - " + addon.Title).Do);
+                yield return FetchAndDownloadAddon(addon.ToAddonUrl, null, addon.EntryId, null, preprocessor.SetLoadingText("Download Addon - " + addon.Title).Do);
             }
         }
 
@@ -368,6 +454,8 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
                         using var mmStream = marketplaceMeta.Open();
                         var mMeta = JsonStructure.Deserialize<MarketplaceAddonMeta>(mmStream);
                         addon.HandshakeHash = mMeta?.Hash ?? 0;
+                        addon.MarketplaceEntryId = mMeta?.Id ?? -1;
+                        addon.fileName = Path.GetFileName(file);
                     }
                 }
                 catch (AddonOutOfPeriodException e)

@@ -20,9 +20,10 @@ namespace Nebula.Roles.Crewmate;
 [NebulaPreprocess(PreprocessPhase.BuildAssignmentTypes)]
 internal static class MadmateAssignmentSetUp
 {
+    static public AssignmentType MaddenType = null!;
     public static void Preprocess(NebulaPreprocessor preprocessor)
     {
-        preprocessor.RegisterAssignmentType(() => Madmate.MyRole, (lastArgs, role) => Madmate.GenerateArgument(role), "madden", VColor.ImpostorColor, (status, role) => status.HasFlag(AbilityAssignmentStatus.CanLoadToMadmate), () => (Madmate.MyRole as ISpawnable).CanSpawnInCurrentGame && Madmate.MaddenRoleOption);
+        MaddenType = preprocessor.RegisterAssignmentType(() => Madmate.MyRole, (lastArgs, role) => Madmate.GenerateArgument(role), "madden", VColor.ImpostorColor, (status, role) => status.HasFlag(AbilityAssignmentStatus.CanLoadToMadmate), () => (Madmate.MyRole as ISpawnable).CanSpawnInCurrentGame && Madmate.MaddenRoleOption);
     }
 }
 
@@ -95,6 +96,13 @@ public class Madmate : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignabl
     static private readonly GameStatsEntry StatsFound = NebulaAPI.CreateStatsEntry("stats.madmate.foundImpostors", GameStatsCategory.Roles, MyRole);
     static private readonly GameStatsEntry StatsEmbroil = NebulaAPI.CreateStatsEntry("stats.madmate.embroil", GameStatsCategory.Roles, MyRole);
     IEnumerable<DefinedRole> DefinedRole.GetGuessableAbilityRoles() => ((this as DefinedRole).CanSpawnInCurrentGame && !MaddenRoleOption) ? [this] : [];
+
+    (string displayName, (DefinedAssignable assignable, AssignmentType? type) icon) DefinedRole.GetExpectedDisplay(int[] arguments, bool masked)
+    {
+        var role = Roles.GetRole(arguments.Get(0, -1));
+        if (role == null) return ((this as DefinedRole).DisplayColoredName, (this, null));
+        return ((Language.Translate("role.madmate.prefix") + role.GetExpectedDisplay(arguments.Skip(1).ToArray(), masked).displayName.Uncolor()).Color(RoleColor), (role, MadmateAssignmentSetUp.MaddenType));
+    }
 
     bool IAssignableDocument.HasTips => EmbroilVotersOnExileOption;
     bool IAssignableDocument.HasAbility => CanSuicideOption;

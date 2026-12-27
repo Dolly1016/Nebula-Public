@@ -57,11 +57,12 @@ internal class Disclosure : DefinedAllocatableModifierTemplate, DefinedAllocatab
                 }, this);
                 GameOperatorManager.Instance?.Subscribe<PlayerVoteCastEvent>(ev =>
                 {
-                    if (MeetingHud.Instance.TryGetPlayer(MyPlayer.PlayerId, out var pva))
-                    {
-                        if (!pva.DidVote) return;
-                        if (voted == ev.VoteFor && NebulaGameManager.Instance!.CurrentTime - votedTime > 5f) num++;
-                    }
+                    if (voted != null && voted == ev.VoteFor && NebulaGameManager.Instance!.CurrentTime - votedTime > 5f) num++;
+                }, this);
+                GameOperatorManager.Instance?.Subscribe<PlayerVoteResetLocalEvent>(ev =>
+                {
+                    voted = null;
+                    num = 0;
                 }, this);
                 GameOperatorManager.Instance?.Subscribe<MeetingEndEvent>(ev => {
                     if (voted != null && num >= 3 && MyPlayer.Role.Role.Team != voted.Role.Role.Team && ev.Exiled.Contains(voted)) challengeToken.Value++;

@@ -310,7 +310,7 @@ h4 { font-size: 12px; margin: 0 0 10px; color: var(--muted); letter-spacing: .08
 .route-markers { position: absolute; inset: 0; }
 
 /* マップに現れる物。プレイヤーより後ろに敷く。 */
-.route-objects { position: absolute; inset: 0; }
+.route-objects { position: absolute; inset: 0; isolation: isolate; }
 
 .route-object {
   position: absolute;
@@ -324,6 +324,15 @@ h4 { font-size: 12px; margin: 0 0 10px; color: var(--muted); letter-spacing: .08
 
 /* 置いた本人にしか見えていない間。居場所は分かるが、周りは気付いていない。 */
 .route-object.is-hidden { opacity: .4; }
+
+/* 死体。ベントなどに隠れないよう、ほかの物より手前に出す。 */
+.route-object.is-corpse {
+  width: 28px; height: 28px;
+  margin: -14px 0 0 -14px;
+  image-rendering: auto;
+  z-index: 1;
+}
+.route-object.is-corpse.fallback { background: var(--pc, #888); border-radius: 50%; }
 
 .route-marker {
   position: absolute;

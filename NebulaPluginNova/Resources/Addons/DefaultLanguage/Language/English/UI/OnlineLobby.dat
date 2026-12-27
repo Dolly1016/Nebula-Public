@@ -18,3 +18,12 @@
 "ui.friendList.sameNameAsFriend" : "Another player using a friend's name"
 "ui.friendList.sameNameAsKnown" : "Another player using a name you have seen"
 "ui.friendList.beginner" : "Beginner"
+
+"ui.futureAvoidance.title" : "Rerolled Assignment"
+"ui.futureAvoidance.you" : "You would have been %ROLE%."
+"ui.futureAvoidance.avoider" : "Rerolled by %PLAYER%"
+"ui.futureAvoidance.notification" : "%PLAYER% rerolled the roles."
+"ui.futureAvoidance.empty" : "No rerolls yet."
+"ui.futureAvoidance.avoid" : "Reroll"
+"ui.futureAvoidance.undecided" : "Roles cannot be assigned yet."
+"ui.futureAvoidance.unavailable" : "Not available in this game mode."

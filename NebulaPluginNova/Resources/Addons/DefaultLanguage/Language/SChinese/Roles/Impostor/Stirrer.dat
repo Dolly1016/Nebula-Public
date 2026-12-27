@@ -11,7 +11,7 @@
 "role.stirrer.ability.main" : "向其他玩家致幻，并消耗致幻层数来赐予目标假破坏。"
 "role.stirrer.ability.stir" : "<title>施幻</title>向目标赐予施幻层数。"
 "role.stirrer.ability.fakeSabo" : "<title>制幻</title>消耗目标一个层数赐予假破坏。<br>假破坏的类型每个玩家都不一样。"
-"role.stirrer.tips" : "・假破坏可以通过正常修复破坏来解除。<br>・如果在规定时间内没有修复破坏，该玩家会承受对应的破坏效果。"
+"role.stirrer.tips" : "・假破坏可以通过正常修复破坏来解除。<br>・如果在规定时间内没有修复破坏，该玩家会承受对应的破坏效果。<br>・因为及时维修假破坏而死亡的玩家，其死因是<b>%STATE_DERANGED%</b>。"
 
 # Options
 

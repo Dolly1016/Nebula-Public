@@ -13,7 +13,7 @@
 "role.whammy.ability.place.sound" : "放置气球的过程中，周围可以听到。"
 "role.whammy.ability.minigame" : "<title>弹弓</title>可以使用地图中的弹弓来打破气球。<br>最多尝试<var>%MINIGAME%</var>次就可以打破气球。"
 "role.whammy.mapObject.slingshot" : "弹弓"
-"role.whammy.tips" : "・气球会随风飘动，尝试去有风的地点看看如何？"
+"role.whammy.tips" : "・气球会随风飘动，尝试去有风的地点看看如何？<br>・未及时打破气球导致被勒死的玩家，其死因是<b>%STATE_BALLOON%</b>。"
 
 # Options
 

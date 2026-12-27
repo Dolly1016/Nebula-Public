@@ -9,7 +9,7 @@
  * Among Us は Gamma カラースペースなので、sRGB 値のまま計算する。
  */
 
-const PlayerIcon = (() => {
+const createRecoloredImage = () => {
   const VERT = `
 attribute vec2 aPos;
 varying vec2 vUv;
@@ -136,7 +136,13 @@ void main(){
   }
 
   return { init, render };
-})();
+};
+
+const PlayerIcon = createRecoloredImage();
+
+//死体の体。4マス横に並んだまま塗り替える。
+const CorpseIcon = createRecoloredImage();
 
 //別のスクリプトから参照できるよう明示的に公開する。
 window.PlayerIcon = PlayerIcon;
+window.CorpseIcon = CorpseIcon;

@@ -17,7 +17,7 @@
 
 "ui.update.waitFinishing" : "等待更新"
 "ui.update.finishUpdate" : "更新完成！<br>请重启游戏！"
-"ui.update.failed" : "下载失败。<br>请稍后再试。"
+"ui.update.failed" : "更新失败！<br>请稍后再试。"
 "ui.update.autoUpdate" : "自动更新已启用"
 "ui.version.copied" : "已复制版本信息。"
 "ui.migration.title" : "数据继承"
@@ -74,8 +74,6 @@
 "installationStatus.amongUs" : "Among Us"
 "installationStatus.nos" : "NoS"
 "installationStatus.notInstalled" : "未导入"
-"installationStatus.scriptNotLoaded" : "脚本未加载"
-"installationStatus.update" : "更新"
 
 # Versions
 

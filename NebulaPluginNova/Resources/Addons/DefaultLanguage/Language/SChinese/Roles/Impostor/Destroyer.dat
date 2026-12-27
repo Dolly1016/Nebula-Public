@@ -11,7 +11,7 @@
 "role.destroyer.ability.title" : "固有能力【碾压】"
 "role.destroyer.ability.main" : "可以执行<b>碾压</b>来代替普通的击杀。<br>被碾压的玩家不会留下尸体但击杀时间需要很久。"
 "role.destroyer.ability.leftEvidence" : "<title>血迹</title>击杀现场会留下<b>血迹</b>，颜色与玩家颜色相同。<br>血迹无法被报告。"
-"role.destroyer.tips" : "・如果目标左右都没有足够的空间，那么将无法执行击杀。需要注意狭窄场所。<br>・在执行碾压的过程中，附近的玩家会听到击杀音效。<var>%REPORT%</var>"
+"role.destroyer.tips" : "・如果目标左右都没有足够的空间，那么将无法执行击杀。需要注意狭窄场所。<br>・在执行碾压的过程中，附近的玩家会听到击杀音效。<var>%REPORT%</var><br>・被碾压的玩家，其死因是<b>%STATE_CRUSHED%</b>。"
 "role.destroyer.tips.report" : "<br>・可以报告正在碾压的现场，但无法阻止被碾压玩家的死亡。"
 
 # Options

@@ -131,6 +131,13 @@ public class Jackal : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignable
         return (this as DefinedRole).DisplayShort;
     }
 
+    (string displayName, (DefinedAssignable assignable, AssignmentType? type) icon) DefinedRole.GetExpectedDisplay(int[] arguments, bool masked)
+    {
+        var role = Roles.GetRole(arguments.Get(4, -1));
+        if (role == null) return ((this as DefinedRole).DisplayColoredName, (this, null));
+        return (role.GetExpectedDisplay(arguments.Skip(5).ToArray(), masked).displayName.Uncolor().Color(MyTeam.Color), (role, JackalAssignmentType.JackalizeType));
+    }
+
     public class Instance : RuntimeAssignableTemplate, RuntimeRole
     {
         DefinedRole RuntimeRole.Role => MyRole;

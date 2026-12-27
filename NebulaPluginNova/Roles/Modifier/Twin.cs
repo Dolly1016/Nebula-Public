@@ -57,7 +57,7 @@ public class Twin : DefinedModifierTemplate, DefinedAllocatableModifier, RoleFil
     void HasAssignmentRoutine.TryAssign(Virial.Assignable.IRoleTable roleTable)
     {
         //双子はクルーメイトの中からのみ選ばれる(第三陣営、インポスターは対象外)
-        Queue<(byte playerId, DefinedRole role)> crewmates = new(roleTable.GetPlayers(RoleCategory.CrewmateRole).Where(p => p.role.CanLoad(this)).Shuffle());
+        Queue<(byte playerId, DefinedRole role)> crewmates = new(roleTable.GetPlayers(RoleCategory.CrewmateRole).Where(p => p.role.CanLoad(this)).OrderBy(_ => AssignmentRandom.Instance.Next()));
 
         int maxPairs = NumOfPairsOption;
         float chance = RoleChanceOption / 100f;
@@ -69,7 +69,7 @@ public class Twin : DefinedModifierTemplate, DefinedAllocatableModifier, RoleFil
             if (crewmates.Count < 2) break;
 
             //確率による割り当てスキップ
-            if ((float)System.Random.Shared.NextDouble() >= chance) continue;
+            if ((float)AssignmentRandom.Instance.NextDouble() >= chance) continue;
 
             roleTable.SetModifier(crewmates.Dequeue().playerId, this, [assigned]);
             roleTable.SetModifier(crewmates.Dequeue().playerId, this, [assigned]);

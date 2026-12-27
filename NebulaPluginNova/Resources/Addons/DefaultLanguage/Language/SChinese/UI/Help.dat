@@ -47,6 +47,7 @@
 "help.column.winPriority.list.detail" : "从下到上依次被赐予更高的优先级。"
 "help.column.winPriority.highest" : "优先级最高"
 "help.column.winPriority.lowest" : "优先级最低"
+"help.column.winPriority.special" : "%END%（特殊）"
 "help.column.winPriority.takeover" : "窃取胜利"
 "help.column.winPriority.takeover.detail" : "%ROLE:AVENGER%、%ROLE:SCARLET%、%ROLE:SPECTRE%、%ROLE:TRILEMMA%等属于<b>窃取胜利</b>。<br>在胜利发生时，胜利玩家判定结束后，如果满足条件，就会<b>窃取胜利</b>。<br>如果窃取胜利的优先级低于原胜利的优先级，则不会窃取。"
 "help.column.winPriority.extraExile" : "存在追加放逐时的胜利判定"
@@ -61,11 +62,14 @@
 "help.column.winJudgeOrder.step3" : "3. 胜利封锁"
 "help.column.winJudgeOrder.step3.detail" : "部分职业或附加能力会封锁胜者的胜利。<br>例如%ROLE:SCARLET%的本命在%ROLE:SCARLET%死亡时、%ROLE:EXTRAMISSION%未达成条件时，胜利会被封锁。"
 "help.column.winJudgeOrder.step4" : "4. 追加胜利"
-"help.column.winJudgeOrder.step4.detail" : "分阶段判定追加胜利。在前阶段加入胜者的玩家，在后续阶段的判定中会被视为胜者。"
+"help.column.winJudgeOrder.step4.detail" : "分阶段判定追加胜利。在前阶段加入胜者的玩家，在后续阶段的判定中会被视为胜者。<br>将光标移到职业名上时，可以确认该追加胜利会在什么情况下发生。"
 "help.column.winJudgeOrder.step5" : "5. 窃取胜利"
 "help.column.winJudgeOrder.step5.detail" : "胜者与败者确定后，%ROLE:AVENGER%或%ROLE:SPECTRE%等拥有窃取胜利的职业会基于该结果尝试窃取胜利。<br>若发生窃取胜利，则针对窃取胜利重新执行2~4的判定。"
 "help.column.winJudgeOrder.extraPhase" : "第%NUM%阶段"
- 
+"help.column.winJudgeOrder.extraWin.title" : "%ROLE%追加胜利"
+"help.column.winJudgeOrder.extraWin.settingDependent" : "※ 胜利条件会因为配置而改变，这是当前配置下的胜利条件。"
+"document.extraWin.none" : "当前配置下，不会获得追加胜利。"
+
 "help.column.deathCause.title" : "死因描述"
 "help.column.deathCause.intro" : "死因与其触发原因的描述。"
  

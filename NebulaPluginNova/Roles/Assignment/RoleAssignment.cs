@@ -150,11 +150,11 @@ public class StandardRoleAllocator : IRoleAllocator
             //100%割り当て役職が残っている場合
             if (left100Roles)
             {
-                var roles100 = rolePool.Where(r => r.Param!.GetRoleChance(r.count - r.left + 1) == 100f);
-                if (roles100.Any(r => true))
+                var roles100 = rolePool.Where(r => r.Param!.GetRoleChance(r.count - r.left + 1) == 100f).ToArray();
+                if (roles100.Length > 0)
                 {
                     //役職を選択する
-                    OnSelected(roles100.ToArray().Random());
+                    OnSelected(roles100[AssignmentRandom.Instance.Next(roles100.Length)]);
                     continue;
                 }
                 else
@@ -165,7 +165,7 @@ public class StandardRoleAllocator : IRoleAllocator
 
             //100%役職がもう残っていない場合
             var sum = rolePool.Sum(r => r.Param!.GetRoleChance(r.count - r.left + 1));
-            var random = System.Random.Shared.NextSingle() * sum;
+            var random = AssignmentRandom.Instance.NextSingle() * sum;
             foreach(var r in rolePool)
             {
                 random -= r.Param!.GetRoleChance(r.count - r.left + 1);
@@ -202,13 +202,15 @@ public class StandardRoleAllocator : IRoleAllocator
             }
             if (cand.Count <= 1) continue;
 
-            cand.RemoveRandomOne();
+            cand.RemoveAt(AssignmentRandom.Instance.Next(cand.Count));
             foreach (var pool in allRoles) pool.RemoveAll(chance => cand.Contains(chance.role));
         }
     }
 
     public IRoleDraftAllocator? GetDraftAllocator() => new StandardRoleDraft();
-    public void Assign(List<byte> impostors, List<byte> others)
+    public void Assign(List<byte> impostors, List<byte> others) => Calculate(impostors, others).Determine();
+
+    internal RoleTable Calculate(List<byte> impostors, List<byte> others)
     {
         RoleTable table = new();
 
@@ -249,7 +251,7 @@ public class StandardRoleAllocator : IRoleAllocator
 
         GameOperatorManager.Instance?.Run(new PreFixAssignmentEvent(table));
 
-        table.Determine();
+        return table;
     }
 
     public DefinedGhostRole? AssignToGhost(GamePlayer player)

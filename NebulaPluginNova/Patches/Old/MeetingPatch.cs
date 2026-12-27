@@ -645,6 +645,9 @@ class MeetingHudUpdatePatch
                 return false;
             case MeetingHud.MeetingStates.NotVoted:
             case MeetingHud.MeetingStates.Voted:
+                //投票先の切断で票が戻る
+                if (__instance.state == MeetingHud.MeetingStates.NotVoted) MeetingHudExtension.CheckLocalVoteReset();
+
                 MeetingHudExtension.VotingTimer -= FastMethods.GetDeltaTimeFast();
                 if (MeetingHudExtension.VotingTimer > 0f)
                 {

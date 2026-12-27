@@ -16,7 +16,7 @@
 "role.creeping.ability.sec.just" : "和击杀冷却时间相同"
 "role.creeping.ability.depoison" : "<title>急救箱</title>中毒的玩家可以使用急救箱进行<b>解毒</b>。<br>急救箱在地图中只会存在一个。"
 "role.creeping.mapObject.firstAidKit" : "急救箱"
-"role.creeping.tips" : "・在紧急会议中，毒素仍然会侵蚀玩家，因此会在会议中死亡。<br>・中毒的玩家可以在地图中选择急救箱进行解毒。<br>・急救箱只会在地图中出现一个，根据不同的地图，位置会在一到两个固定点位。<br>  ・Skeld：医务室<br>  ・MIRA HQ：发射台或库房<br>  ・Polus：实验室或氧气室（装填罐子任务点后面）<br>  ・Airship：大厅（最左侧上方屋子中）或配电室左下角<br>  ・Fungle：水花区（屋子内部）或实验室左下角"
+"role.creeping.tips" : "・在紧急会议中，毒素仍然会侵蚀玩家，因此会在会议中死亡。<br>・中毒的玩家可以在地图中选择急救箱进行解毒。<br>・急救箱只会在地图中出现一个，根据不同的地图，位置会在一到两个固定点位。<br>  -Skeld：医务室<br>  -MIRA HQ：发射台或库房<br>  -Polus：实验室或氧气室（装填罐子任务点后面）<br>  -Airship：大厅（最左侧上方屋子中）或配电室左下角<br>  -Fungle：水花区（屋子内部）或实验室左下角<br>・被投毒的玩家，在没及时解毒时而死的死因是<b>%STATE_POISONED%</b>。"
 
 # Options
 

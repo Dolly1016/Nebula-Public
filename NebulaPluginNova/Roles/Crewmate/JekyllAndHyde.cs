@@ -37,6 +37,13 @@ internal class JekyllAndHyde : DefinedRoleTemplate, DefinedRole, IAssignableDocu
     string DefinedAssignable.DisplayColoredName => JAndHCombinationName.Replace("%J%", JekyllDisplayName.Color(Palette.CrewmateBlue)).Replace("%H%", HydeDisplayName.Color(Palette.ImpostorRed));
     string DefinedCategorizedAssignable.DisplayShort => JAndHCombinationShort.Replace("%J%", JekyllDisplayShort).Replace("%H%", HydeDisplayShort);
     string DefinedCategorizedAssignable.DisplayColoredShort => JAndHCombinationShort.Replace("%J%", JekyllDisplayShort.Color(Palette.CrewmateBlue)).Replace("%H%", HydeDisplayShort.Color(Palette.ImpostorRed));
+    int[]? DefinedAssignable.DefaultAssignableArguments => [NumOfKillOption.GetValue(), 0, AssignmentRandom.Instance.Next(2)];
+    (string displayName, (DefinedAssignable assignable, AssignmentType? type) icon) DefinedRole.GetExpectedDisplay(int[] arguments, bool masked) => (arguments.Get(2, -1) switch
+    {
+        0 => JekyllDisplayColoredName,
+        1 => HydeDisplayColoredName,
+        _ => (this as DefinedRole).DisplayColoredName
+    }, (this, null));
     static private readonly IntegerConfiguration NumOfKillOption = NebulaAPI.Configurations.Configuration("options.role.jekyllAndHyde.numOfKill", (0, 5), 1);
     static private readonly IRelativeCooldownConfiguration KillCoolDownOption = NebulaAPI.Configurations.KillConfiguration("options.role.jekyllAndHyde.killCooldown", CoolDownType.Relative, (0f, 60f, 2.5f), 30f, (-40f, 40f, 2.5f), 0f, (0.125f, 2f, 0.125f), 1f, () => NumOfKillOption > 0);
     static private readonly BoolConfiguration HasImpostorVisionOption = NebulaAPI.Configurations.Configuration("options.role.jekyllAndHyde.hasImpostorVision", false);
@@ -70,12 +77,15 @@ internal class JekyllAndHyde : DefinedRoleTemplate, DefinedRole, IAssignableDocu
         {
             LeftKill = argument.Get(0, NumOfKillOption);
             UsedDrug = argument.Get(1, 0) == 1;
+            isStateAssigned = argument.Length > 2;
+            AmJekyll = argument.Get(2, 0) == 0;
         }
 
         int[] RuntimeAssignable.RoleArguments => [LeftKill, UsedDrug ? 1 : 0];
 
         int LeftKill = 0;
         bool UsedDrug = false;
+        private readonly bool isStateAssigned;
         void RuntimeAssignable.OnActivated()
         {
             if (AmOwner)
@@ -136,7 +146,7 @@ internal class JekyllAndHyde : DefinedRoleTemplate, DefinedRole, IAssignableDocu
                 tasks.ReplaceTasksAndRecompute(s, l, c);
                 tasks.BecomeToOutsider();
 
-                if (Mathn.Prob(0.5f)) RpcDetermineState.Invoke((MyPlayer, false));
+                if (!isStateAssigned && Mathn.Prob(0.5f)) RpcDetermineState.Invoke((MyPlayer, false));
             }
         }
 

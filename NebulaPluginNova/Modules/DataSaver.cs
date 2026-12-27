@@ -450,10 +450,20 @@ public class JsonDataSaver<T> where T : class, new()
 
         try
         {
-            Data = JsonStructure.Deserialize<T>(FileIO.ReadAllText(dataPathTo));
+            Data = JsonStructure.Deserialize<T>(FileIO.ReadAllText(dataPathTo)) ?? throw new InvalidDataException("Data is empty.");
         }catch(Exception ex) {
-            LogUtils.WriteToConsole(ex.ToString());
+            Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to load data. ({filename})\n" + ex.ToString());
             Data = new();
+
+            //次の保存で上書きされる前に控える
+            try
+            {
+                File.Copy(dataPathTo, dataPathTo + ".broken", true);
+            }
+            catch (Exception e)
+            {
+                Virial.NebulaAPI.Logging.DefaultLogger.Error($"Failed to back up broken data. ({filename})\n" + e.ToString());
+            }
         }
     }
 }

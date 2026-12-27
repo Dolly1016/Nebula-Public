@@ -23,9 +23,10 @@ namespace Nebula.Roles.Neutral;
 internal static class TyrantAssignmentSetUp
 {
     static public Virial.Color Color = new(185, 137, 0);
+    static public AssignmentType TyrantType = null!;
     public static void Preprocess(NebulaPreprocessor preprocessor)
     {
-        preprocessor.RegisterAssignmentType(() => Tyrant.MyRole, (lastArgs, role) => Tyrant.GenerateArgument(lastArgs, role), "tyrant", Color, (status, role) => status.HasFlag(AbilityAssignmentStatus.CanLoadToKillNeutral), () => (Tyrant.MyRole as ISpawnable).CanSpawnInCurrentGame && Tyrant.UseImpostorAbilityOption);
+        TyrantType = preprocessor.RegisterAssignmentType(() => Tyrant.MyRole, (lastArgs, role) => Tyrant.GenerateArgument(lastArgs, role), "tyrant", Color, (status, role) => status.HasFlag(AbilityAssignmentStatus.CanLoadToKillNeutral), () => (Tyrant.MyRole as ISpawnable).CanSpawnInCurrentGame && Tyrant.UseImpostorAbilityOption);
     }
 }
 
@@ -68,6 +69,14 @@ internal class Tyrant : DefinedRoleTemplate, DefinedRole
         if (ability is UsurpedImpostorAbility a) return a.Role.GetDisplayShort(a.Ability);
         return (this as DefinedRole).DisplayShort;
     }
+
+    (string displayName, (DefinedAssignable assignable, AssignmentType? type) icon) DefinedRole.GetExpectedDisplay(int[] arguments, bool masked)
+    {
+        var role = Roles.GetRole(arguments.Get(1, -1));
+        if (role == null) return ((this as DefinedRole).DisplayColoredName, (this, null));
+        return (role.GetExpectedDisplay(arguments.Skip(2).ToArray(), masked).displayName.Uncolor().Color(MyTeam.Color), (role, TyrantAssignmentSetUp.TyrantType));
+    }
+
     IEnumerable<DefinedRole> DefinedRole.GetGuessableAbilityRoles() => ((this as DefinedRole).CanSpawnInCurrentGame && !UseImpostorAbilityOption) ? [this] : [];
     public class Instance : RuntimeAssignableTemplate, RuntimeRole
     {

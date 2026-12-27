@@ -7,6 +7,7 @@
 # Document
 
 "role.viper.doc" : "毒蛇造成击杀时，会缓慢溶解尸体。"
+"role.viper.tips" : "・被毒蛇击杀的玩家，其死因是<b>%STATE_DISSOLVED%</b>。"
 
 # Options
 

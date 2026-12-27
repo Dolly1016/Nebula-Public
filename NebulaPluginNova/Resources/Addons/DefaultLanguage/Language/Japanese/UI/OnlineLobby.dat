@@ -17,3 +17,12 @@
 "ui.friendList.sameNameAsFriend" : "フレンドと同名の別プレイヤー"
 "ui.friendList.sameNameAsKnown" : "既プレイと同名の別プレイヤー"
 "ui.friendList.beginner" : "初心者プレイヤー"
+
+"ui.futureAvoidance.title" : "回避した未来"
+"ui.futureAvoidance.you" : "あなたは%ROLE%でした。"
+"ui.futureAvoidance.avoider" : "%PLAYER%が回避した未来"
+"ui.futureAvoidance.notification" : "%PLAYER%が未来を回避しました。"
+"ui.futureAvoidance.empty" : "まだ回避した未来はありません。"
+"ui.futureAvoidance.avoid" : "未来を回避する"
+"ui.futureAvoidance.undecided" : "まだ未来が定まっていません。"
+"ui.futureAvoidance.unavailable" : "このゲームモードでは使えません。"
