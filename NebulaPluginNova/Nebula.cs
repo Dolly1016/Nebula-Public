@@ -64,11 +64,11 @@ public class NebulaPlugin
     public const string PluginVersion = "3.8.10.1";
 
     //public const string VisualVersion = "v3.8.10.1";
-    public const string VisualVersion = "Snapshot 27.01.02a";
+    public const string VisualVersion = "Snapshot 27.01.02b";
     //public const string VisualVersion = "Fungle Project 1";
 
     public const string PluginEpochStr = "110";
-    public const string PluginBuildNumStr = "1707";
+    public const string PluginBuildNumStr = "1708";
     public static readonly int PluginEpoch = int.Parse(PluginEpochStr);
     public static readonly int PluginBuildNum = int.Parse(PluginBuildNumStr);
     public static readonly string ReleaseTag = typeof(NebulaPlugin).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ReleaseTag")?.Value ?? "";

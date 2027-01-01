@@ -84,8 +84,9 @@ public class StandardRoleAllocator : IRoleAllocator
     private record RoleChance(DefinedRole role, AllocationParameters? param = null) {
         public int count = (param ?? role.AllocationParameters)?.RoleCountSum ?? 0; 
         public int left = (param ?? role.AllocationParameters)?.RoleCountSum ?? 0; 
-        public int cost = (param ?? role.AllocationParameters)?.TeamCost ?? 1;
-        public int otherCost = (param ?? role.AllocationParameters)?.OtherCost ?? 0;
+        public int cost = 1;
+        public int mainPlayers = 1 + ((param ?? role.AllocationParameters)?.TeamAssignment.Length ?? 0);
+        public int otherPlayers = (param ?? role.AllocationParameters)?.OthersAssignment.Length ?? 0;
         public AllocationParameters? Param => param ?? role.AllocationParameters;
     }
 
@@ -138,13 +139,14 @@ public class StandardRoleAllocator : IRoleAllocator
         bool left100Roles = true;
         while (main.Count > 0 && left > 0 && rolePool.Count > 0)
         {
-            //コスト超過によって割り当てられない役職を弾く
+            //枠か人数が足りず割り当てられない役職を弾く
             rolePool.RemoveAll(c =>
             {
+                if (c.cost > left) return true;
                 if (main == others)
-                    return c.cost + c.otherCost > left && c.cost + c.otherCost > main.Count;
+                    return c.mainPlayers + c.otherPlayers > main.Count;
                 else
-                    return c.cost > left && c.cost > main.Count && c.otherCost > others.Count;
+                    return c.mainPlayers > main.Count || c.otherPlayers > others.Count;
             });
 
             //100%割り当て役職が残っている場合
@@ -181,8 +183,8 @@ public class StandardRoleAllocator : IRoleAllocator
 
     void CreateRolePool(GameParameters gameParameter, out List<RoleChance> impostorRoles, out List<RoleChance> crewmateRoles, out List<RoleChance> neutralRoles, out List<RoleChance>[] customChances, out List<RoleChance>[] allRoles)
     {
-        List<RoleChance> GetRolePool(RoleCategory category) => new(Roles.AllRoles.Where(r => r.Category == category && r.CanSpawnIn(gameParameter) && (r.AllocationParameters?.RoleCountSum ?? 0) > 0).Select(r => new RoleChance(r) { cost = 1, otherCost = 0 }));
-        customChances = AssignmentType.AllTypes.Select(t => new List<RoleChance>(Roles.AllRoles.Where(r => t.Predicate.Invoke(r.AssignmentStatus, r) && (r.GetCustomAllocationParameters(t)?.RoleCountSum ?? 0) > 0).Select(r => new RoleChance(r, r.GetCustomAllocationParameters(t)) { cost = 1, otherCost = 0 }))).ToArray();
+        List<RoleChance> GetRolePool(RoleCategory category) => new(Roles.AllRoles.Where(r => r.Category == category && r.CanSpawnIn(gameParameter) && (r.AllocationParameters?.RoleCountSum ?? 0) > 0).Select(r => new RoleChance(r)));
+        customChances = AssignmentType.AllTypes.Select(t => new List<RoleChance>(Roles.AllRoles.Where(r => t.Predicate.Invoke(r.AssignmentStatus, r) && (r.GetCustomAllocationParameters(t)?.RoleCountSum ?? 0) > 0).Select(r => new RoleChance(r, r.GetCustomAllocationParameters(t))))).ToArray();
 
         crewmateRoles = GetRolePool(RoleCategory.CrewmateRole);
         impostorRoles = GetRolePool(RoleCategory.ImpostorRole);
