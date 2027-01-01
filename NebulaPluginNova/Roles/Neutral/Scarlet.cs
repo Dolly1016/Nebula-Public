@@ -25,7 +25,7 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 {
     static readonly public RoleTeam MyTeam = NebulaAPI.Preprocessor!.CreateTeam("teams.scarlet", new(138, 26, 49), TeamRevealType.OnlyMe);
 
-    private Scarlet() : base("scarlet", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [GraceUntilDecidingFavoriteOption, NumOfKept, MaxUsesOfCommand, CanOverrideTaskWin, CanLocateLovers, PreAssignedLovers, VentConfiguration,
+    private Scarlet() : base("scarlet", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [GraceUntilDecidingFavoriteOption, NumOfKept, MaxUsesOfCommand, CanOverrideTaskWin, CanLocateLovers, CanGuessLovers, PreAssignedLovers, VentConfiguration,
     new GroupConfiguration("options.role.scarlet.group.gauge",[WithFavoriteGauge, RequiredGaugeToWin, SurplusGauge, GaugeReductionSpeed], GroupConfigurationColor.ToDarkenColor(MyTeam.UnityColor))
     ])
     {
@@ -44,6 +44,7 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     static private FloatConfiguration SurplusGauge = NebulaAPI.Configurations.Configuration("options.role.scarlet.surplusGauge", (5f, 80f, 5f), 20f, FloatConfigurationDecorator.Second, () => WithFavoriteGauge);
     static private FloatConfiguration GaugeReductionSpeed = NebulaAPI.Configurations.Configuration("options.role.scarlet.gaugeReductionRatio", (0f, 2f, 0.125f), 0.25f, FloatConfigurationDecorator.Ratio, () => WithFavoriteGauge);
     static private BoolConfiguration CanLocateLovers = NebulaAPI.Configurations.Configuration("options.role.scarlet.canLocateLovers", false);
+    static private BoolConfiguration CanGuessLovers = NebulaAPI.Configurations.Configuration("options.role.scarlet.canGuessLovers", true);
     static internal BoolConfiguration PreAssignedLovers = NebulaAPI.Configurations.Configuration("options.role.scarlet.preAssignedLovers", false);
     static private IVentConfiguration VentConfiguration = NebulaAPI.Configurations.NeutralVentConfiguration("role.scarlet.vent", true);
 
@@ -382,6 +383,11 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         void EditGuessable(PlayerCanGuessPlayerLocalEvent ev)
         {
             if (IsMyLover(ev.Guesser)) ev.CanGuess = false;
+        }
+
+        void EditLoverGuessable(PlayerCanGuessPlayerLocalEvent ev)
+        {
+            if (!CanGuessLovers && ev.Guesser == MyPlayer && IsMyLover(ev.Player)) ev.CanGuess = false;
         }
 
         void RuntimeAssignable.DecorateNameConstantly(ref string name, bool canSeeAllInfo, bool inEndScene)

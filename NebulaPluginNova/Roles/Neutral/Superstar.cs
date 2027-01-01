@@ -18,33 +18,48 @@ public class Superstar : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 {
     static readonly public RoleTeam MyTeam = NebulaAPI.Preprocessor!.CreateTeam("teams.superstar", new(240, 61, 190), TeamRevealType.OnlyMe);
 
+    private enum Effect
+    {
+        SpeedUp,
+        SpeedDown,
+        Vision,
+        Flip,
+        Morph,
+        Screen,
+        Mosaic,
+    }
+
     static private FloatConfiguration DanceDurationOption = NebulaAPI.Configurations.Configuration("options.role.superstar.danceDuration", (1f, 30f, 0.5f), 3f, FloatConfigurationDecorator.Second);
     static private FloatConfiguration DanceCoolDownOption = NebulaAPI.Configurations.Configuration("options.role.superstar.danceCoolDown", (1f, 30f, 1f), 10f, FloatConfigurationDecorator.Second);
     static private IntegerConfiguration NumOfDancesToWinOption = NebulaAPI.Configurations.Configuration("options.role.superstar.numOfDancesToWin", (4, 20), 10);
     static private IVentConfiguration VentConfiguration = NebulaAPI.Configurations.NeutralVentConfiguration("options.role.superstar.vent", true);
-    static private FloatConfiguration SpeedUpDurationOption = EffectDurationOption("speedUp");
-    static private FloatConfiguration SpeedUpRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.speedUp.ratio", (1.125f, 3f, 0.125f), 1.5f, FloatConfigurationDecorator.Ratio);
-    static private FloatConfiguration SpeedDownDurationOption = EffectDurationOption("speedDown");
-    static private FloatConfiguration SpeedDownRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.speedDown.ratio", (0.125f, 0.875f, 0.125f), 0.25f, FloatConfigurationDecorator.Ratio);
-    static private FloatConfiguration VisionDurationOption = EffectDurationOption("vision");
-    static private FloatConfiguration VisionRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.vision.ratio", (0.125f, 0.875f, 0.125f), 0.125f, FloatConfigurationDecorator.Ratio);
-    static private FloatConfiguration FlipDurationOption = EffectDurationOption("flip");
-    static private FloatConfiguration MorphDurationOption = EffectDurationOption("morph");
-    static private FloatConfiguration ScreenDurationOption = EffectDurationOption("screen");
-    static private FloatConfiguration ScreenRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.screen.ratio", (1.125f, 3f, 0.125f), 1.75f, FloatConfigurationDecorator.Ratio);
-    static private FloatConfiguration MosaicDurationOption = EffectDurationOption("mosaic");
-    static private IntegerConfiguration MosaicStrengthOption = NebulaAPI.Configurations.Configuration("options.role.superstar.mosaic.strength", (1, 10), 5);
-    static private FloatConfiguration EffectDurationOption(string effect) => NebulaAPI.Configurations.Configuration("options.role.superstar." + effect + ".duration", (1f, 30f, 1f), 10f, FloatConfigurationDecorator.Second);
-    static private GroupConfiguration EffectGroup(string effect, params IConfiguration[] configurations) => new("options.role.superstar.group." + effect, configurations, GroupConfigurationColor.ToDarkenColor(MyTeam.Color));
+    static private readonly string[] EffectIds = ["speedUp", "speedDown", "vision", "flip", "morph", "screen", "mosaic"];
+    static private int NumOfEffects => EffectIds.Length;
+    static private readonly BoolConfiguration[] EffectOptions = EffectIds.Select(id => NebulaAPI.Configurations.Configuration("options.role.superstar." + id + ".enabled", true)).ToArray();
+    static private bool CanOccur(Effect effect) => EffectOptions[(int)effect] || (effect == Effect.SpeedUp && EffectOptions.All(option => !option));
+    static private FloatConfiguration SpeedUpDurationOption = EffectDurationOption(Effect.SpeedUp);
+    static private FloatConfiguration SpeedUpRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.speedUp.ratio", (1.125f, 3f, 0.125f), 1.5f, FloatConfigurationDecorator.Ratio, () => CanOccur(Effect.SpeedUp));
+    static private FloatConfiguration SpeedDownDurationOption = EffectDurationOption(Effect.SpeedDown);
+    static private FloatConfiguration SpeedDownRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.speedDown.ratio", (0.125f, 0.875f, 0.125f), 0.25f, FloatConfigurationDecorator.Ratio, () => CanOccur(Effect.SpeedDown));
+    static private FloatConfiguration VisionDurationOption = EffectDurationOption(Effect.Vision);
+    static private FloatConfiguration VisionRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.vision.ratio", (0.125f, 0.875f, 0.125f), 0.125f, FloatConfigurationDecorator.Ratio, () => CanOccur(Effect.Vision));
+    static private FloatConfiguration FlipDurationOption = EffectDurationOption(Effect.Flip);
+    static private FloatConfiguration MorphDurationOption = EffectDurationOption(Effect.Morph);
+    static private FloatConfiguration ScreenDurationOption = EffectDurationOption(Effect.Screen);
+    static private FloatConfiguration ScreenRatioOption = NebulaAPI.Configurations.Configuration("options.role.superstar.screen.ratio", (1.125f, 3f, 0.125f), 1.75f, FloatConfigurationDecorator.Ratio, () => CanOccur(Effect.Screen));
+    static private FloatConfiguration MosaicDurationOption = EffectDurationOption(Effect.Mosaic);
+    static private IntegerConfiguration MosaicStrengthOption = NebulaAPI.Configurations.Configuration("options.role.superstar.mosaic.strength", (1, 10), 5, () => CanOccur(Effect.Mosaic));
+    static private FloatConfiguration EffectDurationOption(Effect effect) => NebulaAPI.Configurations.Configuration("options.role.superstar." + EffectIds[(int)effect] + ".duration", (1f, 30f, 1f), 10f, FloatConfigurationDecorator.Second, () => CanOccur(effect));
+    static private GroupConfiguration EffectGroup(Effect effect, params IConfiguration[] configurations) => new("options.role.superstar.group." + EffectIds[(int)effect], [EffectOptions[(int)effect], .. configurations], GroupConfigurationColor.ToDarkenColor(MyTeam.Color));
 
     private Superstar() : base("superstar", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [DanceDurationOption, DanceCoolDownOption, NumOfDancesToWinOption, VentConfiguration,
-        EffectGroup("speedUp", SpeedUpDurationOption, SpeedUpRatioOption),
-        EffectGroup("speedDown", SpeedDownDurationOption, SpeedDownRatioOption),
-        EffectGroup("vision", VisionDurationOption, VisionRatioOption),
-        EffectGroup("flip", FlipDurationOption),
-        EffectGroup("morph", MorphDurationOption),
-        EffectGroup("screen", ScreenDurationOption, ScreenRatioOption),
-        EffectGroup("mosaic", MosaicDurationOption, MosaicStrengthOption)
+        EffectGroup(Effect.SpeedUp, SpeedUpDurationOption, SpeedUpRatioOption),
+        EffectGroup(Effect.SpeedDown, SpeedDownDurationOption, SpeedDownRatioOption),
+        EffectGroup(Effect.Vision, VisionDurationOption, VisionRatioOption),
+        EffectGroup(Effect.Flip, FlipDurationOption),
+        EffectGroup(Effect.Morph, MorphDurationOption),
+        EffectGroup(Effect.Screen, ScreenDurationOption, ScreenRatioOption),
+        EffectGroup(Effect.Mosaic, MosaicDurationOption, MosaicStrengthOption)
         ])
     {
         ConfigurationHolder?.AddTags(ConfigurationTags.TagFunny);
@@ -70,18 +85,6 @@ public class Superstar : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
     static private Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.SuperstarButton.png", 100f);
 
-    private enum Effect
-    {
-        SpeedUp,
-        SpeedDown,
-        Vision,
-        Flip,
-        Morph,
-        Screen,
-        Mosaic,
-    }
-
-    private const int NumOfEffects = 7;
     private const float DanceGraceDuration = 0.25f;
     private const string EffectTag = "superstar.effect";
     private const string MorphTag = "superstar.morph";
@@ -120,6 +123,8 @@ public class Superstar : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
     private class SuperstarMorph : FlexibleLifespan, IGameOperator
     {
+        static private int lastId = 0;
+        private readonly string tag = MorphTag + "." + lastId++;
         private readonly GamePlayer[] players;
         private float timer;
 
@@ -129,7 +134,7 @@ public class Superstar : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             this.timer = duration;
 
             for (int i = 0; i < players.Length && i < targets.Length; i++)
-                players[i].Unbox().AddOutfit(new OutfitCandidate(targets[i].DefaultOutfit, MorphTag, OutfitPriority.Morph, true));
+                players[i].Unbox().AddOutfit(new OutfitCandidate(targets[i].DefaultOutfit, tag, OutfitPriority.Morph, true));
 
             this.Register(NebulaAPI.CurrentGame!);
         }
@@ -144,7 +149,7 @@ public class Superstar : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
         void IGameOperator.OnReleased()
         {
-            foreach (var p in players) p.Unbox().RemoveOutfit(MorphTag);
+            foreach (var p in players) p.Unbox().RemoveOutfit(tag);
         }
     }
 
@@ -256,7 +261,7 @@ public class Superstar : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         int[]? RuntimeAssignable.RoleArguments => [numOfDances];
 
         private int LeftDances => Math.Max(0, NumOfDancesToWinOption - numOfDances);
-        private void UpdateTaskProgress() => MyPlayer.Tasks.Custom(Math.Min(numOfDances, NumOfDancesToWinOption), NumOfDancesToWinOption, false);
+        private void UpdateTaskProgress() => MyPlayer.Tasks.Unbox().SetProgress(Math.Min(numOfDances, NumOfDancesToWinOption), NumOfDancesToWinOption, false);
 
         RoleTaskType RuntimeRole.TaskType => RoleTaskType.SpecialRoleTask;
 
@@ -344,16 +349,9 @@ public class Superstar : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 
         private void PerformRandomEffect()
         {
-            int selected;
-            if (lastEffect == -1)
-            {
-                selected = System.Random.Shared.Next(NumOfEffects);
-            }
-            else
-            {
-                selected = System.Random.Shared.Next(NumOfEffects - 1);
-                if (selected >= lastEffect) selected++;
-            }
+            var candidates = Helpers.Sequential(NumOfEffects).Where(i => CanOccur((Effect)i)).ToArray();
+            if (candidates.Length > 1) candidates = candidates.Where(i => i != lastEffect).ToArray();
+            int selected = candidates.Random();
             lastEffect = selected;
             var effect = (Effect)selected;
 

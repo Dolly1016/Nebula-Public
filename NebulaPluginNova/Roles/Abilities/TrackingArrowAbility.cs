@@ -14,14 +14,17 @@ public class TrackingArrowAbility : FlexibleLifespan, IGameOperator
     Arrow arrow = null!;
     VColor color;
     bool showPlayerIcon;
+    Func<bool>? canTrack;
+    bool isTracking = true;
 
-    public TrackingArrowAbility(GamePlayer target, float interval, VColor color, bool showPlayerIcon = true)
+    public TrackingArrowAbility(GamePlayer target, float interval, VColor color, bool showPlayerIcon = true, Func<bool>? canTrack = null)
     {
         this.target = target;
         this.interval = interval;
         this.timer = -1f;
         this.color = color;
         this.showPlayerIcon = showPlayerIcon;
+        this.canTrack = canTrack;
     }
 
     void Update(GameUpdateEvent ev)
@@ -51,12 +54,13 @@ public class TrackingArrowAbility : FlexibleLifespan, IGameOperator
                     }
                 }
 
-                arrow.TargetPos = target.Position;
+                isTracking = canTrack?.Invoke() ?? true;
+                if (isTracking) arrow.TargetPos = target.Position;
 
                 timer = interval;
             }
         }
 
-        if (arrow != null) arrow.IsActive = !target.IsDead && !MeetingHud.Instance.AsBoolFast() && !ExileController.Instance.AsBoolFast();
+        if (arrow != null) arrow.IsActive = isTracking && !target.IsDead && !MeetingHud.Instance.AsBoolFast() && !ExileController.Instance.AsBoolFast();
     }
 }

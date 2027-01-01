@@ -38,6 +38,8 @@ internal class MeetingOverlayHolder : AbstractModule<Virial.Game.Game>, OverlayH
         }
     }
 
+    internal GameObject? RegisterOnceOverlay(GUIWidgetSupplier overlay, Image icon, Virial.Color color) => Generate(overlay, icon, color, null);
+
     void Generate(int index)
     {
         if (!shower) return;
@@ -48,9 +50,9 @@ internal class MeetingOverlayHolder : AbstractModule<Virial.Game.Game>, OverlayH
         Generate(icon.overlay, icon.icon, icon.color, icon.isNew);
     }
     
-    void Generate(GUIWidgetSupplier overlay, Image icon, Virial.Color color, Variable<bool>? isNew)
+    GameObject? Generate(GUIWidgetSupplier overlay, Image icon, Virial.Color color, Variable<bool>? isNew)
     { 
-        if (!shower) return;
+        if (!shower) return null;
 
         int showIndex = shownWidgets++;
 
@@ -108,6 +110,8 @@ internal class MeetingOverlayHolder : AbstractModule<Virial.Game.Game>, OverlayH
         button.OnMouseOver.AddListener(() => { VanillaAsset.PlayHoverSE(); ShowOverlay(); });
         button.OnMouseOut.AddListener(() => NebulaManager.Instance.HideHelpWidgetIf(button));
 #endif
+
+        return renderer.gameObject;
     }
 
     int shownWidgets = 0;

@@ -1028,8 +1028,7 @@ public class PlayerNameColorChatPatch
         var player = GamePlayer.GetPlayer(pc.PlayerId);
         if (player != null)
         {
-            var ev = GameOperatorManager.Instance?.Run(new PlayerDecorateNameEvent(player, "", NebulaGameManager.Instance?.CanSeeAllInfo ?? false));
-            __result = ev.Color?.ToUnityColor() ?? Color.white;
+            __result = player.GetDecoratedName("").color.ToUnityColor();
             return false;
         }
         return true;

@@ -1118,7 +1118,7 @@ static public class NebulaAchievementManager
             RegisterStats("stats.ghostRole." + g.InternalName + ".assigned", GameStatsCategory.Roles, g, new LazyTextComponent(() => Language.Translate("stats.ghostRole.common.assigned").Replace("%GHOSTROLE%", g.DisplayColoredName)), 101);
             RegisterStats("stats.ghostRole." + g.InternalName + ".won", GameStatsCategory.Roles, g, new LazyTextComponent(() => Language.Translate("stats.ghostRole.common.won").Replace("%GHOSTROLE%", g.DisplayColoredName)), 100);
         });
-        Roles.Roles.AllPerks.Do(p => RegisterStats("stats.perk." + p.Id + ".gain", GameStatsCategory.Perks, null, new LazyTextComponent(()=> Language.Translate("stats.perk.common.gain").Replace("%PERK%", p.PerkDefinition.DisplayName.Color(p.PerkDefinition.perkColor))), 50));
+        Roles.Roles.AllPerks.Where(p => p.PerkCategory != Roles.PerkFunctionalDefinition.Category.RoleOnly).Do(p => RegisterStats("stats.perk." + p.Id + ".gain", GameStatsCategory.Perks, null, new LazyTextComponent(()=> Language.Translate("stats.perk.common.gain").Replace("%PERK%", p.PerkDefinition.DisplayName.Color(p.PerkDefinition.perkColor))), 50));
 
         RegisterStats("stats.aeroGuesser.gamePlay", GameStatsCategory.AeroGuesser, null, null, 1);
         RegisterStats("stats.aeroGuesser.totalScore", GameStatsCategory.AeroGuesser, null, null, 2);

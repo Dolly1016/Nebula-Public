@@ -26,6 +26,7 @@ static public class RoleDocumentHelper
     static internal string TipsPieceTag = "tips";
     static private TextAttribute RoleBlurbAttribute = new(NebulaAPI.GUI.GetAttribute(Virial.Text.AttributeAsset.DocumentBold)) { FontSize = new(1.3f) };
     static private TextAttribute RoleNameAttribute = new(NebulaAPI.GUI.GetAttribute(Virial.Text.AttributeAsset.DocumentBold)) { FontSize = new(2.8f) };
+    static private TextAttribute CategoryAttribute = new(NebulaAPI.GUI.GetAttribute(Virial.Text.AttributeAsset.DocumentBold)) { FontSize = new(1.5f) };
     static private TextAttribute ChapterTitleAttribute = new(NebulaAPI.GUI.GetAttribute(Virial.Text.AttributeAsset.DocumentBold)) { FontSize = new(1.7f) };
     static public GUIWidget? GetAssignableNameWidget(DefinedAssignable? assignable, IEnumerable<AssignableDocumentReplacement> replacements)
     {
@@ -72,11 +73,33 @@ static public class RoleDocumentHelper
                         gui.HorizontalMargin(0.25f),
                         citationWidget
                     ),
+                    gui.VerticalMargin(0.08f),
+                    GetCategoryContent(assignable),
                     GetRoleFilterContent(assignable),
                     gui.VerticalMargin(0.15f),
                     GetDocumentText(docText),
                     gui.VerticalMargin(0.15f)
                 ).MarkCenterIf(HeaderPieceTag);
+    }
+
+    static private GUIWidget GetCategoryContent(DefinedAssignable? assignable)
+    {
+        (string key, VColor color)? category = assignable switch
+        {
+            DefinedRole { Category: RoleCategory.CrewmateRole } => ("crewmate", VColor.CrewmateColor),
+            DefinedRole { Category: RoleCategory.ImpostorRole } => ("impostor", VColor.ImpostorColor),
+            DefinedRole { Category: RoleCategory.NeutralRole } => ("neutral", new(1f, 0.7f, 0f)),
+            DefinedModifier => ("modifier", VColor.White),
+            DefinedGhostRole => ("ghost", VColor.Gray),
+            _ => null
+        };
+        if (category == null) return NebulaAPI.GUI.EmptyWidget;
+
+        var (key, color) = category.Value;
+        return NebulaAPI.GUI.HorizontalHolder(GUIAlignment.Left,
+            new NoSGUIImage(GUIAlignment.Left, assignable!.GetDefaultRoleIcon(), new(0.3f, 0.3f)) { IsMasked = true, PostBuilder = renderer => renderer.material = RoleIcon.GetRoleIconMaterial(color.ToUnityColor(), Color.white, 0f, 0.2f) },
+            NebulaAPI.GUI.HorizontalMargin(0.05f),
+            NebulaAPI.GUI.Text(GUIAlignment.Left, CategoryAttribute, NebulaAPI.GUI.TextComponent(color, "document.category." + key)));
     }
 
     static private GUIWidget GetConfigurationsWidget(DefinedAssignable assignable)
@@ -197,6 +220,12 @@ static public class RoleDocumentHelper
     static public GUIWidget GetImageContent(string nebulaImagePath, GUIWidget widget) => GetImageContent(NebulaAPI.NebulaAsset.GetResource(nebulaImagePath)?.AsImage(100f)!, widget);
     static public GUIWidget GetImageContent(string nebulaImagePath, string rawText) => GetImageContent(NebulaAPI.NebulaAsset.GetResource(nebulaImagePath)?.AsImage(100f)!, GetDocumentText(rawText));
     static public GUIWidget GetImageLocalizedContent(Image image, string translationKey, IEnumerable<AssignableDocumentReplacement> replacements) => GetImageContent(image, GetDocumentLocalizedText(translationKey, replacements));
+
+    static internal GUIWidget GetPerkContent(PerkFunctionalDefinition perk) => NebulaAPI.GUI.HorizontalHolder(GUIAlignment.Left,
+        perk.PerkDefinition.GetPerkImageWidget(true, frameInfo: perk.FrameInfo),
+        NebulaAPI.GUI.HorizontalMargin(0.1f),
+        GetDocumentText($"<title>{perk.PerkDefinition.DisplayName}</title>{perk.PerkDefinition.DetailText}"));
+    static internal string GetPerkTextForSearch(PerkFunctionalDefinition perk) => RichTextRegex.Replace(perk.PerkDefinition.DisplayName + " " + perk.PerkDefinition.DetailText, string.Empty);
 
     static public string ConfigBool(string configurationId, string ifTrue, string ifFalse = "")
     {

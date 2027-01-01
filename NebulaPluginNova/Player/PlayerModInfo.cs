@@ -329,6 +329,7 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
     public GamePlayer? MyKiller = null;
     public GamePlayer.ExtraDeadInfo? PlayerStateExtraInfo { get; set; }
     public TimeMoment? DeathTimeStamp = null;
+    public bool WasDeadAtLastMeetingEnd { get; private set; } = false;
     public CommunicableTextTag? MyState = PlayerState.Alive;
 
     public IEnumerable<RuntimeAssignable> AllAssigned()
@@ -546,17 +547,20 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
     private string GetVisibleOutfitName(OutfitCandidate outfit) =>
         outfit.Outfit.CanSeeNameForKiller && (GamePlayer.LocalPlayer?.IsKiller ?? false) ? GetVisibleOutfitName(GetOutfit(outfit.Priority - 1)) : outfit.Outfit.outfit.PlayerName;
 
+    public (string text, VColor color) GetDecoratedName(string originalText)
+    {
+        var text = originalText;
+        var canSeeAllInfo = NebulaGameManager.Instance?.CanSeeAllInfo ?? false;
+        AssignableAction(r => r.DecorateNameConstantly(ref text, canSeeAllInfo, false));
+        var ev = GameOperatorManager.Instance?.Run(new PlayerDecorateNameEvent(this, text, canSeeAllInfo));
+        return (ev?.Name ?? text, ev?.Color ?? VColor.White);
+    }
+
     public void UpdateNameText(TextMeshProHandler nameText, bool onMeeting = false, bool showDefaultName = false)
     {
         var currentOutfit = CurrentOutfit;
         var outfitName = GetVisibleOutfitName(currentOutfit);
-        var text = onMeeting ? DefaultName : outfitName;
-
-        var canSeeAllInfo = NebulaGameManager.Instance?.CanSeeAllInfo ?? false;
-        AssignableAction(r => r.DecorateNameConstantly(ref text, canSeeAllInfo, false));
-        var ev = GameOperatorManager.Instance?.Run(new PlayerDecorateNameEvent(this, text, canSeeAllInfo));
-        text = ev?.Name ?? text;
-        var color = (ev?.Color.HasValue ?? false) ? ev.Color.Value : VColor.White;
+        var (text, color) = GetDecoratedName(onMeeting ? DefaultName : outfitName);
 
         if (!outfitName.Equals(DefaultName) && !onMeeting)
         {
@@ -714,9 +718,9 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         {
             property = new NebulaInstantProperty() { IntegerArrayProperty = Role?.RoleArguments };
             return true;
-        } else if (subStr == "leftGuess")
+        } else if (subStr == "roleCopy")
         {
-            property = new NebulaInstantProperty() { IntegerProperty = TryGetModifier<GuesserModifier.Instance>(out var guesser) ? guesser.LeftGuess : -1 };
+            property = new NebulaInstantProperty() { IntegerArrayProperty = PlayerExtension.CopyRole(this) };
             return true;
         }
 
@@ -728,9 +732,9 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         yield return PropertyRPC.CoGetProperty<int[]>(PlayerId, $"players.{PlayerId}.roleArgument", callback, () => callback.Invoke(new int[0]), 3f);
     }
 
-    public IEnumerator CoGetLeftGuess(Action<int> callback)
+    public IEnumerator CoGetRoleCopy(Action<int[]> callback)
     {
-        yield return PropertyRPC.CoGetProperty<int>(PlayerId, $"players.{PlayerId}.leftGuess", callback, () => callback.Invoke(-1), 3f);
+        yield return PropertyRPC.CoGetProperty<int[]>(PlayerId, $"players.{PlayerId}.roleCopy", callback, null, 3f);
     }
 
     public readonly static RemoteProcess<(byte playerId, int assignableId, int[] arguments, RoleType roleType, RoleAssignType assignmentType)> RpcSetAssignable = new(
@@ -1293,6 +1297,8 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
         
     }
 
+    public void RequestUpdateVisibility() => UpdateVisibility(0f, true, !NebulaGameManager.Instance!.WideCamera.DrawShadow);
+
     /// <summary>
     /// 
     /// </summary>
@@ -1593,6 +1599,8 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
 
         DeathPosition = null;
     }
+
+    public void OnMeetingEnd() => WasDeadAtLastMeetingEnd = IsDead;
 
     //////////////////////////////////////////
     //                                      //

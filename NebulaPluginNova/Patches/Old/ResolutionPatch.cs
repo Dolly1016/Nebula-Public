@@ -12,6 +12,7 @@ internal static class ResolutionManagerSetResolutionPatch
 {
     public static void Postfix()
     {
-        AmongUsLLImpl.Instance.OnScreenSizeChanged();
+        //解像度はフレームの終わりに変わる
+        NebulaManager.Instance.StartDelayAction(0.1f, AmongUsLLImpl.Instance.OnScreenSizeChanged);
     }
 }

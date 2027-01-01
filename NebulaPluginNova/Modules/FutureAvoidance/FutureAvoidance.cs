@@ -15,6 +15,19 @@ internal record AvoidedFuture(string AvoiderName, AvoidedAssignment[] Assignment
 [NebulaRPCHolder]
 internal static class FutureAvoidance
 {
+    public class RerollSection : IDisposable
+    {
+        public RerollSection() => currentSection ??= this;
+
+        public void Dispose()
+        {
+            if (currentSection == this) currentSection = null;
+        }
+    }
+
+    static private RerollSection? currentSection = null;
+    static public bool IsRerolling => currentSection != null;
+
     private const int MaxHistory = 20;
 
     static private readonly List<AvoidedFuture> history = [];
@@ -42,7 +55,7 @@ internal static class FutureAvoidance
         try
         {
             InitializeRolePatch.DecideImpostors(out var impostors, out var others);
-            table = new StandardRoleAllocator().Calculate(impostors, others);
+            using (new RerollSection()) table = new StandardRoleAllocator().Calculate(impostors, others);
         }
         catch (Exception e)
         {
@@ -71,7 +84,7 @@ internal static class FutureAvoidance
             .OrderBy(r => r.role.Category switch { RoleCategory.ImpostorRole => 0, RoleCategory.NeutralRole => 1, _ => 2 })
             .Select(r => new AvoidedAssignment(r.playerId, GetColoredName(r.playerId), r.role, r.arguments,
                 [.. message.modifiers.Where(m => m.playerId == r.playerId && m.modifier != null).Select(m => (m.modifier, m.arguments)),
-                .. r.role is Secret secret && secret.HasGuesser(r.arguments) ? ((DefinedModifier, int[])[])[(GuesserModifier.MyRole, [])] : []]))
+                .. r.role is Secret secret ? secret.GetHiddenModifiers(r.arguments).Modifiers : []]))
             .ToArray());
         var lastFuture = history.LastOrDefault();
         history.Add(future);
@@ -85,7 +98,7 @@ internal static class FutureAvoidance
         else
         {
             FutureAvoidanceConsole.PlaySteam();
-            AmongUsUtil.AddLobbyNotification(Language.Translate("ui.futureAvoidance.notification").Replace("%PLAYER%", avoiderName), null);
+            AmongUsUtil.AddLobbyNotification(Language.Translate("ui.futureAvoidance.notification").Replace("%PLAYER%", avoiderName), null, playSound: false);
             FutureAvoidanceViewer.OnAvoided(future, lastFuture);
         }
     });

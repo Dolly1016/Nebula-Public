@@ -938,6 +938,8 @@ const RouteViewer = (() => {
     }
 
     const moves = object.moves ?? [];
+    if (kind.corpse && segment?.phase) return corpsePositionOf(object, moves, segment.phase, now);
+
     if (moves.length > 0) {
       //時刻の順に並んでいるので、今より前の最後の点を採る。
       let x = object.x;
@@ -956,6 +958,27 @@ const RouteViewer = (() => {
     }
 
     return [object.x, object.y];
+  }
+
+  /**
+   * 死体の居場所。足取りと同じように、点と点の間を直線で補間する。
+   *
+   * 止まっている間は点が無いので、動く前の1間隔だけを繋ぐ。
+   */
+  function corpsePositionOf(object, moves, phase, now) {
+    const step = phase.interval;
+    let x = object.x;
+    let y = object.y;
+    for (let i = 0; i < moves.length; i += 3) {
+      //控えた時刻は丸めてあるので、足取りの刻みに揃え直す
+      const from = phase.startTime + (Math.round((moves[i] - phase.startTime) / step) - 1) * step;
+      if (from >= now) break;
+
+      const ratio = Math.min(1, (now - from) / step);
+      x += (moves[i + 1] - x) * ratio;
+      y += (moves[i + 2] - y) * ratio;
+    }
+    return [x, y];
   }
 
   /**

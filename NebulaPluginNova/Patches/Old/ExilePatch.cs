@@ -121,6 +121,7 @@ public static class NebulaExileWrapUp
 
 
 
+        NebulaGameManager.Instance?.AllPlayerInfo.Do(p => p.Unbox().OnMeetingEnd());
         GameOperatorManager.Instance?.Run(new TaskPhaseRestartEvent(NebulaGameManager.Instance!), true);
 
         __instance.ReEnableGameplay();

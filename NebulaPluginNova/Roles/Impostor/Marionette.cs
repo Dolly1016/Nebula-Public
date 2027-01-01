@@ -105,6 +105,7 @@ public class Marionette : DefinedSingleAbilityRoleTemplate<Marionette.Ability>, 
             {
                 FakePlayer.VanillaCosmetics.SetFlipX(flipped);
                 FakePlayer.Logic.SnapTo(pos);
+                FakePlayer.Logic.Halt();
             }
         }
     }
@@ -359,10 +360,14 @@ public class Marionette : DefinedSingleAbilityRoleTemplate<Marionette.Ability>, 
             if (marionette == null || decoy == null) return;
             var marionettePos = marionette.transform.localPosition;
             var marionetteFilp = marionette.cosmetics.FlipX;
+            var decoyFlip = decoy.DecoyIsFlipped;
             marionette.transform.localPosition = decoy.DecoyPosition;
             decoy.DecoySnapTo(marionettePos, marionetteFilp);
             marionette.NetTransform.Halt();
-            marionette.cosmetics.SetFlipX(decoy.DecoyIsFlipped);
+            marionette.cosmetics.SetFlipX(decoyFlip);
+
+            GamePlayer.GetPlayer(message.playerId)?.RequestUpdateVisibility();
+            decoy.FakePlayer?.RequestUpdateVisibility();
         }
         );
 }

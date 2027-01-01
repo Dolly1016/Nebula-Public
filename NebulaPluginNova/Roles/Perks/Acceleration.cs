@@ -37,7 +37,7 @@ internal class Acceleration : PerkFunctionalInstance
     public override bool HasAction => true;
     public override void OnClick()
     {
-        if (cooldownTimer.IsProgressing) return;
+        if (cooldownTimer.IsProgressing || MyPlayer.IsDead) return;
 
         MyPlayer.GainSpeedAttribute(Rate, Duration, false, 0, "perkAccel");
         cooldownTimer.Start();
@@ -45,7 +45,7 @@ internal class Acceleration : PerkFunctionalInstance
 
     void OnUpdate(GameHudUpdateEvent ev)
     {
-        PerkInstance.SetDisplayColor(cooldownTimer.IsProgressing ? Color.gray : Color.white);
+        PerkInstance.SetDisplayColor(cooldownTimer.IsProgressing || MyPlayer.IsDead ? Color.gray : Color.white);
     }
     void OnMeetingEnd(TaskPhaseStartEvent ev)
     {

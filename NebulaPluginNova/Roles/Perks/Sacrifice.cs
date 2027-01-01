@@ -33,7 +33,7 @@ internal class Sacrifice : PerkFunctionalInstance
     private FakePlayerController? myFakePlayer = null;
     public override void OnClick()
     {
-        if (used) return;
+        if (!CanUse) return;
 
         myFakePlayer = FakePlayerController.SpawnSyncFakePlayer(MyPlayer, new(MyPlayer.Position, KillCharacteristics.Disappear, true, false, MyPlayer.VanillaCosmetics.FlipX, MyPlayer.VanillaCosmetics.GetPetPosition(), null, SacrificeFakePlayerDetails.Reason)).BindLifespan(NebulaAPI.CurrentGame);
         PerkInstance.MyTimer?.Start();

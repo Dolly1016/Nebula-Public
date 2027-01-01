@@ -9,16 +9,14 @@
 "role.sculptor.doc" : "歩く偶像を召喚できるインポスターです。"
 "role.sculptor.ability.title" : "固有能力 "ケイオスクリーチャー""
 "role.sculptor.ability.main" : ""
-"role.sculptor.ability.sample" : "<title>採取</title>偶像に適用できる見た目を採取します。"
-"role.sculptor.ability.map" : "<title>ミニマップ</title>偶像を召喚させるためのマップを開きます。<br>マップ上で偶像の目的地と見た目を選ぶとその場に偶像が出現し、歩き出します。"
+"role.sculptor.ability.select" : "<title>選択</title>偶像の見た目にするプレイヤーを選びます。選ばなければ自分の見た目になります。"
+"role.sculptor.ability.map" : "<title>ミニマップ</title>偶像を召喚させるためのマップを開きます。<br>マップ上で偶像の目的地を選ぶとその場に偶像が出現し、歩き出します。"
 "role.sculptor.tips" : "・偶像がキルされるとその場で消え、実際には誰も死亡しません。"
 
 # Options
 
 "options.role.sculptor.detail" : "スカルプターはマップ中を歩くプレイヤーの偶像を生成します。<br>クルーメイトはすれ違った相手が本物なのか分からなくなってしまいます！"
-"options.role.sculptor.sampleCoolDown" : "採取クールダウン"
 "options.role.sculptor.createCoolDown" : "生成クールダウン"
-"options.role.sculptor.maxSamples" : "サンプルの最大保持数"
 "options.role.sculptor.stayDurationAfterMoving" : "移動後の偶像の滞在時間"
 "options.role.sculptor.detectionRadius" : "偶像のプレイヤー探知範囲"
 
@@ -29,14 +27,14 @@
 
 # UI
 
+"button.label.sculptor.select" : "選択"
 "button.label.sculptor.command" : "生成"
 
 # Stats
 
-"stats.sculptor.sample" : "サンプルの採取回数"
 "stats.sculptor.create" : "偶像の生成回数"
-"ui.action.sculptor.sample" : "サンプルを取得します。"
-"ui.action.sculptor.create" : "偶像の移動先を指定するマップを開きます。<br>移動先と見た目を選択すると偶像が出現します。"
+"ui.action.sculptor.select" : "偶像の見た目にするプレイヤーを選びます。"
+"ui.action.sculptor.create" : "偶像の移動先を指定するマップを開きます。<br>移動先を選択すると偶像が出現します。"
 
 # Titles
 

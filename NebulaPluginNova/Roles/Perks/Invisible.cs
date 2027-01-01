@@ -27,7 +27,7 @@ internal class Invisible : PerkFunctionalInstance
     public override bool HasAction => true;
     public override void OnClick()
     {
-        if (used) return;
+        if (used || MyPlayer.IsDead) return;
 
         MyPlayer.GainAttribute(PlayerAttributes.Invisible, Duration, false, 0);
         PerkInstance.MyTimer?.Start();
@@ -37,6 +37,6 @@ internal class Invisible : PerkFunctionalInstance
 
     void OnUpdate(GameHudUpdateEvent ev)
     {
-        PerkInstance.SetDisplayColor((used) ? Color.gray : Color.white);
+        PerkInstance.SetDisplayColor((used || MyPlayer.IsDead) ? Color.gray : Color.white);
     }
 }

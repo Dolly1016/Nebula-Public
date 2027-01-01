@@ -114,6 +114,7 @@ public interface IPlayerlike : IModuleContainer, IGameObject
     bool AmOwner { get; }
 
     internal void UpdateVisibility(float? deltaTime, bool update, bool ignoreShadow, bool showNameText = true);
+    internal void RequestUpdateVisibility();
 
     internal CosmeticsLayer VanillaCosmetics { get; }
     internal PlayerAnimations VanillaAnimations { get; }

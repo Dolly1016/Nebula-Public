@@ -29,6 +29,7 @@ internal class Nighty : DefinedAllocatableModifierTemplate, DefinedAllocatableMo
     static public Nighty MyRole = new Nighty();
     static private readonly GameStatsEntry StatsBombPlaced = NebulaAPI.CreateStatsEntry("stats.nighty.bombPlaced", GameStatsCategory.Roles, MyRole, annotation: GameStatsAnnotation.From2611);
     static private readonly GameStatsEntry StatsBombFired = NebulaAPI.CreateStatsEntry("stats.nighty.bombFired", GameStatsCategory.Roles, MyRole, annotation: GameStatsAnnotation.From2611);
+    ModifierInheritance DefinedModifier.Inheritance => ModifierInheritance.FollowRole;
     RuntimeModifier RuntimeAssignableGenerator<RuntimeModifier>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player);
 
     bool IAssignableDocument.HasTips => false;

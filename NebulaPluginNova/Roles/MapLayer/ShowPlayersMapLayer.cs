@@ -18,12 +18,14 @@ public class ShowPlayersMapLayer : MonoBehaviour
     ObjectPool<SpriteRenderer> lightIconPool = null!;
     Predicate<IPlayerlike> showPredicate = null!;
     Action<int>? postShownAction = null!;
+    Color? iconColor = null;
 
     static ShowPlayersMapLayer() => ClassInjector.RegisterTypeInIl2Cpp<ShowPlayersMapLayer>();
-    public void SetUp(Predicate<IPlayerlike> showPredicate, Action<int>? postAction)
+    public void SetUp(Predicate<IPlayerlike> showPredicate, Action<int>? postAction, Color? iconColor = null)
     {
         this.showPredicate = showPredicate;
         this.postShownAction = postAction;
+        this.iconColor = iconColor;
     }
 
     public void Awake()
@@ -31,10 +33,10 @@ public class ShowPlayersMapLayer : MonoBehaviour
         var herePoint = AmongUsLLImpl.ShipStatusInstance.MapPrefab.HerePoint;
 
         darkIconPool = new(herePoint, transform);
-        darkIconPool.OnInstantiated = icon => PlayerMaterial.SetColors(new Color(0.3f, 0.3f, 0.3f), icon);
+        darkIconPool.OnInstantiated = icon => PlayerMaterial.SetColors(iconColor ?? new Color(0.3f, 0.3f, 0.3f), icon);
 
         lightIconPool = new(herePoint, transform);
-        lightIconPool.OnInstantiated = icon => PlayerMaterial.SetColors(new Color(1f, 1f, 1f), icon);
+        lightIconPool.OnInstantiated = icon => PlayerMaterial.SetColors(iconColor ?? new Color(1f, 1f, 1f), icon);
     }
 
     public void Update()

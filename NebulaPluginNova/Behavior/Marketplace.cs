@@ -47,6 +47,7 @@ public class LocalMarketplaceItem
 
     public string ToCostumeUrl => Helpers.ConvertUrl("https://raw.githubusercontent.com/" + Url);
     public string ToAddonUrl => Helpers.ConvertUrl("https://api.github.com/repos/" + Url + "/releases/latest");
+    public string ToLatestReleasePageUrl => Helpers.ConvertUrl("https://github.com/" + Url + "/releases/latest");
     public string ToLatestAddonUrl(string fileName) => Helpers.ConvertUrl("https://github.com/" + Url + "/releases/latest/download/" + Uri.EscapeDataString(fileName));
 }
 

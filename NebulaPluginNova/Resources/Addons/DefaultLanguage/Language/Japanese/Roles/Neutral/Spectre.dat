@@ -22,7 +22,7 @@
 "options.role.spectre.vanishCooldown" : "透明化クールダウン"
 "options.role.spectre.vanishDuration" : "透明化効果時間"
 "options.role.spectre.numOfDishes" : "皿の最大出現数"
-"options.role.spectre.satiety" : "お揚げ1個あたりの腹持ち"
+"options.role.spectre.satiety" : "お揚げ1皿あたりの腹持ち"
 "options.role.spectre.maxSatiety" : "最大満腹度"
 "options.role.spectre.initialSatiety" : "初期満腹度"
 "options.role.spectre.requiredSatietyForWinning" : "勝利に必要な満腹度"

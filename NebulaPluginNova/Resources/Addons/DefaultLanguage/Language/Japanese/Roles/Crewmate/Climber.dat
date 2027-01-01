@@ -12,9 +12,15 @@
 "role.climber.ability.hookshot" : "<title>フックショット</title>フックショットを発射します。<br>うまく壁に引っかかると、引っ掛けた地点にクライマーを引き寄せます。"
 "role.climber.tips" : "Airshipの昇降機や船外、Fungleの崖など、開けた場所ではより遠くまでフックショットを飛ばせます。"
 
+"role.climberModifier.doc" : "フックショットを使って長距離移動ができます。"
+"role.climberModifier.ability.title" : "固有能力 "フックショット""
+"role.climberModifier.ability.main" : "フックショットを遠くの壁に引っ掛けて、一気に大移動できます。"
+"role.climberModifier.tips" : "Airshipの昇降機や船外、Fungleの崖など、開けた場所ではより遠くまでフックショットを飛ばせます。"
+
 # Options
 
 "options.role.climber.detail" : "クライマーはフックショットで長距離移動ができるクルーメイトです。"
+"options.role.climberModifier.detail" : "クライマーは専用パークのフックショットで長距離移動ができるモディファイアです。"
 "options.role.climber.gustCooldown" : "フックショットクールダウン"
 "options.role.climber.canSeeInShadow" : "視界外のフックショットを視認可能"
 

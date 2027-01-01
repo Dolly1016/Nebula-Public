@@ -79,12 +79,13 @@ internal class CustomServerLoader
         }
     }
 
+    private const int RequestTimeout = 5;
     private static IEnumerator LoadOnlineRegion()
     {
         yield return NebulaWebRequest.CoGet(NebulaWebRequest.GetNoSAPI("server/get"), false, json =>
         {
             suppliedRegions = JsonSerializer.Deserialize<SuppliedServerData[]>(json)?.ToList() ?? [];
-        });
+        }, null, request => request.timeout = RequestTimeout);
     }
 
     /// <summary>
@@ -137,6 +138,8 @@ internal class CustomServerLoader
 
     static private IEnumerator Preprocess(NebulaPreprocessor preprocessor)
     {
+        yield return preprocessor.SetLoadingText("Fetching Regions");
+
         defaultRegions = ServerManager.DefaultRegions;
         LoadAddonRegion();
         yield return LoadOnlineRegion();

@@ -242,20 +242,9 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssi
                 //会議終了時に死亡している相手とはシフトできない
                 if (player == null || player.IsDead) yield break;
 
-                int[] targetArgument = [];
+                int[]? targetArgument = null;
                 var targetRole = player.Role.Role;
-                int targetGuess = -1;
-                yield return player.Unbox().CoGetRoleArgument((args) => targetArgument = args);
-                yield return player.Unbox().CoGetLeftGuess((guess) => targetGuess = guess);
-
-                int myGuess = MyPlayer.TryGetModifier<GuesserModifier.Instance>(out var guesser) ? guesser.LeftGuess : -1;
-
-                bool targetMJailer = player.TryGetModifier<Impostor.JailerModifier.Instance>(out _);
-                bool myMJailer = MyPlayer.TryGetModifier<Impostor.JailerModifier.Instance>(out _);
-
-                
-                bool targetNighty = player.TryGetModifier<Modifier.Nighty.Instance>(out _);
-                
+                yield return player.Unbox().CoGetRoleCopy((args) => targetArgument = args);
 
                 using (RPCRouter.CreateSection("ChainShift"))
                 {
@@ -290,38 +279,25 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssi
                     }
 
                     //タスクを整えたうえで役職を変更する
-                    MyPlayer.SetRole(targetRole, targetArgument);
-                    player.SetRole(MyRole, null);
+                    if (targetArgument != null)
+                    {
+                        int[] myArgument = PlayerExtension.CopyRole(MyPlayer);
+                        PlayerExtension.DeleteModifiersOnCopy(MyPlayer);
+                        PlayerExtension.DeleteModifiersOnCopy(player);
+                        PlayerExtension.DeleteModifiersOnUnset(MyPlayer);
+                        PlayerExtension.DeleteModifiersOnUnset(player);
+                        PlayerExtension.SetCopiedRole(MyPlayer, targetRole, targetArgument);
+                        PlayerExtension.SetCopiedRole(player, MyRole, myArgument);
+                    }
+                    else
+                    {
+                        MyPlayer.SetRole(targetRole);
+                        player.SetRole(MyRole);
+                    }
 
                     PlayerExtension.SendRoleSwapping(MyPlayer, player, MyRole, PlayerRoleSwapEvent.SwapType.Swap);
                     PlayerExtension.SendRoleSwapping(player, MyPlayer, targetRole, PlayerRoleSwapEvent.SwapType.Swap);
 
-                    if (targetGuess != -1) player.RemoveModifier(GuesserModifier.MyRole);
-                    if (myGuess != -1) MyPlayer.RemoveModifier(GuesserModifier.MyRole);
-
-                    if (myGuess != -1) player.AddModifier(GuesserModifier.MyRole, new int[] { myGuess });
-                    if (targetGuess != -1) MyPlayer.AddModifier(GuesserModifier.MyRole, new int[] { targetGuess });
-
-                    if(myMJailer != targetMJailer)
-                    {
-                        if (myMJailer)
-                        {
-                            MyPlayer.RemoveModifier(Impostor.JailerModifier.MyRole);
-                            player.AddModifier(Impostor.JailerModifier.MyRole, []);
-                        }
-                        else
-                        {
-                            MyPlayer.AddModifier(Impostor.JailerModifier.MyRole, []);
-                            player.RemoveModifier(Impostor.JailerModifier.MyRole);
-                        }
-                    }
-
-                    if (targetNighty)
-                    {
-                        MyPlayer.AddModifier(Modifier.Nighty.MyRole, []);
-                        player.RemoveModifier(Modifier.Nighty.MyRole);
-                    }
-                    
                     new NebulaRPCInvoker(() => MyPlayer.Unbox().UpdateTaskState()).InvokeSingle();
                 }
 

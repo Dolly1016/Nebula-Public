@@ -21,7 +21,7 @@ internal class EmergencyButton : PerkFunctionalInstance
     public override bool HasAction => true;
     public override void OnClick()
     {
-        if (!MyPlayer.VanillaPlayer.CanMove) return;
+        if (!MyPlayer.VanillaPlayer.CanMove || MyPlayer.IsDead) return;
 
         var prefab = AmongUsLLImpl.ShipStatusInstance.EmergencyButton.MinigamePrefab;
 
@@ -34,6 +34,6 @@ internal class EmergencyButton : PerkFunctionalInstance
 
     void OnUpdate(GameHudUpdateEvent ev)
     {
-        PerkInstance.SetDisplayColor(MyPlayer.VanillaPlayer.CanMove ? Color.white : Color.gray);
+        PerkInstance.SetDisplayColor(MyPlayer.VanillaPlayer.CanMove && !MyPlayer.IsDead ? Color.white : Color.gray);
     }
 }

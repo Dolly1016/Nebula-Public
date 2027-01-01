@@ -679,6 +679,14 @@ public interface Player : ICommandExecutor, IArchivedPlayer, IPlayerlike
 
     
     /// <summary>
+    /// 自身の視点で、このプレイヤーの名前に付く装飾と色を取得します。
+    /// 会議中や頭上に表示される名前と同じ規則に従います。
+    /// </summary>
+    /// <param name="originalText">装飾する前のテキスト。</param>
+    /// <returns>装飾済みのテキストと、その色。色の指定がない場合は白を返します。</returns>
+    (string text, Virial.Color color) GetDecoratedName(string originalText);
+
+    /// <summary>
     /// 現在割り当てられている役職です。
     /// </summary>
     RuntimeRole Role { get; }

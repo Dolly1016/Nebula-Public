@@ -16,7 +16,7 @@
 "options.role.investigator.detail" : "インヴェスティゲーターは犯行現場に残された足跡を追って<br>犯人の情報を探るクルーメイトです。"
 "options.role.investigator.investigateCooldown" : "調査クールダウン"
 "options.role.investigator.investigateDuration" : "調査効果時間"
-"options.role.investigator.investigateSpeed" : "足跡の調査に要する時間"
+"options.role.investigator.investigateSpeed" : "足跡の調査効率"
 "options.role.investigator.investigateSpeed.detail" : "足跡の詳細を調べるには少し時間を要します。<br>値を大きく設定するほど調査はより早く済むようになります。"
 "options.role.investigator.investigateEyesight" : "調査中の視界"
 "options.role.investigator.investigateEyesight.detail" : "調査中の視界が狭くなるほど<br>足跡の調査はより困難になります。"

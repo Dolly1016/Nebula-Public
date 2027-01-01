@@ -108,7 +108,7 @@ public class Jester : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignable
     static private readonly Image PerkWindowBackSprite = SpriteLoader.FromResource("Nebula.Resources.JesterUI.png", 130f);
     static private readonly Image PerkButtonImage = SpriteLoader.FromResource("Nebula.Resources.Buttons.JesterPerkButton.png", 115f);
     static private readonly PerkDefinition EmptyPerk = new("empty.jester");
-    static private readonly PerkFrameInfo PerkFrame = new(PerkFunctionalDefinition.Category.Plain, null);
+    static private readonly PerkFrameInfo PerkFrame = new(PerkFunctionalDefinition.Category.RoleOnly, null);
     private static int NumOfPerkSlots => NumOfPerksOption;
     private const float GuideTextY = -0.75f;
 
@@ -154,7 +154,7 @@ public class Jester : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignable
 
         private void SetUpPerks()
         {
-            perkSlots = Helpers.Sequential(NumOfPerkSlots).Select(i => new PerkSlot(PerkFunctionalDefinition.Category.Plain, EmptyPerk, 100 - i, null, this)).ToArray();
+            perkSlots = Helpers.Sequential(NumOfPerkSlots).Select(i => new PerkSlot(PerkFunctionalDefinition.Category.RoleOnly, EmptyPerk, 100 - i, null, this)).ToArray();
 
             foreach (var perk in gainedPerks.Select(GetPerkById)) if (perk != null && CanGainPerk(perk)) perkSlots.First(s => !s.HasPerk).SetPerk(perk);
 

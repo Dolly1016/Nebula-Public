@@ -189,6 +189,7 @@
 "game.metaAbility.tabs.perks" : "Perks"
 "game.metaAbility.perks.standard" : "Common Perks"
 "game.metaAbility.perks.noncrewmateOnly" : "Non-crewmate Only Perks"
+"game.metaAbility.perks.roleOnly" : "Role-exclusive Perks"
 "game.metaAbility.equipped" : "Equipped"
 "game.metaAbility.unequipped" : "Unequipped"
 

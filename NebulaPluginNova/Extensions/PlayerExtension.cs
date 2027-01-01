@@ -221,4 +221,22 @@ public static class PlayerExtension
     /// <param name="role"></param>
     /// <param name="swapType"></param>
     public static void SendRoleSwapping(GamePlayer src, GamePlayer dst, DefinedRole role, PlayerRoleSwapEvent.SwapType swapType) => RpcSwap.Invoke((src, dst, role, swapType));
+
+    //先頭にModifierListArgumentを含む役職引数
+    public static int[] CopyRole(GamePlayer player) => [.. ModifierListArgument.CopyFrom(player).ToArguments(), .. player.Role.RoleArguments ?? []];
+
+    public static void SetCopiedRole(GamePlayer player, DefinedRole role, int[] copiedArguments)
+    {
+        var modifiers = ModifierListArgument.Parse(copiedArguments, 0, out int index);
+        player.SetRole(role, copiedArguments[index..]);
+        modifiers.ApplyTo(player);
+    }
+
+    public static void DeleteModifiersOnCopy(GamePlayer player) => DeleteModifiers(player, ModifierInheritance.DeleteOnCopy);
+    public static void DeleteModifiersOnUnset(GamePlayer player) => DeleteModifiers(player, ModifierInheritance.DeleteOnUnset);
+
+    private static void DeleteModifiers(GamePlayer player, ModifierInheritance condition)
+    {
+        foreach (var modifier in player.Modifiers.Select(m => m.Modifier).Where(m => m.Inheritance.HasFlag(condition)).Distinct().ToArray()) player.RemoveModifier(modifier);
+    }
 }

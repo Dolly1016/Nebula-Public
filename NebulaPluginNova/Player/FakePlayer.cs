@@ -574,7 +574,7 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
     {
         if (!calledByMe)
         {
-            new FakePlayer(false, message.id, message.visualPlayer, message.parameters, new OnlineNonOwnerFakePlayerSpawnStrategy());
+            new FakePlayer(false, message.id, message.visualPlayer, message.parameters, new OnlineNonOwnerFakePlayerSpawnStrategy()).RequestUpdateVisibility();
         }
     });
 
@@ -729,7 +729,7 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
             if (player.cosmeticsLayer.bodyType.GetVisorOptions().HideDuringClimb) player.cosmeticsLayer.ToggleVisor(false);
 
             yield return WalkPlayerTo(ladder.Destination.transform.GetPositionFast(), 0.001f, (float)(ladder.IsTop ? 2 : 1), false);
-            player.visualPlayer.VanillaCosmetics.SetPetPosition(this.player.Position.ToUnityVector());
+            player.cosmeticsLayer.SetPetPosition(this.player.Position.ToUnityVector());
             this.ResetAnimState();
             yield return Effects.Wait(0.1f);
 
@@ -1110,6 +1110,8 @@ internal class FakePlayer : AbstractModuleContainer, IFakePlayer, ILifespan, IGa
 
         UpdateVisibility(ev.DeltaTime, true, false, true);
     }
+
+    public void RequestUpdateVisibility() => UpdateVisibility(0f, true, false, true);
 
     bool IsInShadowCache = false;
     private void SetPlayerAlpha(float alpha, float bodyAlpha)

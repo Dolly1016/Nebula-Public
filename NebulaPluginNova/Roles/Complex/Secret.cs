@@ -33,13 +33,10 @@ public class ShownSecret : DefinedAllocatableModifierTemplate, DefinedAllocatabl
         if (rawTable == null) return;
         var tuple = rawTable.roles.Find(r => r.playerId == playerId);
         rawTable.roles.RemoveAll(r => r.playerId == playerId);
-        var exArg = 0;
-        if (rawTable.modifiers.Any(m => m.modifier == GuesserModifier.MyRole && m.playerId == playerId))
-        {
-            exArg |= 0b1;
-            rawTable.modifiers.RemoveAll(m => m.modifier == GuesserModifier.MyRole && m.playerId == playerId);
-        }
-        var args = tuple.arguments.Prepend(exArg).Prepend(tuple.role.Id).ToArray();
+        bool IsHidden((DefinedModifier modifier, int[] arguments, byte playerId) m) => m.playerId == playerId && m.modifier.Inheritance.HasFlag(ModifierInheritance.RevealWithRole);
+        ModifierListArgument hiddenModifiers = new(rawTable.modifiers.Where(IsHidden).Select(m => (m.modifier, m.arguments)));
+        rawTable.modifiers.RemoveAll(IsHidden);
+        int[] args = [tuple.role.Id, .. hiddenModifiers.ToArguments(), .. tuple.arguments];
         if (tuple.role.Category == RoleCategory.CrewmateRole) args = args.Prepend(0).ToArray();
         roleTable.SetRole(playerId, tuple.role.Category == RoleCategory.ImpostorRole ? Secret.MyEvilRole : Secret.MyNiceRole, args);
     }
@@ -81,13 +78,14 @@ public class Secret : DefinedRoleTemplate, DefinedRole
         var role = Roles.GetRole(arguments.Get(index, -1));
         if (role != null)
         {
-            var display = role.GetExpectedDisplay(arguments.Skip(index + 2).ToArray(), masked);
+            ModifierListArgument.Parse(arguments, index + 1, out int roleArgIndex);
+            var display = role.GetExpectedDisplay(arguments[roleArgIndex..], masked);
             name += $" ({LinkedTextHelper.ToRoleLink(display.icon.assignable, display.displayName)})".Color(VColor.Gray);
         }
         return (name, (this, null));
     }
 
-    internal bool HasGuesser(int[] arguments) => (arguments.Get(GetSavedRoleIndex(arguments) + 1, 0) & 0b1) != 0;
+    internal ModifierListArgument GetHiddenModifiers(int[] arguments) => ModifierListArgument.Parse(arguments, GetSavedRoleIndex(arguments) + 1, out _);
 
     //クルーメイトの場合はLocalで呼び出すこと(タスク置き換えの都合上)
     private static void ScheduleSendArousalRpc(GamePlayer player, int[] savedArgs,List<NetworkedPlayerInfo.TaskInfo>? tasks = null)
@@ -96,8 +94,9 @@ public class Secret : DefinedRoleTemplate, DefinedRole
         {
             using (RPCRouter.CreateSection("ArousalSecretRole"))
             {
-                player.SetRole(Roles.AllRoles.First(r => r.Id == savedArgs[0]), savedArgs.Skip(2).ToArray());
-                if ((savedArgs[1] & 0b1) != 0) player.AddModifier(GuesserModifier.MyRole);
+                var hiddenModifiers = ModifierListArgument.Parse(savedArgs, 1, out int roleArgIndex);
+                player.SetRole(Roles.AllRoles.First(r => r.Id == savedArgs[0]), savedArgs[roleArgIndex..]);
+                hiddenModifiers.ApplyTo(player);
 
                 if (tasks != null)
                 {

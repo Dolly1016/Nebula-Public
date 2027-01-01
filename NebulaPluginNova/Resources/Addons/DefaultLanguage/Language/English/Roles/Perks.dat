@@ -7,6 +7,7 @@
 
 "perk.common.maxSpawn" : "Max Spawn"
 "perk.common.maxSpawn.unlimited" : "Unlimited"
+"perk.common.users" : "This perk is used by %ROLES%."
 
 "perk.empty.name" : "Empty Perk"
 "perk.empty.detail" : "Get perks from blooming <b>plants</b>."
@@ -74,6 +75,9 @@
 
 "perk.hookshot.name" : "Hookshot"
 "perk.hookshot.detail" : "You can use the hookshot once.<br>The hookshot will shoot in the direction of your cursor."
+
+"perk.climberHookshot.name" : "Hookshot"
+"perk.climberHookshot.detail" : "You can use the hookshot.<br>The hookshot will shoot in the direction of your cursor.<br>This perk has a %CD% second cooldown."
 
 "perk.doubleVote.name" : "Insistence"
 "perk.doubleVote.detail" : "Excluding skipping, abstaining, and casting 0 votes.<br>Double the number of votes you cast once."

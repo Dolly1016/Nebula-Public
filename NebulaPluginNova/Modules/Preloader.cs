@@ -217,6 +217,7 @@ public static class PreloadManager
         DIManager.Instance.RegisterModule(() => new MeetingPlayerButtonManager());
         DIManager.Instance.RegisterModule(() => new MeetingOverlayHolder());
         DIManager.Instance.RegisterModule(() => new TitleShower());
+        DIManager.Instance.RegisterModule(() => new BottomTextHolder());
         DIManager.Instance.RegisterModule(() => new PerkHolder());
         DIManager.Instance.RegisterModule(() => new FakeInformation());
 

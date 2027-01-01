@@ -647,6 +647,44 @@ public interface IAssignToCategorizedRole
     void GetAssignProperties(RoleCategory category, out int assign100, out int assignRandom, out int assignChance);
 }
 /// <summary>
+/// 役職の複製や喪失に伴うモディファイアの扱いを表します。
+/// 役職の交換は、互いの役職を複製したうえで元の役職を失う操作として扱います。
+/// </summary>
+[Flags]
+public enum ModifierInheritance
+{
+    /// <summary>
+    /// 役職の変更に関与せず、元のプレイヤーに残ります。
+    /// </summary>
+    None = 0x00,
+    /// <summary>
+    /// 役職が他のプレイヤーのために複製されるとき、複製先にも付与します。
+    /// </summary>
+    CopyOnCopy = 0x01,
+    /// <summary>
+    /// 役職が他のプレイヤーのために複製されるとき、元のプレイヤーから削除します。
+    /// </summary>
+    DeleteOnCopy = 0x02,
+    /// <summary>
+    /// 元のプレイヤーが役職を失うとき、そのプレイヤーから削除します。
+    /// </summary>
+    DeleteOnUnset = 0x04,
+    /// <summary>
+    /// シークレットのように役職が伏せられている間は取り除かれ、役職が明らかになるときに付与します。
+    /// </summary>
+    RevealWithRole = 0x08,
+
+    /// <summary>
+    /// 役職の一部として扱います。交換では相手に移り、複製では両者が所持します。
+    /// </summary>
+    FollowRole = CopyOnCopy | DeleteOnUnset,
+    /// <summary>
+    /// 役職が複製されると、元のプレイヤーには残らず複製先に移ります。
+    /// </summary>
+    MoveOnCopy = CopyOnCopy | DeleteOnCopy,
+}
+
+/// <summary>
 /// プレイヤーに割り当てられるモディファイアの役職定義を表します。
 /// </summary>
 public interface DefinedModifier : DefinedAssignable, RuntimeAssignableGenerator<RuntimeModifier>
@@ -657,6 +695,11 @@ public interface DefinedModifier : DefinedAssignable, RuntimeAssignableGenerator
     /// マッドメイト系のモディファイアの場合はtrueを返します。
     /// </summary>
     bool IsMadmate => false;
+
+    /// <summary>
+    /// 役職の複製や喪失に伴う、このモディファイアの扱いです。
+    /// </summary>
+    ModifierInheritance Inheritance => ModifierInheritance.None;
 
     /// <summary>
     /// モディファイア引数から、割り当てられたときに予期される表示名とアイコンを取得します。

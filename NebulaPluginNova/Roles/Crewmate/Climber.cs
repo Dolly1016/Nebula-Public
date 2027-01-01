@@ -19,22 +19,24 @@ internal class Climber : DefinedSingleAbilityRoleTemplate<Climber.Ability>, Defi
     private Climber() : base("climber", new(86, 171, 246), RoleCategory.CrewmateRole, Crewmate.MyTeam, [GustCooldownOption, CanSeeInShadowOption])
     {
         ConfigurationHolder?.AddTags(ConfigurationTags.TagBeginner);
+        ConfigurationHolder?.ScheduleAddRelated(() => [ClimberModifier.MyRole.ConfigurationHolder!]);
         GameActionTypes.HookshotAction = new("climber.hookshot", this, isPhysicalAction: true);
     }
 
     AbilityAssignmentStatus DefinedRole.AssignmentStatus => AbilityAssignmentStatus.CanLoadToMadmate;
 
-    static private FloatConfiguration GustCooldownOption = NebulaAPI.Configurations.Configuration("options.role.climber.gustCooldown", (5f, 60f, 2.5f), 20f, FloatConfigurationDecorator.Second);
-    static private BoolConfiguration CanSeeInShadowOption = NebulaAPI.Configurations.Configuration("options.role.climber.canSeeInShadow", true);
+    static internal FloatConfiguration GustCooldownOption = NebulaAPI.Configurations.Configuration("options.role.climber.gustCooldown", (5f, 60f, 2.5f), 20f, FloatConfigurationDecorator.Second);
+    static internal BoolConfiguration CanSeeInShadowOption = NebulaAPI.Configurations.Configuration("options.role.climber.canSeeInShadow", true);
     public override Ability CreateAbility(GamePlayer player, int[] arguments) => new Ability(player, arguments.GetAsBool(0));
 
     static public readonly Climber MyRole = new();
-    static private readonly GameStatsEntry StatsGust = NebulaAPI.CreateStatsEntry("stats.climber.gust", GameStatsCategory.Roles, MyRole);
+    static internal readonly GameStatsEntry StatsGust = NebulaAPI.CreateStatsEntry("stats.climber.gust", GameStatsCategory.Roles, MyRole);
     static private readonly GameStatsEntry StatsDistance = NebulaAPI.CreateStatsEntry("stats.climber.distance", GameStatsCategory.Roles, MyRole, unit: GameStatsUnit.Distance);
 
     static private readonly Image hookSprite = SpriteLoader.FromResource("Nebula.Resources.GustHook.png", 100f);
     static private readonly Image ropeSprite = SpriteLoader.FromResource("Nebula.Resources.GustRope.png", 100f);
 
+    bool AssignableFilterHolder.CanLoadDefault(DefinedAssignable assignable) => CanLoadDefaultTemplate(assignable) && assignable != ClimberModifier.MyRole;
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.AsUniqueKillAbility;
 
     bool IAssignableDocument.HasTips => true;
@@ -161,7 +163,7 @@ internal class Climber : DefinedSingleAbilityRoleTemplate<Climber.Ability>, Defi
         {
             NebulaAsset.PlaySE(NebulaAudioClip.Climber1, volume: 1f);
             if(message.player.TryGetAbility<Ability>(out var ability)) ability.SetHookshot(hookshot);
-            if (message.player.TryGetAbility<Perks.Hookshot.UseActionBlocker>(out var perkAbility)) perkAbility.SetHookshot(hookshot);
+            foreach (var perkAbility in message.player.AllAbilities.OfType<Perks.Hookshot.UseActionBlocker>()) perkAbility.SetHookshot(hookshot);
         }
 
         NebulaManager.Instance.StartDelayAction(message.delay, () =>
@@ -302,3 +304,41 @@ internal class Climber : DefinedSingleAbilityRoleTemplate<Climber.Ability>, Defi
     }
 }
 
+internal class ClimberModifier : DefinedAllocatableModifierTemplate, DefinedAllocatableModifier, IAssignableDocument
+{
+    private ClimberModifier() : base("climber", "CLM", Climber.MyRole.Color, [Climber.GustCooldownOption, Climber.CanSeeInShadowOption])
+    {
+        ConfigurationHolder?.ScheduleAddRelated(() => [Climber.MyRole.ConfigurationHolder!]);
+        ConfigurationHolder!.Detail = NebulaAPI.GUI.LocalizedTextComponent("options.role.climberModifier.detail");
+    }
+    string DefinedAssignable.InternalName => "climberModifier";
+    string DefinedAssignable.GeneralBlurb => (Climber.MyRole as DefinedAssignable).GeneralBlurb;
+    Image? DefinedAssignable.IconImage => Climber.MyRole.GetRoleIcon();
+
+    static public readonly ClimberModifier MyRole = new();
+
+    ModifierInheritance DefinedModifier.Inheritance => ModifierInheritance.FollowRole;
+    RuntimeModifier RuntimeAssignableGenerator<RuntimeModifier>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player);
+
+    bool IAssignableDocument.HasTips => true;
+    bool IAssignableDocument.HasAbility => true;
+
+    public class Instance : RuntimeAssignableTemplate, RuntimeModifier
+    {
+        DefinedModifier RuntimeModifier.Modifier => MyRole;
+
+        public Instance(GamePlayer player) : base(player)
+        {
+        }
+
+        void RuntimeAssignable.OnActivated()
+        {
+            if (AmOwner) new PerkSlot(PerkFunctionalDefinition.Category.RoleOnly, Perks.ClimberHookshot.Def.PerkDefinition, 200, null, this).SetPerk(Perks.ClimberHookshot.Def);
+        }
+
+        void RuntimeAssignable.DecorateNameConstantly(ref string name, bool canSeeAllInfo, bool inEndScene)
+        {
+            if (AmOwner || canSeeAllInfo) name += MyRole.GetRoleIconTagSmall();
+        }
+    }
+}

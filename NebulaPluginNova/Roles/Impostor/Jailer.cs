@@ -143,6 +143,7 @@ public class JailerModifier : DefinedAllocatableModifierTemplate, DefinedAllocat
 
     static public JailerModifier MyRole = new JailerModifier();
 
+    ModifierInheritance DefinedModifier.Inheritance => ModifierInheritance.FollowRole;
     RuntimeModifier RuntimeAssignableGenerator<RuntimeModifier>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player);
 
     bool IAssignableDocument.HasTips => true;

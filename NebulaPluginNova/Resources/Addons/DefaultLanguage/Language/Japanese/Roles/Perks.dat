@@ -7,6 +7,7 @@
 
 "perk.common.maxSpawn" : "最大出現数"
 "perk.common.maxSpawn.unlimited" : "無制限"
+"perk.common.users" : "このパークは%ROLES%が使用します。"
 
 "perk.empty.name" : "パーク枠"
 "perk.empty.detail" : "開花した<b>プラント</b>からパークを手に入れられます。"
@@ -74,6 +75,9 @@
 
 "perk.hookshot.name" : "フックショット"
 "perk.hookshot.detail" : "一度だけ、フックショットを使用できる。<br>フックショットはカーソルの方向に射出される。"
+
+"perk.climberHookshot.name" : "フックショット"
+"perk.climberHookshot.detail" : "フックショットを使用できる。<br>フックショットはカーソルの方向に射出される。<br>このパークには%CD%秒のクールダウンがある。"
 
 "perk.doubleVote.name" : "声高な主張"
 "perk.doubleVote.detail" : "スキップや投票放棄、0票投票以外で<br>投じる票数を一度だけ2倍にする。"

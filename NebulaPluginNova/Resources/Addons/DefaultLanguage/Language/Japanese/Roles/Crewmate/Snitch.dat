@@ -1,0 +1,37 @@
+# Assignable
+
+"role.snitch.name" : "スニッチ"
+"role.snitch.short" : "ス"
+"role.snitch.blurb" : "チクってやるぜ！"
+
+# Document
+
+"role.snitch.doc" : "タスクノルマを達成すると敵の位置が分かるクルーメイトです。"
+"role.snitch.ability.title" : "固有能力 "チクり魔の刺激的な毎日""
+"role.snitch.ability.main" : "タスクノルマをすべてこなすと、タスクフェイズ中に%METHOD%で%TARGET%の位置を確認できます。<br>しかし、残りタスクノルマ数が%NUM%個以下になった段階で%TARGET%には自身の生存が通知されます。"
+
+# Options
+
+"options.role.snitch.detail" : "タスクノルマを達成すると、敵の位置が分かるクルーメイトです。"
+"options.role.snitch.target" : "スニッチ対象"
+"options.role.snitch.target.nonCrewmate" : "非クルー"
+"options.role.snitch.target.killer" : "キラー"
+"options.role.snitch.loseGuesser" : "タスクノルマ達成時にゲッサーを喪失"
+"options.role.snitch.loseGuesser.detail" : "タスクノルマを達成すると、スニッチ自身が持つゲッサーが失われます。"
+"options.role.snitch.group.display" : "スニッチ対象の表示オプション"
+"options.role.snitch.displayMethod" : "スニッチ対象の表示方法"
+"options.role.snitch.displayMethod.minimap" : "ミニマップ"
+"options.role.snitch.displayMethod.arrow" : "矢印"
+"options.role.snitch.targetArrowUpdateInterval" : "矢印の位置更新間隔"
+"options.role.snitch.group.reveal" : "スニッチ存在の開示オプション"
+"options.role.snitch.leftQuotaToBeRevealed" : "存在が開示される残りタスクノルマ数"
+"options.role.snitch.targetMadmate" : "マッドメイトにも存在を開示"
+"options.role.snitch.showArrow" : "スニッチを指す矢印"
+"options.role.snitch.arrowUpdateInterval" : "矢印の位置更新間隔"
+"options.role.snitch.changeName" : "スニッチのプレイヤー名を変化"
+
+# UI
+
+"role.snitch.notice.title" : "スニッチ"
+"role.snitch.notice.alive" : "%ROLE%がいるようだ！"
+"role.snitch.notice.meeting" : "%ROLE%はまだ生きている。"

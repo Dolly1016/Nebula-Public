@@ -24,7 +24,7 @@ internal class KetchupMessage : PerkFunctionalInstance
     public override bool HasAction => true;
     public override void OnClick()
     {
-        if (used) return;
+        if (used || MyPlayer.IsDead) return;
 
         var canvas = DyingMessages.GenerateCanvas(GamePlayer.LocalPlayer!.Position, Modifier.DyingMessage.MessageDuration, null);
         used = true;
@@ -32,6 +32,6 @@ internal class KetchupMessage : PerkFunctionalInstance
 
     void OnUpdate(GameHudUpdateEvent ev)
     {
-        PerkInstance.SetDisplayColor((used) ? Color.gray : Color.white);
+        PerkInstance.SetDisplayColor((used || MyPlayer.IsDead) ? Color.gray : Color.white);
     }
 }

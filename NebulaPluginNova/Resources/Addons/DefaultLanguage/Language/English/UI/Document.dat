@@ -8,6 +8,11 @@
 
 # Document
 
+"document.category.crewmate" : "Crewmate Team"
+"document.category.impostor" : "Impostor Team"
+"document.category.neutral" : "Neutral"
+"document.category.modifier" : "Modifier"
+"document.category.ghost" : "Ghost Role"
 "document.canAssignTo" : "Assignable"
 "document.caption.configuration" : "* Parts changeable in options are displayed in <var>light blue</var>, and parts changeable in client options are displayed in <client>green</client>."
 "document.configurations.title" : "Options"

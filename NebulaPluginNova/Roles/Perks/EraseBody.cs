@@ -11,13 +11,13 @@ internal class EraseBody : PerkFunctionalInstance
     ObjectTracker<Virial.Game.DeadBody> tracker;
     private EraseBody(PerkDefinition def, PerkInstance instance) : base(def, instance)
     {
-        tracker = ObjectTrackers.ForDeadBody(this, null, MyPlayer, (d) => true);
+        tracker = ObjectTrackers.ForDeadBody(this, null, MyPlayer, (d) => !MyPlayer.IsDead);
     }
 
     public override bool HasAction => true;
     public override void OnClick()
     {
-        if (used) return;
+        if (used || MyPlayer.IsDead) return;
         if (tracker.CurrentTarget == null) return;
 
         AmongUsUtil.RpcCleanDeadBody(tracker.CurrentTarget!, MyPlayer.PlayerId, EventDetail.Clean);

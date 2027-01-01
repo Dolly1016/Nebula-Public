@@ -514,7 +514,7 @@ internal class Spectre : DefinedRoleTemplate, DefinedRole, IAssignableDocument
                     StatsVanish.Progress();
                 };
                 vanishButton.OnEffectEnd = (button) => vanishButton.StartCoolDown();
-                NebulaGameManager.Instance?.AllPlayerInfo.Do(CheckAndTrackKiller);
+                if (ShowWhereKillersAreOption) NebulaGameManager.Instance?.AllPlayerInfo.Do(CheckAndTrackKiller);
 
 
                 //やらかし称号

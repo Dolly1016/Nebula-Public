@@ -241,19 +241,46 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
         onFinished.Invoke(hash);
     }
 
-    private static IEnumerator FetchAndDownloadAddon(string url, long? lastId, int entryId, string? oldPath = null, Action? onDownload = null)
+    //GitHub APIの利用制限を受けない
+    private static IEnumerator CoFindAssetFromReleasePage(LocalMarketplaceItem item, Action<GitHubReleaseContent.GitHubReleaseAsset> onFound)
+    {
+        string? assetsPath = null;
+        yield return NebulaWebRequest.CoGet(item.ToLatestReleasePageUrl, true, html =>
+        {
+            var match = Regex.Match(html, @"/[^""/]+/[^""/]+/releases/expanded_assets/[^""?]+");
+            if (match.Success) assetsPath = WebUtility.HtmlDecode(match.Value);
+        });
+        if (assetsPath == null) yield break;
+
+        yield return NebulaWebRequest.CoGet(Helpers.ConvertUrl("https://github.com" + assetsPath), true, html =>
+        {
+            var match = Regex.Match(html, @"href=""(/[^""]+/releases/download/[^""]+/([^""/]+\.(?:zip|addon)))""");
+            if (match.Success) onFound.Invoke(new()
+            {
+                name = Uri.UnescapeDataString(WebUtility.HtmlDecode(match.Groups[2].Value)),
+                browser_download_url = Helpers.ConvertUrl("https://github.com" + WebUtility.HtmlDecode(match.Groups[1].Value))
+            });
+        });
+    }
+
+    private static IEnumerator FetchAndDownloadAddon(LocalMarketplaceItem item, long? lastId, string? oldPath = null, Action? onDownload = null)
     {
         if (!NebulaPlugin.AllowHttpCommunication) yield break;
 
 
         GitHubReleaseContent assets = null!;
-        yield return NebulaWebRequest.CoGet(url, true, json =>
+        yield return NebulaWebRequest.CoGet(item.ToAddonUrl, true, json =>
         {
             assets = JsonStructure.Deserialize<GitHubReleaseContent>(json);
         }, null, request => request.SetRequestHeader("User-Agent", "Nebula Updater"));
         
         var addonAsset = assets?.assets?.FirstOrDefault(a => a.name.EndsWith(".zip") || a.name.EndsWith(".addon"));
-        if (addonAsset == null) yield break;
+        if (addonAsset == null && !lastId.HasValue) yield return CoFindAssetFromReleasePage(item, a => addonAsset = a);
+        if (addonAsset == null)
+        {
+            NebulaLogger.Instance.Error("Failed to find the latest release of addon \"" + item.Title + "\".");
+            yield break;
+        }
 
         if(!lastId.HasValue || lastId.Value != addonAsset.id)
         {
@@ -264,12 +291,16 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
                 rawData = d;
             }, null, request => request.SetRequestHeader("User-Agent", "Nebula Updater")); 
 
-            if (rawData == null) yield break;
+            if (rawData == null)
+            {
+                NebulaLogger.Instance.Error("Failed to download addon \"" + item.Title + "\".");
+                yield break;
+            }
 
             try
             {
-                string path = Path.Combine(AddonsDirectoryPath, "[M" + entryId + "]" + addonAsset.name);
-                SaveMarketplaceAddon(path, rawData, entryId, addonAsset.id);
+                string path = Path.Combine(AddonsDirectoryPath, "[M" + item.EntryId + "]" + addonAsset.name);
+                SaveMarketplaceAddon(path, rawData, item.EntryId, addonAsset.id);
 
                 //同じアドオンが別名で残ると読み込みに失敗する
                 if (oldPath != null && !Path.GetFileName(oldPath).Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase)) File.Delete(oldPath);
@@ -363,7 +394,7 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
                 else if (marketplaceData.AutoUpdate)
                 {
                     //自動アップデートが必要な場合
-                    yield return FetchAndDownloadAddon(marketplaceData.ToAddonUrl, meta.Release, marketplaceData.EntryId, path, preprocessor.SetLoadingText("Update Addon - " + marketplaceData.Title).Do);
+                    yield return FetchAndDownloadAddon(marketplaceData, meta.Release, path, preprocessor.SetLoadingText("Update Addon - " + marketplaceData.Title).Do);
                 }
 
                 existingEntry.Add(meta.Id);
@@ -380,7 +411,7 @@ public class NebulaAddon : VariableResourceAllocator, IDisposable, IResourceAllo
 #if PC && !FIXED_VERSION
                 if (skippedEntries.Contains(addon.EntryId)) continue;
 #endif
-                yield return FetchAndDownloadAddon(addon.ToAddonUrl, null, addon.EntryId, null, preprocessor.SetLoadingText("Download Addon - " + addon.Title).Do);
+                yield return FetchAndDownloadAddon(addon, null, null, preprocessor.SetLoadingText("Download Addon - " + addon.Title).Do);
             }
         }
 

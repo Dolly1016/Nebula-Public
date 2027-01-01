@@ -108,7 +108,7 @@ internal class Amalgam : DefinedRoleTemplate, DefinedRole, DefinedSingleAbilityR
                     }
                 }
             }
-            if(AmalgamBreakdownOption) RpcAmalgamBreakdown.Invoke(selectedRoles.ToArray());
+            if (AmalgamBreakdownOption && !FutureAvoidance.IsRerolling) RpcAmalgamBreakdown.Invoke(selectedRoles.ToArray());
             return args.ToArray();
         }
         return [];

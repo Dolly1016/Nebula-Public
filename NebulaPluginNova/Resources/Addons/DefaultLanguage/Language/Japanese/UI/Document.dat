@@ -8,6 +8,11 @@
 
 # Document
 
+"document.category.crewmate" : "クルーメイト陣営"
+"document.category.impostor" : "インポスター陣営"
+"document.category.neutral" : "第三陣営"
+"document.category.modifier" : "モディファイア"
+"document.category.ghost" : "幽霊役職"
 "document.canAssignTo" : "割当可能" 
 "document.caption.configuration" : "* オプションで変更可能な部分は<var>水色</var>、クライアントオプションで変更可能な部分は<client>緑色</client>で表示されています。"
 "document.configurations.title" : "オプション" 

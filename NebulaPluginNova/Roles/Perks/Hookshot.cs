@@ -4,9 +4,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Virial;
 using Virial.Assignable;
+using Virial.Components;
 using Virial.Events.Game;
 using Virial.Game;
+using Nebula.Modules.ScriptComponents;
+using Nebula.Roles.Abilities;
 using static Nebula.Roles.Crewmate.Climber;
 
 namespace Nebula.Roles.Perks;
@@ -37,7 +41,7 @@ internal class Hookshot : PerkFunctionalInstance
 
     internal class UseActionBlocker : AbstractPlayerAbility, IPlayerAbility
     {
-        public UseActionBlocker(GamePlayer player, Hookshot hookshotPerk) : base(player)
+        public UseActionBlocker(GamePlayer player, PerkFunctionalInstance hookshotPerk) : base(player)
         {
             this.Bind(hookshotPerk);
         }
@@ -50,4 +54,45 @@ internal class Hookshot : PerkFunctionalInstance
 
         bool IPlayerAbility.BlockUsingUtility => hookshot != null && !hookshot.IsDeadObject && !hookshot.IsDisappearing;
     }
+}
+
+internal class ClimberHookshot : PerkFunctionalInstance
+{
+    static internal readonly PerkFunctionalDefinition Def = new("climberHookshot", PerkFunctionalDefinition.Category.RoleOnly,
+        new PerkDefinition("climberHookshot", 8, 57, Crewmate.Climber.MyRole.Color).CooldownText("%CD%", () => GustCooldownOption),
+        (def, instance) => new ClimberHookshot(def, instance),
+        users: () => [ClimberModifier.MyRole]);
+
+    private readonly GameTimer cooldownTimer;
+    private ClimberHookshot(PerkDefinition def, PerkInstance instance) : base(def, instance)
+    {
+        MyPlayer.AttachAbility(new Hookshot.UseActionBlocker(MyPlayer, this));
+
+        cooldownTimer = NebulaAPI.Modules.Timer(this, GustCooldownOption).SetAsAbilityTimer();
+        cooldownTimer.Start();
+        PerkInstance.BindTimer(cooldownTimer);
+
+        new GuideLineAbility(MyPlayer, () => !cooldownTimer.IsProgressing && MyPlayer.CanMove && !MyPlayer.IsDead).Register(this);
+    }
+
+    public override bool HasAction => true;
+    public override void OnClick()
+    {
+        if (cooldownTimer.IsProgressing || !MyPlayer.CanMove || MyPlayer.IsDead || MyPlayer.WillDie || MyPlayer.IsDived || Climber.Hookshot.LocalIsActive) return;
+
+        if (Climber.SearchPointAndSendJump()) StatsGust.Progress();
+        cooldownTimer.Start();
+    }
+
+    void OnUpdate(GameHudUpdateEvent ev)
+    {
+        PerkInstance.SetDisplayColor(cooldownTimer.IsProgressing || MyPlayer.IsDead ? Color.gray : Color.white);
+    }
+
+    void OnGameStart(GameStartEvent ev)
+    {
+        cooldownTimer.Start(GeneralConfigurations.UseShortenCooldownAtGameStartOption ? Mathn.Min(cooldownTimer.Max, ModAbilityButtonImpl.CoolDownOnGameStart) : null);
+    }
+
+    void OnTaskPhaseRestart(TaskPhaseRestartEvent ev) => cooldownTimer.Start();
 }

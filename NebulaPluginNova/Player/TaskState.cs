@@ -236,6 +236,12 @@ public class PlayerTaskState : AbstractModule<GamePlayer>, PlayerTasks
     public void Custom(int completed, int quota, bool asCrewmateTask)
     {
         RemoveAllTasks();
+        SetProgress(completed, quota, asCrewmateTask);
+    }
+
+    //所持しているタスクはそのままに、進捗とノルマだけを設定します。
+    public void SetProgress(int completed, int quota, bool asCrewmateTask)
+    {
         TotalCompleted = completed;
         CurrentCompleted = completed;
         TotalTasks = quota;

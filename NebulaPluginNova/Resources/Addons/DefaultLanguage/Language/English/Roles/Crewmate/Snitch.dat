@@ -1,0 +1,37 @@
+# Assignable
+
+"role.snitch.name" : "Snitch"
+"role.snitch.short" : "Sni"
+"role.snitch.blurb" : "Finish Tasks to Expose Evil"
+
+# Document
+
+"role.snitch.doc" : "A crewmate who can locate enemies by fulfilling their task quota."
+"role.snitch.ability.title" : "Inherent Ability [Tip-off]"
+"role.snitch.ability.main" : "After fulfilling the entire task quota, you can see the positions of %TARGET% during task phases. (%METHOD%)<br>However, once %NUM% or fewer tasks are left in the quota, %TARGET% are notified that you are alive."
+
+# Options
+
+"options.role.snitch.detail" : "The Snitch can locate enemies by fulfilling their task quota."
+"options.role.snitch.target" : "Snitch Targets"
+"options.role.snitch.target.nonCrewmate" : "Non-crewmates"
+"options.role.snitch.target.killer" : "Killers"
+"options.role.snitch.loseGuesser" : "Lose Guesser Upon Fulfilling Task Quota"
+"options.role.snitch.loseGuesser.detail" : "The Snitch loses their own Guesser modifier when they fulfill their task quota."
+"options.role.snitch.group.display" : "Snitch Target Display Options"
+"options.role.snitch.displayMethod" : "How Targets Are Shown"
+"options.role.snitch.displayMethod.minimap" : "Minimap"
+"options.role.snitch.displayMethod.arrow" : "Arrows"
+"options.role.snitch.targetArrowUpdateInterval" : "Arrow Update Interval"
+"options.role.snitch.group.reveal" : "Snitch Reveal Options"
+"options.role.snitch.leftQuotaToBeRevealed" : "Remaining Task Quota To Be Revealed"
+"options.role.snitch.targetMadmate" : "Also Revealed To Madmates"
+"options.role.snitch.showArrow" : "Arrow Pointing To Snitch"
+"options.role.snitch.arrowUpdateInterval" : "Arrow Update Interval"
+"options.role.snitch.changeName" : "Change Snitch's Player Name"
+
+# UI
+
+"role.snitch.notice.title" : "Snitch"
+"role.snitch.notice.alive" : "There seems to be a %ROLE%!"
+"role.snitch.notice.meeting" : "The %ROLE% is still alive."

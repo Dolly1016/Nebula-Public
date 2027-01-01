@@ -395,6 +395,7 @@ public class GuesserModifier : DefinedAllocatableModifierTemplate, DefinedAlloca
 
     Citation? HasCitation.Citation => Citations.TheOtherRoles;
     Image? DefinedAssignable.IconImage => Guesser.IconImage;
+    ModifierInheritance DefinedModifier.Inheritance => ModifierInheritance.FollowRole | ModifierInheritance.RevealWithRole;
     RuntimeModifier RuntimeAssignableGenerator<RuntimeModifier>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player, arguments);
 
 
@@ -402,6 +403,7 @@ public class GuesserModifier : DefinedAllocatableModifierTemplate, DefinedAlloca
     {
         DefinedModifier RuntimeModifier.Modifier => MyRole;
         public int LeftGuess = Guesser.NumOfGuessOption;
+        int[]? RuntimeAssignable.RoleArguments => [LeftGuess];
 
         public Instance(GamePlayer player,int[] arguments) : base(player){
             if (arguments.Length > 0)LeftGuess = arguments[0];

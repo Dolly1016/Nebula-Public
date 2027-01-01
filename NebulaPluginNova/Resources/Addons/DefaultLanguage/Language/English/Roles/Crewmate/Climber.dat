@@ -12,9 +12,15 @@
 "role.climber.ability.hookshot" : "<title>Hookshot</title>Fire the hookshot.<br>If it successfully hooks onto a wall, the climber is pulled to the hooked location."
 "role.climber.tips" : "The hookshot can be fired farther in open places such as the elevator and outside of Airship, and the cliffs of Fungle."
 
+"role.climberModifier.doc" : "Can move long distances using a hookshot."
+"role.climberModifier.ability.title" : "Inherent Ability [Hookshot]"
+"role.climberModifier.ability.main" : "Hook the hookshot to a distant wall for a big move at once."
+"role.climberModifier.tips" : "The hookshot can be fired farther in open places such as the elevator and outside of Airship, and the cliffs of Fungle."
+
 # Options
 
 "options.role.climber.detail" : "The Climber can travel long distances using their hookshots."
+"options.role.climberModifier.detail" : "The Climber is a modifier that grants a hookshot perk for traveling long distances."
 "options.role.climber.gustCooldown" : "Hookshot Cooldown"
 "options.role.climber.canSeeInShadow" : "Can See Hookshot In Shadow"
 

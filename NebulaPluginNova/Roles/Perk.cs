@@ -2,6 +2,7 @@
 using Nebula.Modules.GUIWidget;
 using UnityEngine.Rendering;
 using Virial;
+using Virial.Assignable;
 using Virial.Compat;
 using Virial.Components;
 using Virial.Configuration;
@@ -68,7 +69,7 @@ file static class PerkUtils
                 frameSprite = IconFrameSpecialSprite;
                 gemColor = definition.specialColor ?? frameInfo.Color ?? Color.white;
                 break;
-            case PerkFunctionalDefinition.Category.Plain:
+            case PerkFunctionalDefinition.Category.RoleOnly:
                 frameSprite = IconFrameNonPlantSprite;
                 gemColor = null;
                 break;
@@ -100,7 +101,7 @@ public class PerkFunctionalDefinition
     {
         Standard,
         NoncrewmateOnly,
-        Plain,
+        RoleOnly,
     }
     public PerkDefinition PerkDefinition { get; private set; }
     public string Id { get; private init; }
@@ -110,16 +111,29 @@ public class PerkFunctionalDefinition
     public IOrderedSharableVariable<int> SpawnRate { get; private init; }
     public IConfiguration SpawnRateConfiguration { get; private init; }
     public IntegerConfiguration MaxSpawnConfiguration { get; private init; }
+    private readonly Func<IEnumerable<DefinedAssignable>>? users;
+    public IEnumerable<DefinedAssignable> Users => users?.Invoke() ?? [];
+    public PerkFrameInfo? FrameInfo => PerkCategory == Category.RoleOnly ? new(PerkCategory, null) : null;
     public IReadOnlyList<IConfiguration> RelatedConfigurations => relatedConfigurations;
     private List<IConfiguration> relatedConfigurations;
-    public PerkFunctionalDefinition(string id, Category category, PerkDefinition definition, Func<PerkDefinition, PerkInstance, PerkFunctionalInstance> generator, IEnumerable<IConfiguration>? configurations = null)
+    public PerkFunctionalDefinition(string id, Category category, PerkDefinition definition, Func<PerkDefinition, PerkInstance, PerkFunctionalInstance> generator, IEnumerable<IConfiguration>? configurations = null, Func<IEnumerable<DefinedAssignable>>? users = null)
     {
         this.PerkCategory = category;
         this.PerkDefinition = definition;
         this.InstanceGenerator = generator;
         this.Id = id;
         this.relatedConfigurations = new(configurations ?? []);
+        this.users = users;
         Roles.Register(this);
+
+        //プラントから出ないパークに出現設定は無い
+        if (category == Category.RoleOnly)
+        {
+            SpawnRate = null!;
+            SpawnRateConfiguration = null!;
+            MaxSpawnConfiguration = null!;
+            return;
+        }
 
         SpawnRate = NebulaAPI.Configurations.SharableVariable("perk." + id + ".spawnRate", (0, 100, 10), 100);
         MaxSpawnConfiguration = NebulaAPI.Configurations.Configuration("perk." + id + ".maxSpawn", (0, 10), 0, decorator: num => num == 0 ? Language.Translate("perk.common.maxSpawn.unlimited") : num.ToString(), title: GUI.API.LocalizedTextComponent("perk.common.maxSpawn"));
@@ -153,6 +167,16 @@ public class PerkFunctionalDefinition
                 );
             }, predicate: category == Category.Standard ? () => GeneralConfigurations.NumOfPlantsOption > 0 : () => GeneralConfigurations.NumOfWarpedPlantsOption > 0
         );
+    }
+
+    public GUIWidget GetPerkWidget()
+    {
+        var users = Users.Select(u => u.GetRoleIconTag() + u.DisplayColoredName.Bold()).ToArray();
+        if (users.Length == 0) return PerkDefinition.GetPerkWidget();
+        return GUI.API.VerticalHolder(GUIAlignment.Left,
+            PerkDefinition.GetPerkWidget(),
+            GUI.API.VerticalMargin(0.08f),
+            GUI.API.RawText(GUIAlignment.Left, GUI.API.GetAttribute(AttributeAsset.OverlayContent), Language.Translate("perk.common.users").Replace("%ROLES%", string.Join(", ", users))));
     }
 }
 
@@ -213,12 +237,16 @@ public record PerkDefinition(string localizedName, Image? backSprite, Image? ico
 
     public string DisplayNameTranslationKey => "perk." + localizedName + ".name";
     public string DisplayName => Language.Translate(DisplayNameTranslationKey);
-    private TextComponent DetailTextComponent => GUI.API.FunctionalTextComponent(() =>
+    public string DetailText
     {
-        var str = Language.Translate("perk." + localizedName + ".detail");
-        foreach (var replacement in allReplacement) str = str.Replace(replacement.orig, replacement.replaced.Invoke());
-        return str;
-    });
+        get
+        {
+            var str = Language.Translate("perk." + localizedName + ".detail");
+            foreach (var replacement in allReplacement) str = str.Replace(replacement.orig, replacement.replaced.Invoke());
+            return str;
+        }
+    }
+    private TextComponent DetailTextComponent => GUI.API.FunctionalTextComponent(() => DetailText);
     public GUIWidget GetPerkWidget()
     {
         return GUI.API.VerticalHolder(Virial.Media.GUIAlignment.Left,

@@ -68,7 +68,7 @@ public class Nemesis : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         private int LeftGuessToWin => Math.Max(0, NumOfGuessToWinOption - numOfGuessed);
 
         private void UpdateWinningOpportunity() => ModSingleton<IWinningOpportunity>.Instance?.RpcSetOpportunity(MyTeam, Math.Max(0f, 1f - 0.2f * LeftGuessToWin));
-        private void UpdateTaskProgress() => MyPlayer.Tasks.Custom(Math.Min(numOfGuessed, NumOfGuessToWinOption), NumOfGuessToWinOption, false);
+        private void UpdateTaskProgress() => MyPlayer.Tasks.Unbox().SetProgress(Math.Min(numOfGuessed, NumOfGuessToWinOption), NumOfGuessToWinOption, false);
 
         RoleTaskType RuntimeRole.TaskType => RoleTaskType.SpecialRoleTask;
 

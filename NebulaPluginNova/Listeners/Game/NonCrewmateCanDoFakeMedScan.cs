@@ -24,7 +24,7 @@ internal partial class NebulaGameEventListeners
         ModAbilityButton button = NebulaAPI.Modules.AbilityButton(NebulaAPI.CurrentGame!, GamePlayer.LocalPlayer, false, true, Virial.Compat.VirtualKeyInput.None, null,
             1f, "scan", fakeMedScanButtonImage,
             null,
-            unused => !(GamePlayer.LocalPlayer?.Tasks.HasExecutableTasks ?? false) && GamePlayer.LocalPlayer!.TruePosition.Distance(scannerPos) < 1.3f && !Helpers.AnyNonTriggersBetween(scannerPos, GamePlayer.LocalPlayer!.TruePosition, out _));
+            unused => (!(GamePlayer.LocalPlayer?.Tasks.HasExecutableTasks ?? false) || GamePlayer.LocalPlayer!.Role.TaskType == Virial.Assignable.RoleTaskType.SpecialRoleTask) && GamePlayer.LocalPlayer!.TruePosition.Distance(scannerPos) < 1.3f && !Helpers.AnyNonTriggersBetween(scannerPos, GamePlayer.LocalPlayer!.TruePosition, out _));
         button.OnClick = _ =>
         {
             AmongUsLLImpl.LocalPlayer.StartCoroutine(CoWalkToScan(scannerPos).WrapToIl2Cpp());

@@ -49,8 +49,10 @@ public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModi
         DefinedModifier RuntimeModifier.Modifier => MyRole;
 
         private bool hasGuard = true;
+        static private bool TakesOverRole => DamnedActionOption.GetValue() == 1;
+        GamePlayer? killer = null;
         DefinedRole? nextRole = null;
-        int[]? nextArgs = null;
+        int[] nextArgs = [];
         bool RuntimeAssignable.CanBeAwareAssignment => NebulaGameManager.Instance?.CanSeeAllInfo ?? false;
         public Instance(GamePlayer player) : base(player)
         {
@@ -97,41 +99,59 @@ public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModi
         }
 
 
+        static private DefinedRole GetNextRole(DefinedRole takenRole) => DamnedActionOption.GetValue() switch
+        {
+            0 => Impostor.DamnedImpostor.MyRole,
+            1 => takenRole,
+            _ => Crewmate.Madmate.MyRole,
+        };
+
+        private void ChangeToNextRole()
+        {
+            MyPlayer.RemoveModifier(MyRole);
+            if (TakesOverRole && killer != null && nextRole != null)
+            {
+                PlayerExtension.DeleteModifiersOnCopy(killer);
+                PlayerExtension.DeleteModifiersOnUnset(MyPlayer);
+                PlayerExtension.SetCopiedRole(MyPlayer, nextRole, nextArgs);
+            }
+            else
+            {
+                MyPlayer.SetRole(nextRole ?? Impostor.DamnedImpostor.MyRole);
+            }
+        }
+
         [OnlyMyPlayer]
         void OnGuard(PlayerGuardEvent ev)
         {
             hasGuard = false;
-            nextRole = ev.Murderer.Role.Role;
-            nextArgs = ev.Murderer.Role.RoleArguments;
-            
+            killer = ev.Murderer;
+            nextRole = GetNextRole(ev.Murderer.Role.Role);
+            if (TakesOverRole)
+            {
+                nextArgs = PlayerExtension.CopyRole(ev.Murderer);
+                //正確な引数はキラー本人しか持たない
+                if (ev.Murderer.AmOwner) ShareNextRole.Invoke((MyPlayer, nextRole.Id, nextArgs));
+            }
+
             if (ev.Murderer.AmOwner && DamnedMurderMyKillerOption)
             {
                 IEnumerator CoDelayKill()
                 {
                     yield return Effects.Wait(KillDelayOption);
 
-                    DefinedRole myNextRole = DamnedActionOption.GetValue() switch
-                    {
-                        0 => Impostor.DamnedImpostor.MyRole,
-                        1 => nextRole,
-                        _ => Crewmate.Madmate.MyRole,
-                    };
-                    var myNextArgs = DamnedActionOption.GetValue() == 1 ? nextArgs! : null;
-                    CheckAchievement(myNextRole);
+                    CheckAchievement(nextRole);
 
                     using (RPCRouter.CreateSection("DamedAction", true))
                     {
                         if (ev.Murderer.IsDead)
                         {
-                            MyPlayer.RemoveModifier(MyRole);
-                            MyPlayer.SetRole(myNextRole, myNextArgs);
-
+                            ChangeToNextRole();
                         }
                         else
                         {
-                            ShareNextRole.Invoke((MyPlayer, myNextRole.Id, myNextArgs ?? []));
                             MyPlayer.MurderPlayer(ev.Murderer, PlayerState.Cursed, EventDetail.Curse, KillParameter.RemoteKill, KillCondition.BothAlive );
-                            if(DamnedActionOption.GetValue() == 1) PlayerExtension.SendRoleSwapping(ev.Murderer, MyPlayer, myNextRole, PlayerRoleSwapEvent.SwapType.Duplicate);
+                            if(TakesOverRole) PlayerExtension.SendRoleSwapping(ev.Murderer, MyPlayer, nextRole, PlayerRoleSwapEvent.SwapType.Duplicate);
                         }
                     }
 
@@ -149,8 +169,7 @@ public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModi
             {
                 using (RPCRouter.CreateSection("DamedAction", true))
                 {
-                    MyPlayer.RemoveModifier(MyRole);
-                    MyPlayer.SetRole(nextRole ?? Impostor.DamnedImpostor.MyRole, nextArgs);
+                    ChangeToNextRole();
                 }
             }
         }
@@ -159,13 +178,7 @@ public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModi
         void OnMurdered(PlayerMurderedEvent ev) { 
             if(ev.Murderer.Role.Role == Avenger.MyRole && (ev.Murderer.Role as Avenger.Instance)?.AvengerTarget == ev.Dead && ev.Dead.PlayerState == PlayerState.Dead)
             {
-                nextRole = DamnedActionOption.GetValue() switch
-                {
-                    0 => Impostor.DamnedImpostor.MyRole,
-                    1 => ev.Dead.Role.Role,
-                    _ => Crewmate.Madmate.MyRole
-                };
-                nextArgs = DamnedActionOption.GetValue() == 1 ? ev.Dead.Role.RoleArguments : [];
+                var avengerRole = GetNextRole(ev.Dead.Role.Role);
                 GamePlayer[] lovers = ev.Murderer.GetModifiers<Lover.Instance>().Select(lover => lover.MyLover.Get()).ToArray();
                 
 
@@ -173,7 +186,18 @@ public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModi
                 {
                     ev.Murderer.RemoveModifier(Lover.MyRole);
                     foreach(var l in lovers) l?.RemoveModifier(Lover.MyRole);
-                    ev.Murderer.SetRole(nextRole, nextArgs);
+                    if (TakesOverRole)
+                    {
+                        int[] deadArgs = PlayerExtension.CopyRole(ev.Dead);
+                        PlayerExtension.DeleteModifiersOnCopy(ev.Dead);
+                        PlayerExtension.DeleteModifiersOnUnset(ev.Dead);
+                        PlayerExtension.DeleteModifiersOnUnset(ev.Murderer);
+                        PlayerExtension.SetCopiedRole(ev.Murderer, avengerRole, deadArgs);
+                    }
+                    else
+                    {
+                        ev.Murderer.SetRole(avengerRole);
+                    }
                     ev.Dead.SetRole(Ember.MyRole);
                 }
             }
@@ -186,19 +210,11 @@ public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModi
             {
                 NebulaManager.Instance.ScheduleDelayAction(() =>
                 {
-                    DefinedRole myNextRole = DamnedActionOption.GetValue() switch
-                    {
-                        0 => Impostor.DamnedImpostor.MyRole,
-                        1 => nextRole!,
-                        _ => Crewmate.Madmate.MyRole
-                    };
-                    var myNextArgs = DamnedActionOption.GetValue() == 1 ? nextArgs : [];
-                    CheckAchievement(myNextRole);
+                    CheckAchievement(nextRole!);
 
                     using (RPCRouter.CreateSection("DamnedAction", true))
                     {
-                        MyPlayer.RemoveModifier(MyRole);
-                        MyPlayer.SetRole(myNextRole, myNextArgs);
+                        ChangeToNextRole();
                     }
                 });
             }

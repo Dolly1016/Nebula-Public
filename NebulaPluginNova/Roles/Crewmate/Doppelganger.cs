@@ -158,6 +158,7 @@ internal class Doppelganger : DefinedSingleAbilityRoleTemplate<Doppelganger.Abil
                             RpcDoppelSwap.Invoke((MyPlayer, fakePlayer));
                             SummonDoppelganger(MyPlayer.Position, MyPlayer.VanillaCosmetics.FlipX);
                         }
+                        fakePlayer?.RequestUpdateVisibility();
                     }
                 };
                 
@@ -266,7 +267,7 @@ internal class Doppelganger : DefinedSingleAbilityRoleTemplate<Doppelganger.Abil
         [Local]
         void OnTaskComplete(PlayerTaskCompleteLocalEvent ev)
         {
-            if (MyPlayer.Tasks.IsCompletedTotalTasks && MyPlayer.Tasks.TotalTasks > 0)
+            if (!MyPlayer.IsDead && MyPlayer.Tasks.IsCompletedTotalTasks && MyPlayer.Tasks.TotalTasks > 0)
             {
                 if (GamePlayer.AllPlayers.All(p => p.AmOwner || !p.Tasks.IsCrewmateTask || !p.Tasks.HasExecutableTasks || p.Tasks.TotalCompleted + 4 <= p.Tasks.Quota))
                     new StaticAchievementToken("doppelganger.challenge");
@@ -324,6 +325,7 @@ internal class Doppelganger : DefinedSingleAbilityRoleTemplate<Doppelganger.Abil
                 var vanillaCosmetics = message.player.VanillaCosmetics;
                 vanillaCosmetics.SetFlipX(flipX);
                 vanillaCosmetics.SetPetPosition(doppelPetPos ?? doppelPos);
+                message.player.RequestUpdateVisibility();
             }
             );
 

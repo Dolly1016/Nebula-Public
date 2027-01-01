@@ -290,6 +290,7 @@ public static class HelpScreen
         (IEnumerable<PerkFunctionalDefinition> perks, TextComponent label)[] perks = [
             (Roles.Roles.AllPerks.Where(p => p.PerkCategory == PerkFunctionalDefinition.Category.Standard), GUI.API.TextComponent(VColor.White, "game.metaAbility.perks.standard")),
             (Roles.Roles.AllPerks.Where(p => p.PerkCategory == PerkFunctionalDefinition.Category.NoncrewmateOnly), GUI.API.TextComponent(VColor.White, "game.metaAbility.perks.noncrewmateOnly")),
+            (Roles.Roles.AllPerks.Where(p => p.PerkCategory == PerkFunctionalDefinition.Category.RoleOnly), GUI.API.TextComponent(VColor.White, "game.metaAbility.perks.roleOnly")),
             ];
 
         MetaWidgetOld inner = new();
@@ -367,7 +368,7 @@ public static class HelpScreen
         {
             AddContent(content.label, () =>
             {
-                inner.Append(content.perks, (perk) => new WrappedWidget(perk.PerkDefinition.GetPerkImageWidget(true, overlay: ()=>perk.PerkDefinition.GetPerkWidget())) , 8, -1, 0, 0.7f);
+                inner.Append(content.perks, (perk) => new WrappedWidget(perk.PerkDefinition.GetPerkImageWidget(true, overlay: () => perk.GetPerkWidget(), frameInfo: perk.FrameInfo)) , 8, -1, 0, 0.7f);
             });
         }
 

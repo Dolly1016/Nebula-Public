@@ -737,6 +737,7 @@ public class NebulaPlayerTab : MonoBehaviour
     GameObject BrTargetKnob = null!;
     ObjectPool<SpriteRenderer> ColorIcons = null!;
 
+    PassiveButton PaletteButton = null!;
     PassiveButton BrPaletteBackButton = null!;
 
 
@@ -907,7 +908,7 @@ public class NebulaPlayerTab : MonoBehaviour
         var PaletteCollider = DynamicPaletteRenderer.gameObject.AddComponent<CircleCollider2D>();
         PaletteCollider.radius = 2.1f;
         PaletteCollider.isTrigger = true;
-        var PaletteButton = DynamicPaletteRenderer.gameObject.SetUpButton();
+        PaletteButton = DynamicPaletteRenderer.gameObject.SetUpButton();
 
         PaletteButton.OnClick.AddListener(() =>
         {
@@ -1139,6 +1140,8 @@ public class NebulaPlayerTab : MonoBehaviour
             BrightnessTargetPreviewRenderer.gameObject.SetActive(false);
         }
 
+
+        if (PassiveButtonManager.Instance.currentOver != PaletteButton) return;
 
         var pos = GetOnPalettePosition();
         float distance = pos.magnitude;

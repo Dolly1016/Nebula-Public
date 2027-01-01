@@ -23,6 +23,21 @@ public enum TextIcon
 static public class RoleIcon
 {
     static private Dictionary<string, Image> imageCache = [];
+    static private readonly Image defaultCrewmateIcon = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/crewmate.png");
+    static private readonly Image defaultImpostorIcon = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/impostor.png");
+    static private readonly Image defaultNeutralIcon = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/neutral.png");
+    static private readonly Image defaultModifierIcon = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/modifier.png");
+    static private readonly Image defaultGhostRoleIcon = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/ghostRole.png");
+    static public Image? GetDefaultRoleIcon(this DefinedAssignable assignable) => assignable switch
+    {
+        DefinedRole { Category: RoleCategory.CrewmateRole } => defaultCrewmateIcon,
+        DefinedRole { Category: RoleCategory.ImpostorRole } => defaultImpostorIcon,
+        DefinedRole { Category: RoleCategory.NeutralRole } => defaultNeutralIcon,
+        DefinedModifier => defaultModifierIcon,
+        DefinedGhostRole => defaultGhostRoleIcon,
+        _ => null
+    };
+
     static public Image? GetRoleIcon(this DefinedAssignable assignable)
     {
         if (assignable == null) return null;
@@ -32,26 +47,7 @@ static public class RoleIcon
         var internalName = assignable.InternalName;
         if (!imageCache.TryGetValue(internalName, out var loader))
         {
-            Image? alternativeImage = null;
-            if (assignable is DefinedRole role)
-            {
-                alternativeImage = role.Category switch
-                {
-                    RoleCategory.CrewmateRole => new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/crewmate.png"),
-                    RoleCategory.ImpostorRole => new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/impostor.png"),
-                    RoleCategory.NeutralRole => new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/neutral.png"),
-                    _ => null
-                };
-            }
-            else if (assignable is DefinedModifier)
-            {
-                alternativeImage = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/modifier.png");
-            }
-            else if (assignable is DefinedGhostRole)
-            {
-                alternativeImage = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Icons/ghostRole.png");
-            }
-
+            var alternativeImage = assignable.GetDefaultRoleIcon();
             loader = alternativeImage != null ? new NebulaSpriteLoaderWithDefault($"Assets/NebulaAssets/Sprites/Icons/{internalName}.png", alternativeImage) : new NebulaSpriteLoader($"Assets/NebulaAssets/Sprites/Icons/{internalName}.png");
             imageCache[internalName] = loader;
         }
@@ -65,7 +61,7 @@ static public class RoleIcon
     }
 
 
-    static private Material GetRoleIconMaterial(Color color, Color subColor, float outline, float whiteLevel)
+    static internal Material GetRoleIconMaterial(Color color, Color subColor, float outline, float whiteLevel)
     {
         outline = 1.07f - outline;
         var mat = new Material(NebulaAsset.RoleIconShader);

@@ -190,6 +190,7 @@
 "game.metaAbility.tabs.perks" : "パーク"
 "game.metaAbility.perks.standard" : "共通パーク"
 "game.metaAbility.perks.noncrewmateOnly" : "非クルー専用パーク"
+"game.metaAbility.perks.roleOnly" : "役職専用パーク"
 "game.metaAbility.equipped" : "配役中"
 "game.metaAbility.unequipped" : "未配役"
 

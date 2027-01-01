@@ -9,16 +9,14 @@
 "role.sculptor.doc" : "An impostor who can summon walking idols."
 "role.sculptor.ability.title" : "Inherent Ability [Chaos Creature]"
 "role.sculptor.ability.main" : ""
-"role.sculptor.ability.sample" : "<title>Sample</title>Sample an appearance applicable to the idol."
-"role.sculptor.ability.map" : "<title>Mini Map</title>Open a map to summon the idol.<br>Select the idol's destination and appearance on the map, and the idol will appear there and start walking."
+"role.sculptor.ability.select" : "<title>Select</title>Choose the player whose appearance the idol will take. Your own appearance is used by default."
+"role.sculptor.ability.map" : "<title>Mini Map</title>Open a map to summon the idol.<br>Select the idol's destination on the map, and the idol will appear there and start walking."
 "role.sculptor.tips" : "・If the idol is killed, it disappears on the spot, and no one actually dies."
 
 # Options
 
 "options.role.sculptor.detail" : "The Sculptor will spawn idols of players that walk around the map.<br>Crewmates will not know if they are the real deal when they pass by!"
-"options.role.sculptor.sampleCoolDown" : "Sample Cooldown"
 "options.role.sculptor.createCoolDown" : "Create Cooldown"
-"options.role.sculptor.maxSamples" : "Max Samples"
 "options.role.sculptor.stayDurationAfterMoving" : "Stay Duration After Moving"
 "options.role.sculptor.detectionRadius" : "Player Detection Radius"
 
@@ -29,13 +27,13 @@
 
 # UI
 
+"button.label.sculptor.select" : "select"
 "button.label.sculptor.command" : "command"
 
 # Stats
 
-"stats.sculptor.sample" : "Num of Samples"
 "stats.sculptor.create" : "Num of Creation"
-"ui.action.sculptor.sample" : "Get sample of the player."
+"ui.action.sculptor.select" : "Choose the player whose appearance the idol will take."
 "ui.action.sculptor.create" : "Specify the destination of the idol and<br>generate the idol."
 
 # Titles
