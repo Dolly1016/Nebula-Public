@@ -1,4 +1,5 @@
 ﻿using Nebula.Modules.GUIWidget;
+using Nebula.Roles;
 using System.Text;
 using UnityEngine;
 using Virial;
@@ -33,6 +34,9 @@ internal class VentConfiguration : IVentConfiguration
     bool IVentConfiguration.CanUseVent => canUseEntry?.GetValue() ?? true;
 
     bool IConfiguration.IsShown => true;
+
+    //Don't know how to write it, just putting it aside for now lol.
+    string IConfiguration.UpdateNotification(params IEnumerable<IConfigurationHolder> holders) => "";
 
     string? IConfiguration.GetDisplayText()
     {

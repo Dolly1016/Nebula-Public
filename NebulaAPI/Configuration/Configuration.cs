@@ -38,6 +38,8 @@ public interface IConfiguration
     /// <returns></returns>
     string? GetDisplayText();
 
+    string UpdateNotification(params IEnumerable<IConfigurationHolder> holders);
+
     /// <summary>
     /// このオプションが現在表示されうるかどうかを返します。
     /// </summary>
@@ -163,6 +165,7 @@ public abstract class BoolConfiguration : ValueConfiguration<bool>
     string? IConfiguration.GetDisplayText() => GetDisplayText();
 
     GUIWidgetSupplier IConfiguration.GetEditor() => GetEditor();
+    public abstract string UpdateNotification(params IEnumerable<IConfigurationHolder> holders);
 
     bool ValueConfiguration<bool>.GetValue() => GetValue();
 
@@ -191,6 +194,7 @@ public abstract class IntegerConfiguration : ValueConfiguration<int>
     internal virtual bool IsShown => true;
 
     string? IConfiguration.GetDisplayText() => GetDisplayText();
+    public abstract string UpdateNotification(params IEnumerable<IConfigurationHolder> holders);
 
     GUIWidgetSupplier IConfiguration.GetEditor() => GetEditor();
 
@@ -221,6 +225,7 @@ public abstract class FloatConfiguration : ValueConfiguration<float>
     internal virtual bool IsShown => true;
 
     string? IConfiguration.GetDisplayText() => GetDisplayText();
+    public abstract string UpdateNotification(params IEnumerable<IConfigurationHolder> holders);
 
     GUIWidgetSupplier IConfiguration.GetEditor() => GetEditor();
 
